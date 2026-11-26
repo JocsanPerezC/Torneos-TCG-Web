@@ -44,13 +44,10 @@ export function SuperAdminPlayerManagement() {
   );
   if (!isSuperAdmin)
     return (
-      <section className={`${panel} mt-7`}>
-        <div>
-          <h2 className="text-xl font-black">{i18n.t('app.admin.tabs.players')}</h2>
-          <p className="mt-1 text-sm text-muted-foreground">
-            {i18n.t('app.admin.players.description')}
-          </p>
-        </div>
+      <section className={panel}>
+        <p className="m-0 text-sm text-muted-foreground">
+          {i18n.t('app.admin.players.description')}
+        </p>
         {error && <p className="mt-4 text-sm text-red-300">{error}</p>}
         <input
           value={search}
@@ -123,10 +120,11 @@ export function SuperAdminPlayerManagement() {
     }
   };
   return (
-    <section className={[panel, 'mt-7 overflow-hidden p-0'].join(' ')}>
+    <section className={`${panel} admin-panel`}>
       <div className="px-5 pt-5">
-        <p className="text-sm font-semibold text-accent">{i18n.t('app.admin.roles.super_admin')}</p>
-        <h2 className="mt-1 text-xl font-black">{i18n.t('app.admin.tabs.players')}</h2>
+        <p className="m-0 text-sm font-semibold text-accent">
+          {i18n.t('app.admin.roles.super_admin')}
+        </p>
         <p className="mt-1 text-sm text-muted-foreground">
           {i18n.t('app.admin.players.createDescription')}
         </p>
@@ -167,37 +165,37 @@ export function SuperAdminPlayerManagement() {
           {i18n.t('app.admin.total', { count: players.length })}
         </span>
       </div>
-      <div className="max-h-[34rem] overflow-auto">
-        <table className="w-full min-w-[680px] text-left text-sm">
-          <thead className="border-b border-slate-700 bg-slate-800 text-xs uppercase tracking-wide text-slate-400">
+      <div className="admin-table-wrap">
+        <table className="admin-table min-w-[680px]">
+          <thead>
             <tr>
-              <th className="px-5 py-3 font-semibold">{i18n.t('app.common.name')}</th>
-              <th className="px-5 py-3 font-semibold">
-                {i18n.t('app.admin.tournaments.tournament')}
+              <th scope="col">{i18n.t('app.common.name')}</th>
+              <th scope="col">{i18n.t('app.admin.tournaments.tournament')}</th>
+              <th scope="col">{i18n.t('app.common.status')}</th>
+              <th scope="col" className="is-end">
+                {i18n.t('app.common.actions')}
               </th>
-              <th className="px-5 py-3 font-semibold">{i18n.t('app.common.status')}</th>
-              <th className="px-5 py-3 font-semibold">{i18n.t('app.common.actions')}</th>
             </tr>
           </thead>
           <tbody>
             {players.map(({ tournament, player }) => (
-              <tr key={player.id} className="border-b border-slate-700 last:border-0">
-                <td className="px-5 py-3">
+              <tr key={player.id}>
+                <td>
                   <form id={'player-' + player.id} onSubmit={(event) => void update(event, player)}>
                     <input required name="name" defaultValue={player.name} className={field} />
                   </form>
                 </td>
-                <td className="px-5 py-3">
-                  <strong className="block">{tournament.name}</strong>
-                  <span className="text-xs text-slate-400">
+                <td>
+                  <strong className="admin-table__primary">{tournament.name}</strong>
+                  <span className="admin-table__secondary">
                     {i18n.t('app.admin.players.activeCount', {
                       count: playersByTournament.get(tournament.id) ?? 0,
                     })}
                   </span>
                 </td>
-                <td className="px-5 py-3 text-emerald-300">{i18n.t('app.common.active')}</td>
-                <td className="px-5 py-3">
-                  <div className="flex gap-2">
+                <td className="text-emerald-300">{i18n.t('app.common.active')}</td>
+                <td className="is-end">
+                  <div className="admin-actions">
                     <Button disabled={busy} form={'player-' + player.id} className={primary}>
                       {i18n.t('app.common.save')}
                     </Button>
@@ -216,7 +214,7 @@ export function SuperAdminPlayerManagement() {
             ))}
             {tournaments && players.length === 0 && (
               <tr>
-                <td colSpan={4} className="px-5 py-5 text-slate-400">
+                <td colSpan={4} className="admin-muted">
                   {i18n.t('app.admin.players.empty')}
                 </td>
               </tr>

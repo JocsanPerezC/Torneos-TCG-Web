@@ -6,6 +6,7 @@ import { ToastViewport } from '@/components/ui/toast';
 import { Header } from '@/components/layout/PublicHeader';
 import {
   AuthenticatedShell,
+  type SidebarSections,
   type TournamentNavigation,
 } from '@/components/layout/AuthenticatedShell';
 
@@ -33,6 +34,7 @@ export function Layout({
   tournament,
   showHeader = true,
   hideNavigation = false,
+  sidebarSections,
 }: {
   children: React.ReactNode;
   wide?: boolean;
@@ -41,13 +43,20 @@ export function Layout({
   showHeader?: boolean;
   /** Para flujos temporales que no deben mostrar la sesión de la cuenta. */
   hideNavigation?: boolean;
+  /** Navegación propia de la pantalla en el sidebar de escritorio. */
+  sidebarSections?: SidebarSections;
 }) {
   const { configured, requiresLegalConsent, requiresRoleSelection, user } = useAuth();
   const useSidebar =
     !hideNavigation && configured && user && !requiresLegalConsent && !requiresRoleSelection;
   return useSidebar ? (
     <>
-      <AuthenticatedShell wide={wide} immersive={immersive} tournament={tournament}>
+      <AuthenticatedShell
+        wide={wide}
+        immersive={immersive}
+        tournament={tournament}
+        sidebarSections={sidebarSections}
+      >
         <CompletionRedirect />
         {children}
       </AuthenticatedShell>

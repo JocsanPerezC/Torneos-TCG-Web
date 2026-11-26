@@ -2,6 +2,7 @@ import type { PlayerStatisticsData } from '@/features/player/PlayerStatisticsPag
 import type { Player, Pod, Round, Tournament } from '@/domain/types';
 import { standings } from '@/domain/scoring';
 import { tournamentStatistics } from '@/domain/statistics';
+import type { AdminOverview, AdminProfile } from '@/data/adminRepository';
 
 // Datos estáticos del muestrario: no se guardan ni salen de esta página.
 
@@ -252,4 +253,41 @@ export const showcasePlayerStatistics: PlayerStatisticsData = {
       kills: 3,
     }),
   ),
+};
+
+const adminProfile = (
+  id: string,
+  displayName: string,
+  nickname: string,
+  role: AdminProfile['role'],
+  createdAt: string,
+): AdminProfile => ({ id, displayName, nickname, role, createdAt });
+
+/** Consola de administración: cuentas y torneos de ejemplo, del más reciente al más antiguo. */
+export const showcaseAdminOverview: AdminOverview = {
+  profiles: [
+    adminProfile('acc-1', 'Valeria Mora', 'Vale', 'organizer', '2026-11-20T10:00:00Z'),
+    adminProfile('acc-2', 'Diego Solís', 'Dieguito', 'organizer', '2026-11-12T10:00:00Z'),
+    adminProfile('acc-3', 'Ana Jiménez', 'Anita', 'player', '2026-11-02T10:00:00Z'),
+    adminProfile('acc-4', 'Luis Rojas', 'Lucho', 'organizer', '2026-10-18T10:00:00Z'),
+    adminProfile('acc-5', 'Sofía Vargas', 'Sofi', 'admin', '2026-10-01T10:00:00Z'),
+    adminProfile('acc-6', 'Carlos Méndez', '', 'player', '2026-09-21T10:00:00Z'),
+  ],
+  tournaments: [
+    ['t-1', 'acc-1', 'Liga de los jueves', 'activo', true, 14, 3],
+    ['t-2', 'acc-2', 'Commander Night', 'activo', false, 8, 1],
+    ['t-3', 'acc-4', 'Copa Brawl de octubre', 'finalizado', true, 22, 5],
+    ['t-4', 'acc-1', 'Precon Party', 'finalizado', true, 12, 4],
+    ['t-5', 'acc-9', 'Torneo de verano', 'finalizado', false, 6, 3],
+  ].map(([id, ownerId, name, status, isPublic, playerCount, roundCount], index) => ({
+    id: String(id),
+    ownerId: String(ownerId),
+    name: String(name),
+    format: 'Commander',
+    status: String(status),
+    isPublic: Boolean(isPublic),
+    createdAt: `2026-11-${String(24 - index * 4).padStart(2, '0')}T18:00:00Z`,
+    playerCount: Number(playerCount),
+    roundCount: Number(roundCount),
+  })),
 };

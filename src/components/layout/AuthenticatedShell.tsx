@@ -38,6 +38,15 @@ export type TournamentNavigation = {
   name: string;
 };
 
+/** Navegación propia de una pantalla (p. ej. las secciones de Administración). */
+export type SidebarSections = {
+  title: string;
+  /** Contenido del sidebar de escritorio; `collapsed` indica si solo caben íconos. */
+  render: (collapsed: boolean) => React.ReactNode;
+  /** Barra inferior de celular (un `nav.app-mobile-nav`) que reemplaza la global. */
+  renderMobile?: () => React.ReactNode;
+};
+
 export function NavigationLink({
   item,
   compact = false,
@@ -73,12 +82,15 @@ export function AuthenticatedShell({
   wide = false,
   immersive = false,
   tournament,
+  sidebarSections,
 }: {
   children: React.ReactNode;
   wide?: boolean;
   /** En celular oculta la barra inferior: la pantalla ocupa todo y trae su propio "Volver". */
   immersive?: boolean;
   tournament?: TournamentNavigation;
+  /** Reemplaza la navegación global del sidebar y, si trae `renderMobile`, la de celular. */
+  sidebarSections?: SidebarSections;
 }) {
   const { t } = useTranslation();
   const { isAdmin, isPlayer, role, signOut, user } = useAuth();
@@ -252,16 +264,23 @@ export function AuthenticatedShell({
         </div>
         <div className="app-sidebar__nav-wrap">
           {tournament && <p className="app-sidebar__context-name">{tournament.name}</p>}
-          <nav
-            aria-label={
-              tournament ? t('app.shell.tournamentNavigation') : t('app.shell.navigation')
-            }
-            className="app-sidebar__nav"
-          >
-            {sidebarItems.map((item) => (
-              <NavigationLink item={item} collapsed={sidebarCollapsed} key={item.to} />
-            ))}
-          </nav>
+          {sidebarSections && !tournament ? (
+            <>
+              <p className="app-sidebar__context-name">{sidebarSections.title}</p>
+              {sidebarSections.render(sidebarCollapsed)}
+            </>
+          ) : (
+            <nav
+              aria-label={
+                tournament ? t('app.shell.tournamentNavigation') : t('app.shell.navigation')
+              }
+              className="app-sidebar__nav"
+            >
+              {sidebarItems.map((item) => (
+                <NavigationLink item={item} collapsed={sidebarCollapsed} key={item.to} />
+              ))}
+            </nav>
+          )}
         </div>
       </aside>
       <div className="authenticated-shell__column">
@@ -326,16 +345,20 @@ export function AuthenticatedShell({
         <main className={`authenticated-shell__main ${wide ? 'is-wide' : ''}`}>{children}</main>
       </div>
       <div className="app-mobile-account-wrap">
-        <nav
-          aria-label={t(
-            tournament ? 'app.shell.tournamentNavigation' : 'app.shell.mobileNavigation',
-          )}
-          className={`app-mobile-nav${tournament ? ' is-tournament-navigation' : ''}`}
-        >
-          {visibleMobileItems.map((item) => (
-            <NavigationLink item={item} compact key={item.to} />
-          ))}
-        </nav>
+        {sidebarSections?.renderMobile && !tournament ? (
+          sidebarSections.renderMobile()
+        ) : (
+          <nav
+            aria-label={t(
+              tournament ? 'app.shell.tournamentNavigation' : 'app.shell.mobileNavigation',
+            )}
+            className={`app-mobile-nav${tournament ? ' is-tournament-navigation' : ''}`}
+          >
+            {visibleMobileItems.map((item) => (
+              <NavigationLink item={item} compact key={item.to} />
+            ))}
+          </nav>
+        )}
       </div>
     </div>
   );

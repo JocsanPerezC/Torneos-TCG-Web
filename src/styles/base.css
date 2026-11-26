@@ -54,6 +54,10 @@
   --accent-soft: #e9edff;
   --violet-soft: #eee9ff;
   --success-soft: #e5f7ec;
+  /* Fondos pastel de las tarjetas de métricas (celeste, menta y amarillo). */
+  --pastel-sky: #f3f5ff;
+  --pastel-mint: #f2fff7;
+  --pastel-butter: #fff7df;
   /* Escala con prefijo app- para no pisar --radius-* y --shadow-* de Tailwind. */
   --app-radius-sm: 0.65rem 0.3rem;
   --app-radius-md: 1rem 0.4rem;

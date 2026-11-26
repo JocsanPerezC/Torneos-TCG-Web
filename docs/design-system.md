@@ -42,6 +42,9 @@ Declarados en `src/styles/base.css`. En CSS se usan con `var()`. Los colores tam
 | `--accent-soft`     | `#E9EDFF`                          | Fondo suave azul.                          |
 | `--violet-soft`     | `#EEE9FF`                          | Fondo suave violeta.                       |
 | `--success-soft`    | `#E5F7EC`                          | Fondo suave verde.                         |
+| `--pastel-sky`      | `#F3F5FF`                          | Tarjeta de métrica celeste.                |
+| `--pastel-mint`     | `#F2FFF7`                          | Tarjeta de métrica menta.                  |
+| `--pastel-butter`   | `#FFF7DF`                          | Tarjeta de métrica amarilla.               |
 | `--app-radius-sm`   | `0.65rem 0.3rem`                   | Chips, campos y controles pequeños.        |
 | `--app-radius-md`   | `1rem 0.4rem`                      | Tarjetas internas y bloques medianos.      |
 | `--app-radius-lg`   | `1.35rem 0.65rem`                  | Paneles, modales y tarjetas principales.   |

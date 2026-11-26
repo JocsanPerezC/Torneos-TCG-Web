@@ -12,6 +12,7 @@ import {
   IdentitySection,
 } from '@/features/showcase/BaseSections';
 import {
+  AdminSection,
   CounterSection,
   LandingSection,
   MetricsSection,
@@ -33,6 +34,7 @@ const sections = [
   ['tournament', 'app.showcase.tournament'],
   ['statistics', 'app.showcase.statistics'],
   ['counter', 'app.shell.counter'],
+  ['admin', 'app.showcase.admin'],
   ['landing', 'app.showcase.landing'],
 ] as const;
 
@@ -98,6 +100,7 @@ export function ComponentShowcasePage() {
             <TournamentSection />
             <StatisticsSection />
             <CounterSection />
+            <AdminSection />
             <LandingSection />
           </div>
         </div>

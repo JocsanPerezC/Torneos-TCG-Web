@@ -38,13 +38,8 @@ export function AdminDataInspector() {
       .includes(search.toLocaleLowerCase()),
   );
   return (
-    <section className={`${panel} mt-7`}>
-      <div>
-        <h2 className="text-xl font-black">{i18n.t('app.admin.tabs.details')}</h2>
-        <p className="mt-1 text-sm text-muted-foreground">
-          {i18n.t('app.admin.details.description')}
-        </p>
-      </div>
+    <section className={panel}>
+      <p className="m-0 text-sm text-muted-foreground">{i18n.t('app.admin.details.description')}</p>
       {error && <p className="mt-4 text-sm text-red-300">{error}</p>}
       {!tournaments && !error && (
         <p className="mt-4 text-sm text-muted-foreground">{i18n.t('app.admin.details.loading')}</p>

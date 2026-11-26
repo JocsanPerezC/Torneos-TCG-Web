@@ -1,6 +1,16 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { LayoutDashboard, ScanLine, ShieldCheck, Table, Trophy, Users } from 'lucide-react';
+import {
+  Database,
+  LayoutDashboard,
+  LayoutGrid,
+  ScanLine,
+  ShieldCheck,
+  Table,
+  Trophy,
+  UserCheck,
+  Users,
+} from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { AuthenticatedShell, NavigationLink } from '@/components/layout/AuthenticatedShell';
 import { Header } from '@/components/layout/PublicHeader';
@@ -17,6 +27,20 @@ import { PodResults } from '@/features/trial/components/PodResults';
 import { BattleLedger } from '@/features/tournaments/components/BattleLedger';
 import { StatisticsLedger } from '@/features/player/PlayerStatisticsPage';
 import { CounterPage } from '@/features/counter/CounterPage';
+import type { AdminTab } from '@/features/admin/adminCache';
+import {
+  AdminMobileSectionNav,
+  AdminSectionNav,
+  type AdminSection,
+} from '@/features/admin/components/AdminSectionNav';
+import { AdminMetricsBento } from '@/features/admin/components/AdminMetricsBento';
+import {
+  AdminFilterSelect,
+  AdminSegmented,
+  AdminToolbar,
+} from '@/features/admin/components/AdminToolbar';
+import { AdminAccountsTable } from '@/features/admin/components/AdminAccountsTable';
+import { AdminTournamentsTable } from '@/features/admin/components/AdminTournamentsTable';
 import {
   ArrowGlyph,
   BalanceGlyph,
@@ -35,6 +59,7 @@ import { ScaledFrame, ShowcaseSection, Variant } from '@/features/showcase/Showc
 import { ShowcaseAuthProvider, ShowcaseTournamentProvider } from '@/features/showcase/providers';
 import {
   podComplete,
+  showcaseAdminOverview,
   podEmpty,
   podPartial,
   roundActive,
@@ -443,6 +468,167 @@ export function LandingSection() {
           </Variant>
         </div>
       </ShowcaseAuthProvider>
+    </ShowcaseSection>
+  );
+}
+
+export function AdminSection() {
+  const { t } = useTranslation();
+  const [section, setSection] = useState<AdminTab>('overview');
+  const [search, setSearch] = useState('');
+  const [status, setStatus] = useState<'all' | 'activo' | 'finalizado'>('all');
+  const [view, setView] = useState<'table' | 'cards'>('table');
+  const [role, setRole] = useState<'all' | 'organizer' | 'player' | 'admin'>('all');
+  const overview = showcaseAdminOverview;
+  const adminSections: AdminSection[] = [
+    { id: 'overview', label: t('app.admin.tabs.overview'), icon: LayoutDashboard },
+    { id: 'accounts', label: t('app.admin.tabs.accounts'), icon: Users, count: 6 },
+    { id: 'tournaments', label: t('app.admin.tabs.tournaments'), icon: Trophy, count: 5 },
+    {
+      id: 'players',
+      label: t('app.admin.tabs.players'),
+      shortLabel: t('app.admin.tabsShort.players'),
+      icon: UserCheck,
+      count: 58,
+    },
+    {
+      id: 'details',
+      label: t('app.admin.tabs.details'),
+      shortLabel: t('app.admin.tabsShort.details'),
+      icon: Database,
+    },
+  ];
+  const profilesById = new Map(overview.profiles.map((profile) => [profile.id, profile]));
+  const tournaments = overview.tournaments.filter(
+    (tournament) =>
+      (status === 'all' || tournament.status === status) &&
+      tournament.name.toLocaleLowerCase().includes(search.toLocaleLowerCase()),
+  );
+  const tournamentsTable = (view: 'table' | 'cards') => (
+    <div className="app-panel admin-panel">
+      <AdminTournamentsTable
+        tournaments={tournaments}
+        profilesById={profilesById}
+        isSuperAdmin
+        onDelete={noop}
+        view={view}
+      />
+    </div>
+  );
+  return (
+    <ShowcaseSection
+      id="admin"
+      titleKey="app.showcase.admin"
+      sources={[
+        'AdminDashboard · src/features/admin/AdminDashboard.tsx',
+        'src/features/admin/components/*.tsx',
+      ]}
+    >
+      <Variant label="AuthenticatedShell · sidebarSections · AdminSectionNav · AdminMetricsBento">
+        <ScaledFrame height={640} scale={0.6}>
+          <ShowcaseAuthProvider>
+            <AuthenticatedShell
+              wide
+              sidebarSections={{
+                title: t('app.admin.title'),
+                render: (collapsed) => (
+                  <AdminSectionNav
+                    sections={adminSections}
+                    active={section}
+                    onSelect={setSection}
+                    note={t('app.admin.description')}
+                    collapsed={collapsed}
+                  />
+                ),
+                renderMobile: () => (
+                  <AdminMobileSectionNav
+                    sections={adminSections}
+                    active={section}
+                    onSelect={setSection}
+                  />
+                ),
+              }}
+            >
+              <div className="admin-console">
+                <AdminMetricsBento overview={overview} accountCount={6} adminCount={1} />
+              </div>
+            </AuthenticatedShell>
+          </ShowcaseAuthProvider>
+        </ScaledFrame>
+      </Variant>
+      <Variant label="AdminToolbar · AdminSegmented · AdminFilterSelect">
+        <div className="app-panel admin-panel">
+          <AdminToolbar
+            search={search}
+            onSearch={setSearch}
+            searchLabel={t('app.admin.tournaments.search')}
+            total={t('app.admin.shownOfTotal', { shown: tournaments.length, total: 5 })}
+            actions={
+              <>
+                <AdminSegmented
+                  label={t('app.admin.view.label')}
+                  value={view}
+                  onChange={setView}
+                  options={[
+                    { value: 'table', label: t('app.admin.view.table'), icon: Table },
+                    { value: 'cards', label: t('app.admin.view.cards'), icon: LayoutGrid },
+                  ]}
+                />
+                <AdminFilterSelect
+                  label={t('app.admin.filters.status')}
+                  value={status}
+                  onChange={setStatus}
+                  options={[
+                    { value: 'all', label: t('app.admin.filters.all'), count: 5 },
+                    { value: 'activo', label: t('app.admin.filters.active'), count: 2 },
+                    { value: 'finalizado', label: t('app.admin.filters.finished'), count: 3 },
+                  ]}
+                />
+              </>
+            }
+          />
+        </div>
+      </Variant>
+      <Variant label="AdminToolbar · AdminFilterSelect">
+        <div className="app-panel admin-panel">
+          <AdminToolbar
+            search=""
+            onSearch={noop}
+            searchLabel={t('app.admin.accounts.search')}
+            total={t('app.admin.total', { count: 6 })}
+            actions={
+              <AdminFilterSelect
+                label={t('app.admin.filters.role')}
+                value={role}
+                onChange={setRole}
+                options={[
+                  { value: 'all', label: t('app.admin.filters.all'), count: 6 },
+                  { value: 'organizer', label: t('app.admin.filters.organizers'), count: 3 },
+                  { value: 'player', label: t('app.admin.filters.players'), count: 2 },
+                  { value: 'admin', label: t('app.admin.filters.admins'), count: 1 },
+                ]}
+              />
+            }
+          />
+        </div>
+      </Variant>
+      <Variant label={`AdminTournamentsTable · ${t('app.admin.view.table')}`}>
+        {tournamentsTable('table')}
+      </Variant>
+      <Variant label={`AdminTournamentsTable · ${t('app.admin.view.cards')}`}>
+        {tournamentsTable('cards')}
+      </Variant>
+      <Variant label="AdminAccountsTable">
+        <div className="app-panel admin-panel">
+          <AdminAccountsTable
+            profiles={overview.profiles}
+            managedUsersById={new Map()}
+            isSuperAdmin={false}
+            onEdit={noop}
+            onDelete={noop}
+          />
+        </div>
+      </Variant>
     </ShowcaseSection>
   );
 }

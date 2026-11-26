@@ -3,7 +3,7 @@ import type { AdminOverview } from '@/data/adminRepository';
 import type { ManagedUser } from '@/data/adminUsersRepository';
 import type { Tournament } from '@/domain/types';
 
-export type AdminTab = 'accounts' | 'tournaments' | 'players' | 'details';
+export type AdminTab = 'overview' | 'accounts' | 'tournaments' | 'players' | 'details';
 
 /**
  * Caché en memoria de la consola: al volver a /admin se muestra al instante lo último cargado
