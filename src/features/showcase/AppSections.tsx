@@ -502,7 +502,9 @@ export function LandingSection() {
     >
       <p className="showcase-note m-0">{t('app.showcase.landingRemoved')}</p>
       <div className="grid gap-5 lg:grid-cols-[2fr_1fr]">
-        <Variant label={`IntroScene · NightScroll · TableRail (${t('app.showcase.desktop')})`}>
+        <Variant
+          label={`IntroScene · NightScroll · PodPlanner · TwoSides (${t('app.showcase.desktop')})`}
+        >
           <ScaledFrame height={800} scale={0.5}>
             <iframe
               className="showcase-iframe"

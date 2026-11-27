@@ -1,5 +1,7 @@
 import { useRef, type CSSProperties } from 'react';
 import { useTranslation } from 'react-i18next';
+import { Skull } from 'lucide-react';
+import { LandingActions } from '@/features/landing/components/LandingActions';
 import { gsap, MOTION_QUERY, useGSAP } from '@/lib/gsap';
 
 type Player = { name: string; color: string; points: number; kills: number };
@@ -40,6 +42,25 @@ export function NightScroll() {
         const rows = q('.night-standings__rows li') as HTMLElement[];
         gsap.set(stepEls.slice(1), { autoAlpha: 0, y: 36 });
 
+        // Las fichas caen mientras la sección entra: al llegar por "Cómo funciona" ya están en la mesa.
+        gsap.fromTo(
+          '.night-chip',
+          { y: '-40vh', rotation: () => gsap.utils.random(-30, 30), autoAlpha: 0 },
+          {
+            y: 0,
+            rotation: 0,
+            autoAlpha: 1,
+            ease: 'power3.out',
+            stagger: 0.06,
+            scrollTrigger: {
+              trigger: sectionRef.current,
+              start: 'top 85%',
+              end: 'top 15%',
+              scrub: 1,
+            },
+          },
+        );
+
         const changeStep = (from: number, at: number) => {
           tl.to(stepEls[from], { autoAlpha: 0, y: -36, duration: 0.2 }, at)
             .to(stepEls[from + 1], { autoAlpha: 1, y: 0, duration: 0.2 }, at + 0.15)
@@ -59,20 +80,15 @@ export function NightScroll() {
             scrub: 1,
           },
         });
-        tl.fromTo(
-          '.night-chip',
-          { y: '-70vh', rotation: () => gsap.utils.random(-35, 35), autoAlpha: 0 },
-          { y: 0, rotation: 0, autoAlpha: 1, duration: 0.5, ease: 'power3.out', stagger: 0.06 },
-          0.05,
-        );
-        changeStep(0, 1.1);
+        tl.to({}, { duration: 0.3 });
+        changeStep(0, 0.3);
         tl.fromTo(
           '.night-chip__badge',
           { scale: 0, autoAlpha: 0 },
           { scale: 1, autoAlpha: 1, duration: 0.3, ease: 'back.out(2.4)', stagger: 0.06 },
-          1.4,
-        ).to('.night-table', { backgroundColor: '#d9f6e7', duration: 0.4 }, 1.4);
-        changeStep(1, 2.2);
+          0.6,
+        ).to('.night-table', { backgroundColor: '#d9f6e7', duration: 0.4 }, 0.6);
+        changeStep(1, 1.4);
         tl.to(
           rows,
           {
@@ -81,7 +97,7 @@ export function NightScroll() {
             duration: 0.6,
             ease: 'power2.inOut',
           },
-          2.5,
+          1.7,
         )
           .fromTo(
             '.night-standings__rows output',
@@ -92,9 +108,9 @@ export function NightScroll() {
               duration: 0.6,
               ease: 'none',
             },
-            2.5,
+            1.7,
           )
-          .to({}, { duration: 0.4 });
+          .to({}, { duration: 0.5 });
       });
       return () => mm.revert();
     },
@@ -106,7 +122,6 @@ export function NightScroll() {
       <div className="night__stage">
         <div className="night__inner">
           <div className="night__copy">
-            <p className="night__eyebrow">{t('landing.concept.eyebrow')}</p>
             <h2 className="sr-only">{t('landing.concept.title')}</h2>
             <div className="night__steps">
               {steps.map(([title, description], index) => (
@@ -114,6 +129,9 @@ export function NightScroll() {
                   <b>0{index + 1}</b>
                   <h3>{title}</h3>
                   <p>{description}</p>
+                  {index === steps.length - 1 && (
+                    <LandingActions compact className="night-step__actions" />
+                  )}
                 </article>
               ))}
             </div>
@@ -129,7 +147,7 @@ export function NightScroll() {
                 <div className="game-table night-table" key={index}>
                   <h4>
                     {t('landing.night.table', { number: index + 1 })}{' '}
-                    <span>{t('landing.night.seats', { count: table.length, max: 5 })}</span>
+                    <span>{t('landing.night.players', { count: table.length })}</span>
                   </h4>
                   <ul>
                     {table.map((player) => (
@@ -139,7 +157,9 @@ export function NightScroll() {
                         </span>
                         <strong>{player.name}</strong>
                         <em className="night-chip__badge">
-                          +{player.points} · ☠{player.kills}
+                          +{player.points}
+                          <Skull aria-hidden="true" />
+                          {player.kills}
                         </em>
                       </li>
                     ))}

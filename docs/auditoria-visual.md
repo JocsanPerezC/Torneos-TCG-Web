@@ -18,7 +18,7 @@ Resuelto (detalle por bloque más abajo):
 
 Resuelto el 27-11-2026:
 
-- Escala de textos chicos (`--app-text-2xs` a `--app-text-md`): ningún texto de la app baja de 0.7rem (11,2 px) y los valores entre 0.55 y 0.88rem se agruparon en cuatro tokens. El landing y el muestrario conservan sus tamaños.
+- Escala de textos chicos (`--app-text-2xs` a `--app-text-md`): ningún texto de la app baja de 0.7rem (11,2 px) y los valores entre 0.55 y 0.88rem se agruparon en cuatro tokens. El landing también los usa desde su rediseño; solo el muestrario conserva sus tamaños.
 - Podio compartido: `StandingsPodium` en `src/features/tournaments/components/`, usado por Clasificación y la vista pública.
 - Iniciales: una sola letra en todas partes con `nameInitial` (`src/lib/utils.ts`); la mesa de la vista pública usa `Avatar` y muestra la foto.
 - `app-shell.css` se dividió por área (`app-shell`, `dashboard`, `tournament`, `profile`, `public`, `responsive`, `filter-controls`, `admin`, `decks`) sin cambiar la cascada.

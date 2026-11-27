@@ -1,4 +1,4 @@
-import { useRef, type MouseEvent } from 'react';
+import { useEffect, useRef, type MouseEvent } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
@@ -11,9 +11,14 @@ export function LandingHeader() {
   const { t } = useTranslation();
   const headerRef = useRef<HTMLElement>(null);
   const menuRef = useRef<HTMLDetailsElement>(null);
-  const accountTarget = !loading && user ? '/dashboard' : '/register';
-  const accountLabel =
-    !loading && user ? t('landing.navigation.dashboard') : t('landing.navigation.createAccount');
+  const signedIn = !loading && Boolean(user);
+  const primaryTarget = signedIn ? '/dashboard' : '/trial';
+  const primaryLabel = signedIn
+    ? t('landing.navigation.dashboard')
+    : t('landing.navigation.organize');
+  const primaryShort = signedIn
+    ? t('landing.navigation.dashboard')
+    : t('landing.navigation.organizeShort');
   const closeMenu = () => menuRef.current?.removeAttribute('open');
   // Ya estamos en "/": el enlace no navega, así que volvemos arriba manualmente.
   const scrollToTop = (event: MouseEvent<HTMLAnchorElement>) => {
@@ -23,9 +28,27 @@ export function LandingHeader() {
   };
   const anchors = [
     ['#como-funciona', t('landing.navigation.howItWorks')],
+    ['#para-quien', t('landing.navigation.forWhom')],
     ['#preguntas', t('landing.navigation.faq')],
-    ['#probar', t('landing.trial.action')],
   ];
+
+  // El menú se cierra con Escape o al tocar fuera de él.
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key !== 'Escape' || !menuRef.current?.open) return;
+      closeMenu();
+      menuRef.current.querySelector('summary')?.focus();
+    };
+    const onPointer = (event: PointerEvent) => {
+      if (menuRef.current?.open && !menuRef.current.contains(event.target as Node)) closeMenu();
+    };
+    document.addEventListener('keydown', onKey);
+    document.addEventListener('pointerdown', onPointer);
+    return () => {
+      document.removeEventListener('keydown', onKey);
+      document.removeEventListener('pointerdown', onPointer);
+    };
+  }, []);
 
   useGSAP(
     () => {
@@ -64,13 +87,18 @@ export function LandingHeader() {
         </nav>
         <div className="landing-header__actions">
           <LanguageSelector compact />
-          {!loading && !user && (
+          {!signedIn && (
             <Button asChild variant="outline" className="landing-login">
               <Link to="/login">{t('landing.navigation.login')}</Link>
             </Button>
           )}
           <Button asChild className="landing-account">
-            <Link to={accountTarget}>{accountLabel}</Link>
+            <Link to={primaryTarget} aria-label={primaryLabel}>
+              <span className="landing-account__full">{primaryLabel}</span>
+              <span className="landing-account__short" aria-hidden="true">
+                {primaryShort}
+              </span>
+            </Link>
           </Button>
           <details ref={menuRef} className="landing-menu">
             <summary aria-label={t('landing.navigation.menu')}>
@@ -84,8 +112,8 @@ export function LandingHeader() {
                   {label}
                 </a>
               ))}
-              {!loading && !user && <Link to="/login">{t('landing.navigation.login')}</Link>}
-              <Link to={accountTarget}>{accountLabel}</Link>
+              {!signedIn && <Link to="/login">{t('landing.navigation.login')}</Link>}
+              {!signedIn && <Link to="/register">{t('landing.navigation.createAccount')}</Link>}
             </div>
           </details>
         </div>

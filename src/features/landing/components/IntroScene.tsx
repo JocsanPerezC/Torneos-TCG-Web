@@ -1,27 +1,53 @@
-import { useRef } from 'react';
-import { Link } from 'react-router-dom';
+import { useLayoutEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Button } from '@/components/ui/button';
-import { useAuth } from '@/state/AuthContext';
-import { gsap, MOTION_QUERY, useGSAP } from '@/lib/gsap';
+import { Skull } from 'lucide-react';
+import { LandingActions } from '@/features/landing/components/LandingActions';
+import { Flip, gsap, MOTION_QUERY, prefersReducedMotion, useGSAP } from '@/lib/gsap';
 
-const seats = [
+type Seat = { name: string; kills: number; points: number; seat: string; color: string };
+
+const START: Seat[] = [
   { name: 'Lina', kills: 2, points: 11, seat: 'north', color: 'blue' },
   { name: 'Marco', kills: 1, points: 9, seat: 'east', color: 'green' },
   { name: 'Sofía', kills: 0, points: 8, seat: 'south', color: 'violet' },
   { name: 'Tomás', kills: 1, points: 6, seat: 'west', color: 'red' },
 ];
 
+/** Tiendas que ya usan la app (nombres propios, sin traducir). */
+const STORES = ['ARRLEYY TCG CENTER', 'Imperium hobby store'];
+
 const MASK_FROM = 6000;
 const MASK_TO = 26;
 
+const byStanding = (a: Seat, b: Seat) => b.points - a.points || b.kills - a.kills;
+
 export function IntroScene() {
   const { t } = useTranslation();
-  const { user, loading } = useAuth();
   const sectionRef = useRef<HTMLElement>(null);
-  const primaryTarget = !loading && user ? '/dashboard' : '/register';
-  const primaryLabel =
-    !loading && user ? t('landing.navigation.dashboard') : t('landing.navigation.createAccount');
+  const boardRef = useRef<HTMLOListElement>(null);
+  const flipState = useRef<Flip.FlipState | null>(null);
+  const [seats, setSeats] = useState(START);
+  const [bump, setBump] = useState({ name: '', count: 0 });
+  const standings = [...seats].sort(byStanding);
+  const rankOf = (name: string) => standings.findIndex((seat) => seat.name === name) + 1;
+
+  // Tocar un asiento suma una kill (y un punto); la mini clasificación se reordena sola.
+  const addKill = (name: string) => {
+    if (boardRef.current && !prefersReducedMotion())
+      flipState.current = Flip.getState(boardRef.current.children);
+    setSeats((current) =>
+      current.map((seat) =>
+        seat.name === name ? { ...seat, kills: seat.kills + 1, points: seat.points + 1 } : seat,
+      ),
+    );
+    setBump((current) => ({ name, count: current.count + 1 }));
+  };
+
+  useLayoutEffect(() => {
+    if (!flipState.current) return;
+    Flip.from(flipState.current, { duration: 0.45, ease: 'power2.inOut' });
+    flipState.current = null;
+  }, [seats]);
 
   useGSAP(
     () => {
@@ -50,12 +76,12 @@ export function IntroScene() {
             },
           })
           .fromTo('.intro__scene', { scale: 1.1 }, { scale: 1, duration: 0.82 }, 0)
-          .to('.intro__overlay', { autoAlpha: 0, y: -40, duration: 0.1 }, 0)
-          .to(mask, { t: 1, duration: 0.72, onUpdate: applyMask }, 0.1)
+          .to('.intro__overlay', { autoAlpha: 0, y: -40, duration: 0.12 }, 0.02)
+          .to(mask, { t: 1, duration: 0.7, onUpdate: applyMask }, 0.12)
           .to('.intro__logo', { autoAlpha: 1, duration: 0.04 }, 0.8)
           .to(masked, { autoAlpha: 0, duration: 0.05 }, 0.83)
           .to('.intro__logo', { rotation: -7, ease: 'power2.out', duration: 0.08 }, 0.84)
-          .to(['.intro__logo', masked], { y: '-10vh', ease: 'power2.inOut', duration: 0.08 }, 0.84)
+          .to(['.intro__logo', masked], { y: '-12vh', ease: 'power2.inOut', duration: 0.08 }, 0.84)
           .to(
             '.intro__final > *',
             { autoAlpha: 1, y: 0, ease: 'power2.out', duration: 0.05, stagger: 0.02 },
@@ -71,44 +97,72 @@ export function IntroScene() {
     <section ref={sectionRef} className="intro">
       <div className="intro__stage">
         <div className="intro__masked">
-          <div className="intro__scene" aria-hidden="true">
-            <span className="intro__oval" />
-            {seats.map((player) => (
-              <div
-                key={player.name}
-                className={`intro-seat intro-seat--${player.seat} intro-seat--${player.color}`}
-              >
-                <span className="intro-seat__token">{player.name[0]}</span>
-                <span className="intro-seat__info">
-                  <strong>{player.name}</strong>
-                  <small>
-                    ☠ {player.kills} {t('landing.preview.kills')}
-                  </small>
-                </span>
-                <b>{player.points}</b>
-              </div>
-            ))}
+          <div className="intro__scene" role="group" aria-label={t('landing.intro.seatsLabel')}>
+            <span className="intro__oval" aria-hidden="true" />
+            {seats.map((seat) => {
+              const rank = rankOf(seat.name);
+              const bumped = bump.name === seat.name;
+              return (
+                <button
+                  type="button"
+                  key={seat.name}
+                  className={`intro-seat intro-seat--${seat.seat} intro-seat--${seat.color}${
+                    rank === 1 ? ' is-leading' : ''
+                  }`}
+                  aria-label={t('landing.intro.seatAction', {
+                    name: seat.name,
+                    rank,
+                    points: seat.points,
+                  })}
+                  onClick={() => addKill(seat.name)}
+                >
+                  <span className="intro-seat__token" aria-hidden="true">
+                    {seat.name[0]}
+                  </span>
+                  <span className="intro-seat__info" aria-hidden="true">
+                    <strong>{seat.name}</strong>
+                    <small key={bumped ? bump.count : 0} className={bumped ? 'is-bumped' : ''}>
+                      <Skull aria-hidden="true" />
+                      {t('landing.intro.kills', { count: seat.kills })}
+                    </small>
+                  </span>
+                  <b key={bumped ? bump.count : 0} className={bumped ? 'is-bumped' : ''}>
+                    {seat.points}
+                  </b>
+                  <i className="intro-seat__rank" aria-hidden="true">
+                    #{rank}
+                  </i>
+                </button>
+              );
+            })}
+            <ol ref={boardRef} className="intro-board" aria-hidden="true">
+              {standings.map((seat, index) => (
+                <li key={seat.name} data-flip-id={seat.name}>
+                  <span>{index + 1}</span>
+                  <span className={`night-token night-token--${seat.color}`}>{seat.name[0]}</span>
+                  <strong>{seat.name}</strong>
+                  <output>{seat.points}</output>
+                </li>
+              ))}
+            </ol>
           </div>
           <div className="intro__overlay">
             <p className="intro__kicker">
               <span aria-hidden="true">✦</span> {t('landing.intro.kicker')}
             </p>
-            <p className="intro__headline">
-              {t('landing.intro.titleBefore')}
-              <em>{t('landing.intro.titleAccent')}</em>
-              {t('landing.intro.titleAfter')}
+            <h1 className="intro__headline">
+              <span>
+                {t('landing.intro.titleBefore')}
+                <em>{t('landing.intro.titleAccent')}</em>
+                {t('landing.intro.titleAfter')}
+              </span>{' '}
+              <span className="intro__headline-second">{t('landing.intro.titleSecond')}</span>
+            </h1>
+            <LandingActions className="intro__actions" />
+            <p className="intro__try-note">{t('landing.intro.tryNote')}</p>
+            <p className="intro__tap-hint" aria-hidden="true">
+              {t('landing.intro.tapHint')}
             </p>
-            {/* Acceso directo desde la primera pantalla, antes de la animación. */}
-            <div className="intro__actions intro__actions--overlay">
-              <Button asChild size="lg" className="border-foreground">
-                <Link to={primaryTarget}>{primaryLabel}</Link>
-              </Button>
-              {!loading && !user && (
-                <Button asChild variant="outline" size="lg">
-                  <Link to="/login">{t('landing.navigation.login')}</Link>
-                </Button>
-              )}
-            </div>
             <span className="intro__hint" aria-hidden="true">
               {t('landing.intro.scrollHint')}
               <svg viewBox="0 0 24 24">
@@ -119,16 +173,14 @@ export function IntroScene() {
         </div>
         <img className="intro__logo" src="/edh-tournaments-icon.svg" alt="" />
         <div className="intro__final">
-          <p className="intro__eyebrow">{t('landing.hero.eyebrow')}</p>
-          <h1>
+          <p className="intro__brand">
             EDH <span>Tournaments</span>
-          </h1>
-          <p className="intro__description">{t('landing.intro.description')}</p>
-          <p className="intro__trusted">
-            <span aria-hidden="true">✦</span> {t('landing.intro.trustedBy')}
           </p>
-          <p className="intro__note">
-            <span aria-hidden="true">✦</span> {t('landing.hero.noAccount')}
+          <p className="intro__description">{t('landing.intro.description')}</p>
+          <LandingActions className="intro__actions intro__actions--final" />
+          <p className="intro__trusted">
+            {t('landing.intro.trustedBy')} <strong>{STORES[0]}</strong>{' '}
+            {t('landing.intro.trustedJoin')} <strong>{STORES[1]}</strong>
           </p>
         </div>
       </div>
