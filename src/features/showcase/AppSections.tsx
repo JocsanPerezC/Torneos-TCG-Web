@@ -19,6 +19,7 @@ import { Button } from '@/components/ui/button';
 import { AuthenticatedShell, NavigationLink } from '@/components/layout/AuthenticatedShell';
 import { Header } from '@/components/layout/PublicHeader';
 import { Dashboard } from '@/features/dashboard/Dashboard';
+import { NewTournamentForm } from '@/features/tournaments/NewTournament';
 import { OrganizerStatisticsLedger } from '@/features/dashboard/OrganizerStatisticsPage';
 import { Metric } from '@/components/ui/Metric';
 import { RoundTimer } from '@/features/tournaments/components/RoundTimer';
@@ -144,7 +145,7 @@ export function NavigationSection() {
           ] as Array<[string, Tournament[]]>
         ).map(([state, tournaments]) => (
           <Variant key={state} label={`Dashboard · Inicio (${state})`}>
-            <ScaledFrame height={480} scale={0.7}>
+            <ScaledFrame height={state === 'noActive' ? 760 : 480} scale={0.7}>
               <ShowcaseAuthProvider>
                 <ShowcaseTournamentProvider tournaments={tournaments}>
                   <Dashboard />
@@ -154,6 +155,23 @@ export function NavigationSection() {
           </Variant>
         ))}
       </div>
+      <Variant label="NewTournamentForm · repetir">
+        <ScaledFrame height={1300} scale={0.55}>
+          <ShowcaseAuthProvider>
+            <ShowcaseTournamentProvider>
+              <NewTournamentForm
+                source={{
+                  ...showcaseTournament,
+                  // Un jugador con cuenta, para ver el aviso de los que deben unirse con el enlace.
+                  players: showcaseTournament.players.map((player, index) =>
+                    index === 0 ? { ...player, profileId: 'cuenta-demo' } : player,
+                  ),
+                }}
+              />
+            </ShowcaseTournamentProvider>
+          </ShowcaseAuthProvider>
+        </ScaledFrame>
+      </Variant>
       <Variant label="Dashboard · Mis torneos">
         <ScaledFrame height={760} scale={0.6}>
           <ShowcaseAuthProvider>

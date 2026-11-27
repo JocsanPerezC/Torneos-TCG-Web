@@ -1,11 +1,13 @@
-import { Navigate, useNavigate } from 'react-router-dom';
+import { Navigate, useNavigate, useSearchParams } from 'react-router-dom';
 import { useRef, useState, type FormEvent } from 'react';
-import { Check, Droplets, LoaderCircle, Minus, Plus, Swords } from 'lucide-react';
+import { Check, Droplets, LoaderCircle, Minus, Plus, Swords, Users } from 'lucide-react';
 import { useTournaments } from '@/state/TournamentContext';
 import { useAuth } from '@/state/AuthContext';
 import { Button } from '@/components/ui/button';
 import { showToast } from '@/components/ui/toast';
 import { tournamentLimitMessage } from '@/domain/tournamentLimits';
+import type { Tournament } from '@/domain/types';
+import { repeatablePlayers } from '@/domain/repeatTournament';
 import {
   automaticTableCount,
   validateTournamentSetup,
@@ -49,17 +51,48 @@ function setupMessage(setup: TournamentSetupValidation, tables: number, players:
   });
 }
 
+/**
+ * Nuevo torneo. Con `?repetir=<id>` (desde "Repetir torneo" del Inicio) copia la configuración
+ * de un torneo propio: formato, rondas, límites y reglas; el nombre se escribe de nuevo.
+ */
 export function NewTournament() {
+  const { tournaments, ready } = useTournaments();
+  const { user } = useAuth();
+  const [params] = useSearchParams();
+  const repeatId = params.get('repetir');
+  const source = repeatId
+    ? tournaments.find(
+        (tournament) => tournament.id === repeatId && tournament.ownerId === user?.id,
+      )
+    : undefined;
+  if (repeatId && !ready)
+    return (
+      <Layout>
+        <div className="app-loading-note">
+          <i />
+          <span>{i18n.t('app.common.loading')}</span>
+        </div>
+      </Layout>
+    );
+  return <NewTournamentForm key={source?.id ?? 'new'} source={source} />;
+}
+
+/** Formulario de nuevo torneo; exportado también para el muestrario. */
+export function NewTournamentForm({ source }: { source?: Tournament }) {
   const { createTournament } = useTournaments();
   const { isAdmin, isPlayer } = useAuth();
   const navigate = useNavigate();
   const nameRef = useRef<HTMLInputElement>(null);
-  const [rounds, setRounds] = useState('3');
-  const [maxPlayers, setMaxPlayers] = useState('32');
-  const [maxTables, setMaxTables] = useState(String(automaticTableCount(32)));
-  const [tablesEdited, setTablesEdited] = useState(false);
-  const [tracksKills, setTracksKills] = useState(true);
-  const [tracksFirstBlood, setTracksFirstBlood] = useState(false);
+  const [rounds, setRounds] = useState(String(source?.plannedRounds ?? 3));
+  const [maxPlayers, setMaxPlayers] = useState(String(source?.maxPlayers ?? 32));
+  const [maxTables, setMaxTables] = useState(String(source?.maxTables ?? automaticTableCount(32)));
+  // Al repetir, las mesas copiadas se respetan aunque cambien los jugadores.
+  const [tablesEdited, setTablesEdited] = useState(Boolean(source));
+  const [tracksKills, setTracksKills] = useState(source ? source.tracksKills !== false : true);
+  const [tracksFirstBlood, setTracksFirstBlood] = useState(source?.tracksFirstBlood === true);
+  // Al repetir: los jugadores sin cuenta se inscriben de nuevo; los que tienen cuenta, no.
+  const repeat = source ? repeatablePlayers(source) : { manual: [], linked: [] };
+  const [copyPlayers, setCopyPlayers] = useState(true);
   const [nameError, setNameError] = useState('');
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
@@ -119,6 +152,7 @@ export function NewTournament() {
         tracksKills,
         tracksFirstBlood,
         isPublic: true,
+        players: copyPlayers ? repeat.manual : [],
       });
       const message = i18n.t('app.createTournament.created');
       setCreationState('success');
@@ -172,6 +206,11 @@ export function NewTournament() {
     <Layout>
       <div className="mx-auto max-w-3xl">
         <h1 className="mb-5 text-3xl font-black">{i18n.t('app.createTournament.title')}</h1>
+        {source && (
+          <p className="new-tournament-form__note mb-4">
+            {i18n.t('app.createTournament.repeating', { name: source.name })}
+          </p>
+        )}
         <form noValidate onSubmit={submit} className={`${panel} new-tournament-form`}>
           {error && <Notice error>{error}</Notice>}
           <div className="new-tournament-form__details">
@@ -198,7 +237,7 @@ export function NewTournament() {
               <input
                 id="tournament-format"
                 name="format"
-                defaultValue="Commander"
+                defaultValue={source?.format ?? 'Commander'}
                 className={field}
               />
             </label>
@@ -228,6 +267,48 @@ export function NewTournament() {
             </p>
           </section>
 
+          {source && (repeat.manual.length > 0 || repeat.linked.length > 0) && (
+            <section
+              className="new-tournament-form__section new-tournament-form__repeat"
+              aria-labelledby="tournament-repeat-title"
+            >
+              <h2 id="tournament-repeat-title">{i18n.t('app.createTournament.repeatTitle')}</h2>
+              {repeat.manual.length > 0 && (
+                <div className="new-tournament-form__switches">
+                  <label className="tournament-rule tournament-rule--players">
+                    <span className="tournament-rule__copy">
+                      <Users aria-hidden />
+                      <span>
+                        <strong>
+                          {i18n.t('app.createTournament.repeatPlayers', {
+                            count: repeat.manual.length,
+                            name: source.name,
+                          })}
+                        </strong>
+                        <small>{repeat.manual.join(', ')}</small>
+                      </span>
+                    </span>
+                    <input
+                      type="checkbox"
+                      role="switch"
+                      checked={copyPlayers}
+                      onChange={(event) => setCopyPlayers(event.target.checked)}
+                    />
+                  </label>
+                </div>
+              )}
+              {repeat.linked.length > 0 && (
+                <p className="new-tournament-form__note">
+                  {i18n.t('app.createTournament.repeatLinked', {
+                    count: repeat.linked.length,
+                    names: new Intl.ListFormat(i18n.language, { type: 'conjunction' }).format(
+                      repeat.linked.map((player) => player.name),
+                    ),
+                  })}
+                </p>
+              )}
+            </section>
+          )}
           <section
             className="new-tournament-form__section"
             aria-labelledby="tournament-rules-title"

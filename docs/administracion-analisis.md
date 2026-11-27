@@ -201,7 +201,7 @@ Inicio y las tablas muestran `—` o `Cargando información de Supabase…` mien
 | `pods` | `id`, `round_id`, `number`, `result_type nullable`, `notes nullable`, `finished_at nullable` | Ronda, asientos, resultados | Inspector parcial |
 | `pod_players` | `pod_id`, `player_id` | Mesa, jugador | Inspector como `playerIds` |
 | `pod_results` | `pod_id`, `player_id`, `position nullable`, `kills`, `is_dead`, `points`, `outcome nullable`, `first_blood` | Mesa, jugador | Inspector parcial |
-| `scoring_rules` | `tournament_id`, `first_place`, `second_place`, `third_place`, `fourth_place`, `combo_winner`, `combo_other`, `tie_points` | Torneo | No se muestra |
+| `scoring_rules` | `tournament_id`, `first_place`, `second_place`, `third_place`, `fourth_place`, `combo_winner`, `combo_other`, `tie_points` | Torneo | Eliminada en la migración `20261127120000` (no se usaba) |
 | `tournament_join_links` | `tournament_id`, `token`, `created_at`, `revoked_at nullable`, `code` | Torneo | No se muestra |
 | `decks` | `id`, `profile_id`, `name`, `url`, `commander_name nullable`, `commander_image nullable`, `color_identity`, `created_at` | Perfil, jugadores | No directamente |
 
@@ -359,7 +359,7 @@ El proyecto ya usa `localStorage` para idioma y modo demo. Las preferencias nuev
 Resueltos el 26 de noviembre de 2026: colapso visual del sidebar, descarga de torneos completos al abrir la consola, `Actualizar` parcial, protección entre superadministradores, avatares huérfanos al borrar una cuenta, auditoría y suspensión de cuentas.
 
 1. No hay paginación en el servidor; Auth lista solo hasta 1.000 cuentas en la primera página y Actividad lee las últimas 500 entradas.
-2. Datos completos promete reglas, pero no consulta `scoring_rules`.
+2. Datos completos promete reglas en su descripción, pero las reglas de puntuación propias (`scoring_rules`) ya no existen.
 3. `admin` normal puede leer todos los datos operativos por RLS.
 4. No existe cancelación de torneo (pospuesta).
 5. Errores de Supabase/Function suelen mostrarse sin traducir.

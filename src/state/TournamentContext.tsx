@@ -7,6 +7,7 @@ import {
   useState,
   type ReactNode,
 } from 'react';
+import { errorMessage } from '@/lib/errorMessage';
 import { makePairings } from '@/domain/pairing';
 import { hasCompletePodOutcomes, isValidPodResult, standings } from '@/domain/scoring';
 import { normalizeName, uid, type Pod, type Tournament } from '@/domain/types';
@@ -36,7 +37,10 @@ type CreateInput = Pick<
   Tournament,
   'name' | 'format' | 'plannedRounds' | 'isPublic' | 'tracksKills' | 'tracksFirstBlood'
 > &
-  Partial<Pick<Tournament, 'maxPlayers' | 'maxTables'>>;
+  Partial<Pick<Tournament, 'maxPlayers' | 'maxTables'>> & {
+    /** Nombres de jugadores manuales que se inscriben al crearlo (p. ej. al repetir un torneo). */
+    players?: string[];
+  };
 export type TournamentStore = Store;
 type Store = {
   tournaments: Tournament[];
@@ -45,7 +49,8 @@ type Store = {
   refreshTournaments(): Promise<void>;
   createTournament(input: CreateInput): Promise<Tournament>;
   updateTournament(id: string, patch: Partial<Tournament>): void;
-  removeTournament(id: string): void;
+  /** Resuelve `true` solo si el torneo se borró (en Supabase, cuando la base lo confirma). */
+  removeTournament(id: string): Promise<boolean>;
   addPlayers(
     id: string,
     names: string[],
@@ -155,11 +160,7 @@ export function TournamentProvider({ children }: { children: ReactNode }) {
     pendingWrites.current++;
     writeQueue.current = writeQueue.current
       .then(work)
-      .catch((error) =>
-        setRemoteError(
-          error instanceof Error && error.message ? error.message : 'No se pudo guardar el cambio.',
-        ),
-      )
+      .catch((error) => setRemoteError(errorMessage(error, 'No se pudo guardar el cambio.')))
       .finally(() => {
         pendingWrites.current--;
       });
@@ -211,7 +212,22 @@ export function TournamentProvider({ children }: { children: ReactNode }) {
           rounds: [],
           createdAt: new Date().toISOString(),
         };
-        if (supabase) await insertTournament(t);
+        t.players = (input.players ?? []).slice(0, t.maxPlayers).map((name, index) => ({
+          id: uid(),
+          name,
+          active: true,
+          tieBreaker: index + 1,
+        }));
+        if (supabase) {
+          await insertTournament(t);
+          // Si los jugadores fallan, el torneo ya existe: se conserva sin ellos y se avisa.
+          try {
+            await insertPlayers(t.id, t.players);
+          } catch (error) {
+            t.players = [];
+            setRemoteError(errorMessage(error, 'No se pudieron inscribir los jugadores.'));
+          }
+        }
         setTournaments((items) => [...items, t]);
         return t;
       },
@@ -221,12 +237,21 @@ export function TournamentProvider({ children }: { children: ReactNode }) {
       removeTournament(id) {
         if (!supabase) {
           setTournaments((items) => items.filter((t) => t.id !== id));
-          return;
+          return Promise.resolve(true);
         }
-        run(async () => {
-          await deleteRemoteTournament(id);
-          setTournaments((items) => items.filter((t) => t.id !== id));
-        });
+        return new Promise<boolean>((resolve) =>
+          run(async () => {
+            try {
+              await deleteRemoteTournament(id);
+            } catch (error) {
+              resolve(false);
+              // `run` muestra el motivo real del error.
+              throw error;
+            }
+            setTournaments((items) => items.filter((t) => t.id !== id));
+            resolve(true);
+          }),
+        );
       },
       addPlayers(id, names) {
         let added = 0;

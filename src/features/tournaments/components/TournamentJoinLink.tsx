@@ -10,19 +10,7 @@ import {
 } from '@/data/playerRepository';
 import { Button } from '@/components/ui/button';
 import { Modal } from '@/components/ui/modal';
-
-function errorMessage(error: unknown, fallback: string) {
-  if (error instanceof Error) return error.message;
-  if (
-    error &&
-    typeof error === 'object' &&
-    'message' in error &&
-    typeof error.message === 'string'
-  ) {
-    return error.message;
-  }
-  return fallback;
-}
+import { errorMessage } from '@/lib/errorMessage';
 
 function invitationUrl(token: string) {
   try {

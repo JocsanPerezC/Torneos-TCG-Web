@@ -446,7 +446,8 @@
   background: var(--primary);
 }
 .new-tournament-form__switches input:checked::after {
-  background: #fff;
+  /* Círculo oscuro sobre el verde: se distingue mejor que el blanco. */
+  background: var(--foreground);
   transform: translateX(1.08rem);
 }
 .new-tournament-form__switches input:focus-visible {

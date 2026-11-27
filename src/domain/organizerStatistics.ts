@@ -1,4 +1,5 @@
 import { standings } from '@/domain/scoring';
+import { finishedAt } from '@/domain/tournamentDates';
 import type { Player, Standing, Tournament } from '@/domain/types';
 
 /** Torneo finalizado con su ganador (o ganadores, si empatan en el primer lugar). */
@@ -65,11 +66,6 @@ const winRate = (wins: number, draws: number, losses: number) => {
   const decided = wins + draws + losses;
   return decided ? Math.round(((wins + draws * 0.5) / decided) * 100) : undefined;
 };
-
-function finishedAt(tournament: Tournament) {
-  const ends = tournament.rounds.flatMap((round) => (round.endedAt ? [round.endedAt] : []));
-  return ends.length ? ends.sort().at(-1)! : tournament.createdAt;
-}
 
 /** Estadísticas de todos los torneos de un organizador, sin consultar la base. */
 export function organizerStatistics(tournaments: Tournament[]): OrganizerStatistics {

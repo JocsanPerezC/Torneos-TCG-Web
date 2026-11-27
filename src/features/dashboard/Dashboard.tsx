@@ -5,14 +5,19 @@ import { useAuth } from '@/state/AuthContext';
 import { PlayerDashboard } from '@/features/player/PlayerDashboard';
 import type { Tournament } from '@/domain/types';
 import { MIN_ROUND_PLAYERS, nextStep, type NextStep } from '@/domain/nextStep';
+import { standings } from '@/domain/scoring';
+import { finishedAt } from '@/domain/tournamentDates';
 import {
   Archive,
   BadgeCheck,
+  CalendarDays,
   CircleHelp,
+  Crown,
   Inbox,
   LayoutDashboard,
   Play,
   Plus,
+  Repeat,
   Table,
   Trophy,
   Users,
@@ -23,7 +28,7 @@ import { showToast } from '@/components/ui/toast';
 import { Badge } from '@/components/ui/Badge';
 import { Notice } from '@/components/feedback/Notice';
 import { ConfirmModal } from '@/components/feedback/ConfirmModal';
-import { FilterSelect, SearchField } from '@/components/ui/FilterControls';
+import { FilterMenu, SearchField } from '@/components/ui/FilterControls';
 import i18n from '@/i18n';
 
 import { Layout } from '@/components/layout/Layout';
@@ -43,6 +48,26 @@ export function Dashboard({ view = 'home' }: { view?: 'home' | 'tournaments' }) 
     <Layout>
       <OrganizerDashboard view={view} />
     </Layout>
+  );
+}
+
+/** Fecha de creación del torneo, con el día de la semana (p. ej. "sáb, 24 oct 2026"). */
+const createdOn = (tournament: Tournament) =>
+  i18n.t('app.dashboard.createdOn', {
+    date: new Intl.DateTimeFormat(i18n.language.startsWith('en') ? 'en-US' : 'es-CR', {
+      weekday: 'short',
+      day: 'numeric',
+      month: 'short',
+      year: 'numeric',
+    }).format(new Date(tournament.createdAt)),
+  });
+
+function TournamentDate({ tournament }: { tournament: Tournament }) {
+  return (
+    <span className="tournament-date">
+      <CalendarDays aria-hidden="true" />
+      {createdOn(tournament)}
+    </span>
   );
 }
 
@@ -99,6 +124,13 @@ function OrganizerDashboard({ view }: { view: 'home' | 'tournaments' }) {
     b.createdAt.localeCompare(a.createdAt),
   )[0];
   const step = featuredTournament ? nextStep(featuredTournament) : undefined;
+  // Sin torneo en curso, el Inicio ofrece el último finalizado para repetirlo.
+  const lastFinished = ownTournaments
+    .filter((tournament) => tournament.status === 'finalizado')
+    .sort((a, b) => finishedAt(b).localeCompare(finishedAt(a)))[0];
+  const lastChampions = lastFinished
+    ? standings(lastFinished).filter((row) => row.rank === 1 && row.roundsPlayed > 0)
+    : [];
 
   // Búsqueda y filtros de "Mis torneos", en la URL para que sobrevivan a recargar.
   const [params, setParams] = useSearchParams();
@@ -129,11 +161,16 @@ function OrganizerDashboard({ view }: { view: 'home' | 'tournaments' }) {
   ].sort((a, b) => a[1].localeCompare(b[1]));
   const formatParam = params.get('formato') ?? '';
   const format = formats.some(([key]) => key === formatParam) ? formatParam : '';
-  const visibleTournaments = searched.filter(
-    (tournament) =>
-      (!status || tournament.status === status) &&
-      (!format || formatKey(tournament.format) === format),
-  );
+  const oldestFirst = params.get('orden') === 'antiguos';
+  const visibleTournaments = searched
+    .filter(
+      (tournament) =>
+        (!status || tournament.status === status) &&
+        (!format || formatKey(tournament.format) === format),
+    )
+    .sort((a, b) =>
+      oldestFirst ? a.createdAt.localeCompare(b.createdAt) : b.createdAt.localeCompare(a.createdAt),
+    );
   const filtering = Boolean(search || status || format);
   return (
     <div className="dashboard-board organizer-dashboard">
@@ -148,12 +185,15 @@ function OrganizerDashboard({ view }: { view: 'home' | 'tournaments' }) {
             {i18n.t(view === 'home' ? 'app.shell.home' : 'app.dashboard.title')}
           </h1>
         </div>
-        <Button asChild className={primary}>
-          <Link to="/tournaments/new">
-            <Plus aria-hidden />
-            {i18n.t('app.dashboard.newTournament')}
-          </Link>
-        </Button>
+        {/* En el Inicio, crear un torneo está en la tarjeta "No hay torneos en curso". */}
+        {view === 'tournaments' && (
+          <Button asChild className={primary}>
+            <Link to="/tournaments/new">
+              <Plus aria-hidden />
+              {i18n.t('app.dashboard.newTournament')}
+            </Link>
+          </Button>
+        )}
       </header>
       {!ready && (
         <div className="app-loading-note">
@@ -183,6 +223,7 @@ function OrganizerDashboard({ view }: { view: 'home' | 'tournaments' }) {
                 rounds: `${featuredTournament.rounds.length}/${featuredTournament.plannedRounds}`,
               })}
             </span>
+            <TournamentDate tournament={featuredTournament} />
             {step && (
               <span className="organizer-dashboard__step">
                 <b>{i18n.t('app.organizerDashboard.nextStep')}</b> {stepDescription(step)}
@@ -223,11 +264,50 @@ function OrganizerDashboard({ view }: { view: 'home' | 'tournaments' }) {
             </span>
           </div>
           <div className="organizer-dashboard__focus-actions">
-            {/* Secundario: la acción principal de la pantalla es "Nuevo torneo", arriba. */}
             <Button asChild variant="outline" className="app-button app-button--secondary">
               <Link to="/tournaments/new">
                 <Plus aria-hidden />
                 {i18n.t('app.organizerDashboard.createTournament')}
+              </Link>
+            </Button>
+          </div>
+        </section>
+      )}
+      {view === 'home' && ready && !featuredTournament && lastFinished && (
+        <section
+          className="dashboard-focus organizer-dashboard__last"
+          aria-labelledby="last-tournament-title"
+        >
+          <div>
+            <span className="dashboard-focus__icon">
+              <Archive aria-hidden />
+            </span>
+            <p>{i18n.t('app.organizerDashboard.lastTournament')}</p>
+            <h2 id="last-tournament-title">{lastFinished.name}</h2>
+            <span className="dashboard-focus__meta">
+              {lastFinished.format} ·{' '}
+              {i18n.t('app.dashboard.playersAndRounds', {
+                players: lastFinished.players.filter((player) => player.active).length,
+                rounds: `${lastFinished.rounds.length}/${lastFinished.plannedRounds}`,
+              })}
+            </span>
+            <TournamentDate tournament={lastFinished} />
+            {lastChampions.length > 0 && (
+              <span className="organizer-dashboard__champion">
+                <Crown aria-hidden="true" />
+                {i18n.t('app.organizerDashboard.champion', {
+                  name: new Intl.ListFormat(i18n.language, { type: 'conjunction' }).format(
+                    lastChampions.map((row) => row.player.name),
+                  ),
+                })}
+              </span>
+            )}
+          </div>
+          <div className="organizer-dashboard__focus-actions">
+            <Button asChild variant="outline" className="app-button app-button--secondary">
+              <Link to={`/tournaments/new?repetir=${lastFinished.id}`}>
+                <Repeat aria-hidden />
+                {i18n.t('app.organizerDashboard.repeat')}
               </Link>
             </Button>
           </div>
@@ -253,56 +333,79 @@ function OrganizerDashboard({ view }: { view: 'home' | 'tournaments' }) {
                       })
                     : i18n.t('app.dashboard.filters.total', { count: ownTournaments.length })}
                 </span>
-                <FilterSelect
-                  label={i18n.t('app.dashboard.filters.status')}
-                  value={status}
-                  onChange={(value) => setFilter('estado', value)}
-                  options={[
+                <FilterMenu
+                  label={i18n.t('app.dashboard.filters.menu')}
+                  active={Boolean(status || format || oldestFirst)}
+                  clearLabel={i18n.t('app.dashboard.filters.clear')}
+                  onClear={() => setParams(search ? { q: search } : {}, { replace: true })}
+                  groups={[
                     {
-                      value: '',
-                      label: i18n.t('app.dashboard.filters.allStatuses'),
-                      count: searched.filter(
-                        (tournament) => !format || formatKey(tournament.format) === format,
-                      ).length,
+                      name: 'estado',
+                      label: i18n.t('app.dashboard.filters.status'),
+                      value: status,
+                      onChange: (value) => setFilter('estado', value),
+                      options: [
+                        {
+                          value: '',
+                          label: i18n.t('app.dashboard.filters.allStatuses'),
+                          count: searched.filter(
+                            (tournament) => !format || formatKey(tournament.format) === format,
+                          ).length,
+                        },
+                        ...(['activo', 'finalizado'] as const).map((value) => ({
+                          value,
+                          label: i18n.t(
+                            value === 'activo' ? 'app.dashboard.active' : 'app.dashboard.finished',
+                          ),
+                          count: searched.filter(
+                            (tournament) =>
+                              tournament.status === value &&
+                              (!format || formatKey(tournament.format) === format),
+                          ).length,
+                        })),
+                      ],
                     },
-                    ...(['activo', 'finalizado'] as const).map((value) => ({
-                      value,
-                      label: i18n.t(
-                        value === 'activo' ? 'app.dashboard.active' : 'app.dashboard.finished',
-                      ),
-                      count: searched.filter(
-                        (tournament) =>
-                          tournament.status === value &&
-                          (!format || formatKey(tournament.format) === format),
-                      ).length,
-                    })),
+                    // El formato solo aparece si hay torneos de más de un formato.
+                    ...(formats.length > 1
+                      ? [
+                          {
+                            name: 'formato',
+                            label: i18n.t('app.dashboard.filters.format'),
+                            value: format,
+                            onChange: (value: string) => setFilter('formato', value),
+                            options: [
+                              {
+                                value: '',
+                                label: i18n.t('app.dashboard.filters.allFormats'),
+                                count: searched.filter(
+                                  (tournament) => !status || tournament.status === status,
+                                ).length,
+                              },
+                              ...formats.map(([key, label]) => ({
+                                value: key,
+                                label,
+                                count: searched.filter(
+                                  (tournament) =>
+                                    formatKey(tournament.format) === key &&
+                                    (!status || tournament.status === status),
+                                ).length,
+                              })),
+                            ],
+                          },
+                        ]
+                      : []),
+                    {
+                      name: 'orden',
+                      label: i18n.t('app.dashboard.filters.sort'),
+                      value: oldestFirst ? 'antiguos' : '',
+                      onChange: (value) => setFilter('orden', value),
+                      options: [
+                        { value: '', label: i18n.t('app.dashboard.filters.newest') },
+                        { value: 'antiguos', label: i18n.t('app.dashboard.filters.oldest') },
+                      ],
+                    },
                   ]}
                 />
-                {formats.length > 1 && (
-                  <FilterSelect
-                    label={i18n.t('app.dashboard.filters.format')}
-                    value={format}
-                    onChange={(value) => setFilter('formato', value)}
-                    options={[
-                      {
-                        value: '',
-                        label: i18n.t('app.dashboard.filters.allFormats'),
-                        count: searched.filter(
-                          (tournament) => !status || tournament.status === status,
-                        ).length,
-                      },
-                      ...formats.map(([key, label]) => ({
-                        value: key,
-                        label,
-                        count: searched.filter(
-                          (tournament) =>
-                            formatKey(tournament.format) === key &&
-                            (!status || tournament.status === status),
-                        ).length,
-                      })),
-                    ]}
-                  />
-                )}
               </div>
             </div>
           )}
@@ -366,6 +469,7 @@ function OrganizerDashboard({ view }: { view: 'home' | 'tournaments' }) {
                               rounds: `${tournament.rounds.length}/${tournament.plannedRounds}`,
                             })}
                           </p>
+                          <TournamentDate tournament={tournament} />
                         </Link>
                         <div className="tournament-ticket__bottom">
                           <div
@@ -414,9 +518,12 @@ function OrganizerDashboard({ view }: { view: 'home' | 'tournaments' }) {
           destructive
           onClose={() => setTournamentToDelete(undefined)}
           onConfirm={() => {
-            removeTournament(tournamentToDelete.id);
-            showToast(i18n.t('app.tournament.tournamentDeleted'));
+            const target = tournamentToDelete;
             setTournamentToDelete(undefined);
+            // El aviso de éxito sale solo si la base confirmó el borrado; si falla, se ve el motivo.
+            void removeTournament(target.id).then((deleted) => {
+              if (deleted) showToast(i18n.t('app.tournament.tournamentDeleted'));
+            });
           }}
         />
       )}
