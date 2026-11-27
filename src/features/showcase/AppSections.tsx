@@ -1,7 +1,9 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
+  Activity,
   Database,
+  KeyRound,
   LayoutDashboard,
   LayoutGrid,
   ScanLine,
@@ -33,7 +35,8 @@ import {
   AdminSectionNav,
   type AdminSection,
 } from '@/features/admin/components/AdminSectionNav';
-import { AdminMetricsBento } from '@/features/admin/components/AdminMetricsBento';
+import { AdminHome } from '@/features/admin/components/AdminHome';
+import { SuperAdminPlayerManagement } from '@/features/admin/SuperAdminPlayerManagement';
 import {
   AdminFilterSelect,
   AdminSegmented,
@@ -478,6 +481,8 @@ export function AdminSection() {
   const [search, setSearch] = useState('');
   const [status, setStatus] = useState<'all' | 'activo' | 'finalizado'>('all');
   const [view, setView] = useState<'table' | 'cards'>('table');
+  const [trendPeriod, setTrendPeriod] = useState<'week' | 'month'>('month');
+  const [playerSearch, setPlayerSearch] = useState('');
   const [role, setRole] = useState<'all' | 'organizer' | 'player' | 'admin'>('all');
   const overview = showcaseAdminOverview;
   const adminSections: AdminSection[] = [
@@ -497,6 +502,8 @@ export function AdminSection() {
       shortLabel: t('app.admin.tabsShort.details'),
       icon: Database,
     },
+    { id: 'activity', label: t('app.admin.tabs.activity'), icon: Activity },
+    { id: 'access', label: t('app.admin.tabs.access'), icon: KeyRound },
   ];
   const profilesById = new Map(overview.profiles.map((profile) => [profile.id, profile]));
   const tournaments = overview.tournaments.filter(
@@ -512,6 +519,10 @@ export function AdminSection() {
         isSuperAdmin
         onDelete={noop}
         view={view}
+        sort={{ key: 'fecha', direction: 'desc' }}
+        onSort={noop}
+        maxPlayers={22}
+        onOpenOrganizer={noop}
       />
     </div>
   );
@@ -524,8 +535,8 @@ export function AdminSection() {
         'src/features/admin/components/*.tsx',
       ]}
     >
-      <Variant label="AuthenticatedShell · sidebarSections · AdminSectionNav · AdminMetricsBento">
-        <ScaledFrame height={640} scale={0.6}>
+      <Variant label="AuthenticatedShell · sidebarSections · AdminSectionNav · AdminHome">
+        <ScaledFrame height={1500} scale={0.6}>
           <ShowcaseAuthProvider>
             <AuthenticatedShell
               wide
@@ -550,10 +561,23 @@ export function AdminSection() {
               }}
             >
               <div className="admin-console">
-                <AdminMetricsBento overview={overview} accountCount={6} adminCount={1} />
+                <AdminHome
+                  overview={overview}
+                  accountCount={7}
+                  adminCount={1}
+                  isSuperAdmin
+                  period={trendPeriod}
+                  onPeriod={setTrendPeriod}
+                  onOpenAccount={noop}
+                />
               </div>
             </AuthenticatedShell>
           </ShowcaseAuthProvider>
+        </ScaledFrame>
+      </Variant>
+      <Variant label={`AdminMobileSectionNav (${t('app.showcase.mobile')})`}>
+        <ScaledFrame width={390} height={140} scale={0.9}>
+          <AdminMobileSectionNav sections={adminSections} active={section} onSelect={setSection} />
         </ScaledFrame>
       </Variant>
       <Variant label="AdminToolbar · AdminSegmented · AdminFilterSelect">
@@ -618,12 +642,37 @@ export function AdminSection() {
       <Variant label={`AdminTournamentsTable · ${t('app.admin.view.cards')}`}>
         {tournamentsTable('cards')}
       </Variant>
+      <Variant label="SuperAdminPlayerManagement">
+        <ShowcaseAuthProvider superAdmin>
+          <SuperAdminPlayerManagement
+            search={playerSearch}
+            tournamentFilter=""
+            sortValue=""
+            page={1}
+            onChange={(changes) => {
+              if (typeof changes.q === 'string') setPlayerSearch(changes.q);
+            }}
+            preview={[
+              {
+                ...showcaseTournament,
+                // Un jugador vinculado a una cuenta, para ver su etiqueta y "Editar" desactivado.
+                players: showcaseTournament.players.map((player, index) =>
+                  index === 0 ? { ...player, profileId: 'acc-1' } : player,
+                ),
+              },
+            ]}
+          />
+        </ShowcaseAuthProvider>
+      </Variant>
       <Variant label="AdminAccountsTable">
         <div className="app-panel admin-panel">
           <AdminAccountsTable
             profiles={overview.profiles}
             managedUsersById={new Map()}
             isSuperAdmin={false}
+            sort={{ key: 'registro', direction: 'desc' }}
+            onSort={noop}
+            onOpen={noop}
             onEdit={noop}
             onDelete={noop}
           />

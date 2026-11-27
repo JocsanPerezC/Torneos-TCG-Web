@@ -9,6 +9,7 @@ export type ManagedUser = {
   avatarUrl: string | null;
   role: AssignableRole | 'super_admin';
   createdAt: string;
+  suspendedAt?: string | null;
   lastAccess: LoginAccess | null;
 };
 export type LoginAccess = {
@@ -67,6 +68,24 @@ export async function updateManagedUser(id: string, input: UserUpdate) {
 }
 export async function deleteManagedUser(id: string) {
   await invoke({ action: 'delete', id });
+}
+/** Suspende la cuenta en Supabase Auth: no puede iniciar sesión hasta reactivarla. */
+export async function suspendManagedUser(id: string, reason: string) {
+  await invoke({ action: 'suspend', id, reason });
+}
+export async function unsuspendManagedUser(id: string) {
+  await invoke({ action: 'unsuspend', id });
+}
+/**
+ * Avisa de un inicio de sesión fallido. Es informativo y sin sesión: si falla, se ignora,
+ * para no cambiar el error que ve quien intenta entrar.
+ */
+export async function recordLoginFailure(email: string) {
+  try {
+    await invoke({ action: 'log-login-failure', email });
+  } catch {
+    // El registro de intentos fallidos nunca debe afectar al formulario de acceso.
+  }
 }
 export async function deleteCurrentUser(confirmation: string) {
   await invoke({ action: 'delete-self', confirmation });

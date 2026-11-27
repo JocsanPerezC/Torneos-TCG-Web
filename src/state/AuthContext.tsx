@@ -2,7 +2,7 @@ import { createContext, useContext, useEffect, useMemo, useState, type ReactNode
 import type { User } from '@supabase/supabase-js';
 import { supabase } from '@/lib/supabase';
 import type { AppRole } from '@/data/adminRepository';
-import { recordLoginAccess } from '@/data/adminUsersRepository';
+import { recordLoginAccess, recordLoginFailure } from '@/data/adminUsersRepository';
 import { legalConsentStorageKey, type LegalConsent } from '@/lib/legal';
 import i18n from '@/i18n';
 import { normalizeNickname } from '@/lib/userProfile';
@@ -142,6 +142,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           password,
           options: { captchaToken },
         });
+        // Solo credenciales incorrectas: un captcha fallido o un límite de Auth no son intentos.
+        if (error?.code === 'invalid_credentials') void recordLoginFailure(email);
         if (error) throw error;
       },
       isNicknameAvailable: nicknameAvailable,

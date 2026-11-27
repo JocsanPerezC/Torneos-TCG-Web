@@ -63,7 +63,11 @@ export function AdminSectionNav({
 /** Las mismas secciones en la barra inferior de celular, con el estilo de sus enlaces. */
 export function AdminMobileSectionNav({ sections, active, onSelect }: Props) {
   return (
-    <nav className="app-mobile-nav" aria-label={i18n.t('app.admin.sectionsLabel')}>
+    // Con más de cinco secciones se usa la barra desplazable de la navegación de torneos.
+    <nav
+      className="app-mobile-nav is-tournament-navigation"
+      aria-label={i18n.t('app.admin.sectionsLabel')}
+    >
       {sections.map(({ id, label, shortLabel, icon: Icon, count }) => (
         <button
           key={id}

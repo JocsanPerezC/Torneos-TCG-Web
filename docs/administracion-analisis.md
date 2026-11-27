@@ -2,7 +2,7 @@
 
 > Estado: referencia funcional viva de la consola administrativa.
 >
-> Última revisión: 18 de noviembre de 2026.
+> Última revisión: 26 de noviembre de 2026.
 >
 > Alcance: análisis estático del repositorio, sin consultar una base de datos remota. Los ejemplos son realistas y anonimizados; no son datos de producción.
 
@@ -48,7 +48,10 @@ Al modificar Administración, actualiza aquí únicamente la sección afectada y
 | Datos completos | `src/features/admin/AdminDataInspector.tsx` |
 | Modal de cuenta | `src/features/admin/UserProfileModal.tsx` |
 | Caché | `src/features/admin/adminCache.ts` |
+| Estado en la URL | `src/features/admin/useAdminUrl.ts` |
 | Formateo | `src/features/admin/adminFormat.ts` |
+| Tendencias, orden y paginación | `src/features/admin/adminStats.ts` |
+| Piezas de la consola | `src/features/admin/components/` |
 | Resumen administrativo | `src/data/adminRepository.ts` |
 | Cuentas administradas | `src/data/adminUsersRepository.ts` |
 | Torneos/jugadores | `src/data/tournamentRepository.ts` |
@@ -81,199 +84,116 @@ No existen API Routes de Next.js, Server Actions ni backend Express. El único e
 
 ## 2. Inventario completo de la pantalla actual
 
-### Header
+### Navegación y URL
 
-En orden:
+- Las secciones van en el sidebar de la app (`Layout` → `AuthenticatedShell` con `sidebarSections`), bajo el título `ADMINISTRACIÓN`, con su contador y la nota `Vista global de la aplicación…`. Con el sidebar colapsado solo quedan los íconos; el nombre y el contador van en `aria-label`.
+- En celular, las mismas secciones reemplazan la barra inferior (estilo desplazable de la navegación de torneos), con el contador sobre el ícono y etiquetas cortas `Jugadores` y `Datos`.
+- Secciones: `Inicio`, `Cuentas`, `Torneos`, `Jugadores activos`, `Datos completos`, `Actividad` y, solo para `super_admin`, `Accesos`.
+- Todo el estado vive en la URL (`useAdminUrl`) y sobrevive a recargar:
 
-1. `ACCESO RESTRINGIDO` con icono `ShieldCheck`.
-2. `Administración`.
-3. `Vista global de la aplicación. Solo un superadministrador puede cambiar roles.`
-4. Botón secundario `Actualizar`; mientras solicita datos dice `Actualizando…` y gira el icono.
+| Parámetro | Uso |
+|---|---|
+| `seccion` | `cuentas`, `torneos`, `jugadores`, `datos`, `actividad`, `accesos`; sin parámetro es Inicio |
+| `q` | Búsqueda de la sección |
+| `rol` | Cuentas: `organizer`, `player`, `admin` (incluye `super_admin`) o `suspended` |
+| `estado` | Torneos: `activo` o `finalizado` |
+| `torneo` | Jugadores activos: ID del torneo |
+| `vista` | Torneos: `cards` (por defecto, tabla) |
+| `orden` | Columna de orden; con `-` delante, descendente (`-participantes`) |
+| `pagina` | Página de 25 filas |
+| `accion` | Actividad: tipo de acción |
+| `periodo` | Inicio: `meses` (por defecto, semanas) |
+| `dias`, `inactivos` | Accesos: 7, 30 o 90 |
+| `cuenta` | Detalle de cuenta abierto |
 
-El botón llama exclusivamente a `loadAdminOverview()`: recarga perfiles y resumen de torneos. No refresca explícitamente usuarios de Auth, historial de accesos ni la caché de Jugadores activos/Datos completos.
+Cambiar de sección descarta los filtros de la anterior. Abrir una cuenta o cambiar de sección agrega una entrada al historial; los filtros la reemplazan.
 
-### Métricas
+### Encabezado
 
-| Tarjeta | Cálculo | Actualización |
-|---|---|---|
-| `Cuentas` | `profiles.length`; para `admin` excluye `super_admin`, para `super_admin` los incluye | Carga y Actualizar |
-| `Acceso admin` | Perfiles con `role === 'admin'`; no incluye `super_admin` | Carga y Actualizar |
-| `Torneos activos` | Torneos con `status === 'activo'` | Carga y Actualizar |
-| `Jugadores registrados` | Suma `playerCount` de todos los torneos; incluye inactivos y cuenta una persona una vez por torneo | Carga y Actualizar |
+1. Breadcrumb `Administración / {sección}`.
+2. `ACCESO RESTRINGIDO` con `ShieldCheck` en azul.
+3. Título con el nombre de la sección.
+4. Resumen: `{{n}} torneos · {{n}} jugadores registrados · {{n}} cuentas`.
+5. `Actualizar` a la derecha: recarga el resumen, las cuentas de Auth (superadministración), los torneos completos si ya se habían cargado y las secciones con datos propios (Actividad, Accesos, detalle de cuenta).
 
-Sin `overview`, las tarjetas muestran `—`.
+### Inicio
 
-Consulta exacta:
+- Bento: `Jugadores registrados` (suma de `playerCount`, con los avatares de los cinco organizadores más recientes y `+N`), `Torneos por estado` (burbujas de área proporcional), `Cuentas` y `Acceso admin` (solo `admin`).
+- `Tendencias`: cuentas nuevas y torneos creados en las últimas 12 semanas (desde el lunes) o 12 meses, en columnas de una serie con tooltip y tabla oculta para lectores de pantalla.
+- `Organizadores más activos`: los cinco con más torneos (desempata por jugadores), con barra proporcional; el nombre abre el detalle de la cuenta.
+- `Requiere atención`: torneos activos sin jugadores, activos sin rondas, activos desde hace más de 30 días, cuentas con términos pendientes y cuentas suspendidas; muestra tres por grupo y `y N más`.
 
-```ts
-profiles
-  .select('id, display_name, nickname, avatar_url, role, created_at')
-  .order('created_at', { ascending: false })
+Lógica pura en `src/features/admin/adminStats.ts`, con pruebas en `adminStats.test.ts`.
 
-tournaments
-  .select('id, owner_id, name, format, status, is_public, created_at, players(count), rounds(count)')
-  .order('created_at', { ascending: false })
-```
+### Cuentas
 
-### Pestaña Cuentas
+- Herramientas: buscador (nombre, apodo, rol y correo), total `X de Y` y, a la derecha, el filtro desplegable por rol con la cantidad de cada opción.
+- Columnas: `Usuario` (abre el detalle), `Correo`, `Rol` (+ `Suspendida`), `Registro`, `Último acceso`, `Desde`, `ID`, `Acciones`.
+- Se ordena por usuario, rol, registro y, para superadministración, último acceso. Por defecto, registro descendente.
+- `Editar` y `Eliminar` solo para `super_admin`, nunca sobre la propia cuenta ni sobre otro `super_admin`.
 
-Columnas, en orden:
+### Detalle de cuenta
 
-1. `Usuario`: avatar, `displayName` y debajo `nickname`.
-2. `Correo`: solo superadministración; para `admin`, `—`.
-3. `Rol`: `Organizador`, `Administrador`, `Superadministrador` o `Jugador`.
-4. `Registro`: `profiles.created_at`, formateado como `es-CR` o `en-US`.
-5. `Último acceso`: solo superadministración; último `login_accesses.accessed_at` o `Sin registros`; para `admin`, `Restringido`.
-6. `Desde`: ciudad/país y, en tooltip, navegador, sistema y dispositivo; para `admin`, `Restringido`.
-7. `ID`: UUID de perfil.
-8. `Acciones`: solo superadministración y nunca para la cuenta actual: `Editar`, `Eliminar`.
+Modal con: rol y estado, correo (superadministración), registro, último acceso, torneos que organiza, inscripciones vinculadas, accesos recientes e intentos fallidos (superadministración) y las acciones administrativas registradas sobre la cuenta. Acciones de `super_admin`: `Editar`, `Suspender` (con motivo opcional de hasta 200 caracteres) o `Reactivar`, y `Eliminar`.
 
-Búsqueda:
+### Torneos
 
-- Placeholder `Buscar cuenta`.
-- Local, sin mayúsculas/minúsculas; busca `displayName`, `nickname`, rol y correo si está disponible.
-- Contador `{{count}} en total` previo al filtro.
-- Sin filtro por rol/fecha/estado/actividad/país, sin orden por columnas y sin paginación.
-- La tabla tiene scroll interno y ancho mínimo de `1080px`.
+- Herramientas: buscador, total, toggle `Tabla`/`Tarjetas` y, a la derecha, el filtro desplegable por estado.
+- Columnas: `Torneo` (+ formato), `Organizador` (abre el detalle), `Estado`, `Participantes` (barra proporcional al mayor de la lista filtrada), `Rondas`, `Creado`, `Visibilidad`, `Acciones`.
+- Ordenable por todas salvo visibilidad y acciones; por defecto, creación descendente.
+- `Gestionar` y `Eliminar` solo para `super_admin`.
 
-Para superadministración llama a:
+### Jugadores activos
 
-```ts
-supabase.functions.invoke('admin-users', { body: { action: 'list' } })
-```
+- Herramientas: buscador (jugador o torneo), total y, a la derecha, el filtro desplegable por torneo (con la cantidad de cada uno) y `Crear jugador` (superadministración), que abre un modal con torneo y nombre validados junto a cada campo.
+- Columnas: `Nombre` (iniciales o foto, y `Vinculado a una cuenta` si tiene perfil), `Torneo` (enlace al gestor para superadministración) y `Acciones`.
+- Ordenable por nombre y torneo (por defecto, torneo); paginada de 25 en 25.
+- `Editar` convierte la fila en un campo con `Guardar` y `Cancelar` (Escape también cancela). En jugadores vinculados está desactivado: su nombre se cambia desde el perfil de la cuenta (la base lo impide).
+- Para `admin`, la misma tabla sin acciones y con la nota de solo lectura.
 
-La Function lista la primera página de hasta 1.000 usuarios de Supabase Auth y la combina con perfiles y `latest_login_accesses`.
+### Jugadores activos y Datos completos: carga
 
-### Pestaña Torneos
+Solo se montan al abrir su sección: son las únicas que descargan los torneos completos (`refreshAdminTournaments`). Sus contadores salen del resumen (`activePlayerCount` y número de torneos).
 
-Columnas:
+### Actividad
 
-1. `Torneo`: nombre, y debajo `formato · fecha de creación`.
-2. `Organizador`: `displayName` del propietario o `Organizador eliminado`.
-3. `Estado`: badge.
-4. `Participantes`: todas las filas de `players`, no solo activas.
-5. `Rondas`: filas de `rounds`.
-6. `Visibilidad`: `Público` o `Privado`.
-7. `Acciones`: superadministración recibe `Gestionar` y `Eliminar`; `admin` recibe `—`.
+Registro de `admin_audit_log` (hasta 500 entradas): fecha, responsable, acción, objetivo y detalle (rol anterior → nuevo, campos cambiados, motivo de suspensión u organizador del torneo). Búsqueda, filtro por acción a la derecha, orden y paginación. Las cuentas que siguen existiendo se abren desde el registro. Visible para `admin` y `super_admin`.
 
-Búsqueda:
+### Accesos (solo `super_admin`)
 
-- Placeholder `Buscar torneo`.
-- Busca nombre, formato y nombre de organizador de forma local.
-- Sin paginación ni filtros por estado, fecha, formato o visibilidad.
-- Tabla de ancho mínimo `780px`, con scroll interno.
-
-`Gestionar` abre `/tournaments/:id`; `super_admin` puede gestionar cualquier torneo.
-
-### Pestaña Jugadores activos
-
-Se monta aun oculta y carga todos los torneos completos:
-
-```ts
-tournaments
-  .select('*, players(*), rounds(*, pods(*, pod_players(*), pod_results(*)))')
-  .order('created_at')
-```
-
-Los torneos se ordenan ascendente por `created_at`; no hay orden explícito para jugadores, mesas ni resultados. La vista aplana solo `player.active === true` como `{ tournament, player }`.
-
-Para superadministración muestra:
-
-- `Superadministrador`.
-- `Jugadores activos`.
-- `Crea cada jugador dentro de un torneo y administra sus datos desde aquí.`
-- Formulario con `Selecciona un torneo`, `Nombre del jugador` y `Crear jugador`.
-- Búsqueda `Buscar jugador o torneo`.
-- Tabla: `Nombre`, `Torneo`, `Estado`, `Acciones`.
-- Cada fila ofrece nombre editable, estado `Activo`, `Guardar` y `Eliminar`.
-
-Para `admin` normal muestra solamente `Consulta de jugadores activos por torneo.`, búsqueda y tarjetas de solo lectura.
-
-Reglas actuales:
-
-- Crear genera un jugador manual activo, UUID de navegador y `tieBreaker = tournament.players.length + 1`.
-- No valida en frontend duplicados, cupo máximo, torneo finalizado ni rondas existentes.
-- Editar jugador vinculado puede fallar: el trigger prohíbe cambiar su nombre.
-- Eliminar falla si tiene referencias en mesas/resultados.
-- No existe acción para activar/desactivar.
-
-### Pestaña Datos completos
-
-Muestra:
-
-- `Datos completos`.
-- `Consulta de solo lectura de cada torneo, con reglas, jugadores, rondas, mesas y resultados. No incluye credenciales ni datos de autenticación.`
-- Búsqueda `Buscar detalle de torneo`.
-
-Cada torneo es un `<details>` con resumen `{{players}} jugadores · {{rounds}} rondas`; al abrirlo usa `JSON.stringify(tournament, null, 2)`.
-
-Incluye los campos transformados de `Tournament`: torneo, jugadores, rondas, mesas, resultados, `tracksKills`, `tracksFirstBlood` y la copia del mazo elegida. No incluye:
-
-- `scoring_rules`.
-- `pods.result_type`.
-- `pod_results.position` e `is_dead`.
-- `players.normalized_name` ni `deck_id`.
-- Invitaciones, correos, IPs, accesos, consentimientos o credenciales.
-
-Estados: `Cargando detalle…`; error `No se pudo cargar el detalle de los torneos.`; no hay texto específico para lista vacía.
+Periodo de 7, 30 o 90 días a la derecha; totales de accesos, cuentas que entraron e intentos fallidos; accesos e intentos fallidos por día (UTC); rankings por país, navegador y dispositivo; cuentas inactivas (sin entrar en 30, 60 o 90 días, a partir de `list`) e intentos fallidos recientes con correo e IP enmascarados.
 
 ### Acciones
 
-| Acción | Quién | Llamada | Validación / resultado |
+| Acción | Quién | Llamada | Auditoría |
 |---|---|---|---|
-| Actualizar resumen | `admin`, `super_admin` | `loadAdminOverview()` | Deshabilitado durante carga; no refresca todas las fuentes |
-| Editar cuenta | `super_admin`, excepto propia | Function `admin-users`, `update` | Nombre, apodo, correo, contraseña opcional, avatar y rol `player`/`organizer`/`admin` |
-| Historial de accesos | `super_admin` desde el modal | Function `history` | Se carga al abrir; sin límite ni paginación |
-| Eliminar cuenta ajena | `super_admin`, excepto propia | Function `delete` | Confirmación nativa; elimina usuario Auth y cascadas |
-| Gestionar torneo | `super_admin` | Navegación | Abre el gestor normal del torneo |
-| Eliminar torneo | `super_admin` | RPC `delete_tournament` | Confirmación; elimina jugadores, rondas, mesas y resultados; toast `Listo — Torneo eliminado.` |
-| Crear jugador manual | `super_admin` | `players.insert` | Campos HTML requeridos; sin toast de éxito |
-| Renombrar jugador | `super_admin` | `players.update` | Campo requerido; sin confirmación |
-| Eliminar jugador | `super_admin` | `players.delete` | Confirmación `¿Eliminar a {{name}}?` |
+| Actualizar | `admin`, `super_admin` | Resumen, `list`, torneos completos | — |
+| Editar cuenta | `super_admin` | Function `update` | `account.updated` (campos) y `account.role_changed` |
+| Suspender / reactivar | `super_admin` | Function `suspend` / `unsuspend` (ban de Supabase Auth) | `account.suspended` / `account.unsuspended` |
+| Eliminar cuenta | `super_admin` | Function `delete` (borra también la foto) | `account.deleted` |
+| Eliminar torneo ajeno | `super_admin` | RPC `delete_tournament` | Trigger `tournament.deleted` |
+| Cambiar rol por RPC | `super_admin` | `set_profile_role` | Trigger `account.role_changed` |
+| Crear, renombrar o eliminar jugador manual | `super_admin` | `players.*` | No se registra |
 
-Acciones existentes sin UI administrativa actual: `create`, `delete-self` y `log-login` de la Function. `createManagedUser()` está implementada pero no se invoca desde una pantalla.
-
-### Modal Editar perfil
-
-- Título `Editar perfil: {{name}}`.
-- Descripción `Deja la contraseña vacía para conservarla.`
-- Avatar: `Cambiar foto`, `Quitar foto`; JPG/PNG/WebP hasta 2 MB.
-- Campos: `Nombre`, `Apodo`, `Correo`, `Nueva contraseña`, `Rol`.
-- Roles elegibles: `Jugador`, `Organizador`, `Administrador`.
-- Historial: `Historial de inicios de sesión`, `Visible solo para superadministradores.`, `Cargando historial…`, `No hay inicios de sesión registrados.`
-- Botones `Cancelar`, `Guardar cambios`, `Guardando…`.
-
-Valida nombre requerido, apodo requerido de 2–24 caracteres normalizados, correo válido y contraseña opcional de mínimo 8 caracteres. Mueve el foco al primer campo inválido. No hay confirmación al guardar.
+Ninguna acción se aplica sobre la propia cuenta ni sobre otro `super_admin` (Function y `set_profile_role`).
 
 ### Estados de carga, vacío y error
 
-| Área | Carga | Vacío | Error |
-|---|---|---|---|
-| Guarda | `Verificando permisos de administración…` | — | Redirección según sesión/rol |
-| Resumen | `Cargando información de Supabase…` | Métricas `—` | `No se pudo cargar la información administrativa.` o error crudo |
-| Cuentas | No tiene spinner propio | `No hay perfiles registrados.` | `No se pudieron cargar los perfiles editables.` |
-| Torneos | No tiene spinner propio | `No hay torneos registrados.` | Error global |
-| Jugadores | No tiene spinner propio | `No hay jugadores activos que coincidan.` | `No se pudieron cargar los jugadores.` |
-| Datos completos | `Cargando detalle…` | No existe texto | `No se pudo cargar el detalle de los torneos.` |
-| Historial | `Cargando historial…` | `No hay inicios de sesión registrados.` | `No se pudo cargar el historial de accesos.` |
+Inicio y las tablas muestran `—` o `Cargando información de Supabase…` mientras llega el resumen. Actividad y Accesos muestran `Cargando…` y, si la migración no está aplicada, un aviso que lo indica. Las tablas vacías dicen `No hay …`; `Requiere atención` sin pendientes dice `Todo en orden`.
 
-### Responsive y sidebar
+### Responsive
 
-- `Layout wide`: máximo de `88rem`.
-- Desktop desde `1024px`: sidebar sticky de `15.5rem`, topbar sticky y navegación administrativa.
-- Móvil: sidebar oculto, topbar y barra inferior fija.
-- Métricas: una columna por defecto, dos desde `sm`, cuatro desde `lg`.
-- Tabs con scroll horizontal.
-- Tablas con scroll horizontal: Cuentas `1080px`, Torneos `780px`, Jugadores `680px`.
-- Crear jugador pasa de tres columnas desde `md` a una debajo.
-- Respeta `prefers-reduced-motion`.
-- El control de colapsar sidebar cambia estado, icono y atributos ARIA, pero no existe CSS para `.is-sidebar-collapsed`: no hay colapso visual ni persistencia.
+- Escritorio: secciones en el sidebar; bento de cuatro columnas desde 56rem de contenido, dos desde 36rem.
+- Celular: secciones en la barra inferior; bento, Inicio y Accesos a una columna; herramientas en dos filas (buscador; total, toggle y filtro a la derecha).
+- Tablas con scroll horizontal dentro del panel: Cuentas `1080px`, Torneos `960px`, Actividad `820px`, intentos fallidos `720px`, Jugadores `680px`.
 
 ## 3. Modelo de datos disponible
 
 | Tabla | Campos | Relaciones | Administración actual |
 |---|---|---|---|
-| `profiles` | `id uuid`, `display_name text`, `nickname text`, `created_at timestamptz`, `role app_role`, `auth_provider text`, `terms_accepted_at timestamptz`, `terms_version text`, `privacy_accepted_at timestamptz`, `privacy_version text`, `legal_consent_required boolean`, `role_locked boolean`, `avatar_url text` | `auth.users`, jugadores, mazos, accesos, torneos | Parcial |
+| `profiles` | `id uuid`, `display_name text`, `nickname text`, `created_at timestamptz`, `role app_role`, `auth_provider text`, `terms_accepted_at timestamptz`, `terms_version text`, `privacy_accepted_at timestamptz`, `privacy_version text`, `legal_consent_required boolean`, `role_locked boolean`, `avatar_url text`, `suspended_at timestamptz`, `suspended_reason text` | `auth.users`, jugadores, mazos, accesos, torneos | Parcial |
+| `admin_audit_log` | `id`, `created_at`, `actor_id`, `actor_label`, `action`, `target_type`, `target_id`, `target_label`, `details jsonb` | Perfil (actor) | Sección Actividad y detalle de cuenta |
+| `failed_login_attempts` | `id`, `attempted_at`, `account_id nullable`, `email_hash`, `email_masked`, `ip_address`, `country`, `city`, `browser`, `operating_system`, `device_type` | Perfil | Accesos y detalle, por RPC |
 | `login_accesses` | `id bigint identity`, `account_id uuid`, `accessed_at timestamptz`, `ip_address inet`, `country text`, `city text`, `browser text`, `operating_system text`, `device_type text` | Perfil | Parcial, por Function |
 | `tournaments` | `id`, `owner_id`, `name`, `format`, `planned_rounds`, `status`, `is_public`, `public_slug`, `created_at`, `max_players`, `max_tables`, `information`, `tracks_kills`, `tracks_first_blood` | Perfil, jugadores, rondas, reglas, invitación | Parcial/completo transformado |
 | `players` | `id`, `tournament_id`, `name`, `normalized_name generado`, `is_active`, `tie_breaker`, `profile_id nullable`, `avatar_url`, `deck_id nullable`, `deck_name`, `deck_url`, `deck_commander`, `deck_commander_image`, `deck_colors` | Torneo, perfil, mazo, mesas/resultados | Parcial/casi completo |
@@ -300,13 +220,13 @@ Recursos adicionales:
 | Registro de cuenta | Sí | `profiles.created_at`; fallback `auth.users.created_at` |
 | Último acceso | Sí | Vista `latest_login_accesses` |
 | Historial de accesos | Sí | Una fila por inicio exitoso en `login_accesses`; sin retención implementada |
-| Intentos fallidos | No | Solo se guarda `SIGNED_IN` |
+| Intentos fallidos | Sí | `failed_login_attempts`, por la acción `log-login-failure` (sin sesión, 10 por correo y 100 por IP por hora, 90 días) |
 | Creación de torneo | Sí | `tournaments.created_at` |
 | Creación de jugador/inscripción | No | `players` no tiene `created_at` |
 | Creación de ronda/mesa/resultado | No | Solo hay `started_at`, `ended_at`, `finished_at` |
-| Estado de cuenta | No | No existe activo/suspendido/bloqueado en `profiles` |
+| Estado de cuenta | Sí | Suspensión con ban de Supabase Auth; `profiles.suspended_at` y `suspended_reason` la muestran |
 | Estado de torneo | Sí | `borrador`, `activo`, `finalizado`; no existe cancelado |
-| Auditoría de rol/acciones admin | No | No hay tabla, trigger ni eventos |
+| Auditoría de rol/acciones admin | Sí | `admin_audit_log`: Function `admin-users` y triggers de rol y de borrado de torneo |
 | Ubicación | Parcial | Ciudad/país por inicio en `login_accesses`; no es un atributo permanente |
 | IP | Sí | Se guarda completa; la UI recibe una versión enmascarada |
 
@@ -315,6 +235,8 @@ Un login se registra cuando `AuthContext` recibe `SIGNED_IN`, invoca `admin-user
 ## 4. Métricas y vistas posibles
 
 ### Sin cambiar el esquema
+
+Ya implementadas en la consola: registros por semana o mes, organizadores con más torneos, torneos activos sin jugadores o sin rondas, accesos por país, navegador y periodo, y cuentas inactivas.
 
 | Vista | Campos / consulta | ¿Endpoint nuevo? |
 |---|---|---|
@@ -337,8 +259,8 @@ Un login se registra cuando `AuthContext` recibe `SIGNED_IN`, invoca `admin-user
 | Mazos creados por período | `decks.created_at` | Sí; la tabla solo permite al dueño |
 | Últimos accesos por cuenta | Acción existente `list` | No |
 | Historial individual de accesos | Acción existente `history` | No |
-| Accesos por país/navegador/período | `login_accesses` agrupado | Sí; RLS no permite al cliente leer la tabla |
-| Cuentas inactivas X días | Último acceso unido a perfiles | Sí, ampliando Function/RPC |
+| Accesos por país/navegador/período | `login_accesses` agrupado | RPC `admin_access_stats` (implementada) |
+| Cuentas inactivas X días | Último acceso unido a perfiles | No; sale de la acción `list` (implementada) |
 
 ### Requiere cambios de backend o esquema
 
@@ -358,16 +280,16 @@ Un login se registra cuando `AuthContext` recibe `SIGNED_IN`, invoca `admin-user
 |---|---|---|---|
 | Mostrar/ocultar columnas | No | `localStorage` por usuario | No evita cargar datos |
 | Densidad de filas | No | `localStorage` | Requiere clases CSS alternativas |
-| Tamaño de página | No | `localStorage` | Solo paginación local hoy |
-| Filtros/orden guardados | No | `localStorage` | No sincroniza dispositivos |
-| Vista tabla/tarjetas | No | `localStorage` | Requiere UI alternativa |
+| Tamaño de página | Fijo (25) | URL (`pagina`) | Paginación local |
+| Filtros/orden guardados | Sí | URL | Se comparten con el enlace |
+| Vista tabla/tarjetas | Sí (Torneos) | URL (`vista`) | — |
 | Exportar CSV | No | Descarga desde arrays cargados | Respeta lo visible para el rol |
 | Atajos | No | Estado React/listeners | No debe interferir con inputs |
 | Tema oscuro | No | Clase en `<html>` + `localStorage` | No existe tokenización dark actual |
 | Idioma | Sí | `torneos-tcg.language` | Solo `es` y `en` |
-| Pestaña actual | Parcial | Caché en memoria | Se pierde al recargar |
-| Búsquedas | No | `useState` | Se pierden al desmontar/recargar |
-| Sidebar colapsado | Parcial | `useState` | No se persiste ni cambia visualmente |
+| Sección actual | Sí | URL (`seccion`) | — |
+| Búsquedas | Sí | URL (`q`) | Se descartan al cambiar de sección |
+| Sidebar colapsado | Sí | `useState` | No se persiste |
 
 El proyecto ya usa `localStorage` para idioma y modo demo. Las preferencias nuevas deben incluir el ID de cuenta en la clave, no guardar información sensible y asumir que se pueden borrar desde el navegador.
 
@@ -434,21 +356,18 @@ El proyecto ya usa `localStorage` para idioma y modo demo. Las preferencias nuev
 
 ### Riesgos detectados
 
-1. El sidebar no se colapsa visualmente: falta CSS para su clase de estado.
-2. La consola descarga todos los torneos con jugadores, rondas, mesas y resultados aunque no se abra el inspector; escalará mal.
-3. No hay paginación; Auth lista solo hasta 1.000 cuentas en la primera página.
-4. `Actualizar` no refresca todo lo mostrado.
-5. Datos completos promete reglas, pero no consulta `scoring_rules`.
-6. `admin` normal puede leer todos los datos operativos por RLS.
-7. La Edge Function permite a un superadministrador modificar, degradar o borrar a otro `super_admin`; solo se protege a sí mismo.
-8. El borrado administrativo de cuentas no elimina explícitamente sus archivos de avatar, por lo que puede dejar objetos huérfanos.
-9. No hay auditoría de acciones sensibles.
-10. No existe suspensión de cuenta ni cancelación de torneo.
-11. Errores de Supabase/Function suelen mostrarse sin traducir.
-12. El comentario de `AdminDashboard` dice que la Function no devuelve apodo/foto, pero la Function actual sí los devuelve.
-13. La base permite apodos de hasta 30 caracteres; frontend y Function limitan a 24.
-14. La acción `create` de la Function no tiene UI y crea perfiles con `role_locked = false`; debe revisarse antes de exponerse.
-15. CORS está abierto; la seguridad depende del JWT y comprobación de rol.
+Resueltos el 26 de noviembre de 2026: colapso visual del sidebar, descarga de torneos completos al abrir la consola, `Actualizar` parcial, protección entre superadministradores, avatares huérfanos al borrar una cuenta, auditoría y suspensión de cuentas.
+
+1. No hay paginación en el servidor; Auth lista solo hasta 1.000 cuentas en la primera página y Actividad lee las últimas 500 entradas.
+2. Datos completos promete reglas, pero no consulta `scoring_rules`.
+3. `admin` normal puede leer todos los datos operativos por RLS.
+4. No existe cancelación de torneo (pospuesta).
+5. Errores de Supabase/Function suelen mostrarse sin traducir.
+6. La base permite apodos de hasta 30 caracteres; frontend y Function limitan a 24.
+7. La acción `create` de la Function no tiene UI y crea perfiles con `role_locked = false`; debe revisarse antes de exponerse.
+8. CORS está abierto; la seguridad depende del JWT y comprobación de rol. `log-login-failure` no exige sesión: el límite por correo e IP acota el abuso, y los datos son solo informativos.
+9. Una cuenta suspendida conserva su sesión abierta hasta que vence el token de acceso (una hora como máximo); no puede renovarla ni volver a entrar.
+10. Las altas, ediciones y bajas de jugadores manuales desde la consola no quedan en el registro de auditoría.
 
 ## 8. Datos de ejemplo
 

@@ -10,6 +10,10 @@ export type AdminProfile = {
   avatarUrl?: string;
   role: AppRole;
   createdAt: string;
+  /** Fecha de suspensión; sin valor, la cuenta está activa. */
+  suspendedAt?: string;
+  /** La cuenta todavía no acepta los términos y la política de privacidad vigentes. */
+  consentPending: boolean;
 };
 
 export type AdminTournament = {
@@ -27,6 +31,8 @@ export type AdminTournament = {
 export type AdminOverview = {
   profiles: AdminProfile[];
   tournaments: AdminTournament[];
+  /** Inscripciones activas en todos los torneos (contador de "Jugadores activos"). */
+  activePlayerCount: number;
 };
 
 type Row = Record<string, unknown>;
@@ -40,10 +46,12 @@ function client() {
 
 export async function loadAdminOverview(): Promise<AdminOverview> {
   const db = client();
-  const [profilesResponse, tournamentsResponse] = await Promise.all([
+  const [profilesResponse, tournamentsResponse, activePlayersResponse] = await Promise.all([
     db
       .from('profiles')
-      .select('id, display_name, nickname, avatar_url, role, created_at')
+      .select(
+        'id, display_name, nickname, avatar_url, role, created_at, suspended_at, legal_consent_required',
+      )
       .order('created_at', { ascending: false }),
     db
       .from('tournaments')
@@ -51,10 +59,12 @@ export async function loadAdminOverview(): Promise<AdminOverview> {
         'id, owner_id, name, format, status, is_public, created_at, players(count), rounds(count)',
       )
       .order('created_at', { ascending: false }),
+    db.from('players').select('id', { count: 'exact', head: true }).eq('is_active', true),
   ]);
 
   if (profilesResponse.error) throw profilesResponse.error;
   if (tournamentsResponse.error) throw tournamentsResponse.error;
+  if (activePlayersResponse.error) throw activePlayersResponse.error;
 
   return {
     profiles: rows(profilesResponse.data).map((row) => ({
@@ -71,7 +81,10 @@ export async function loadAdminOverview(): Promise<AdminOverview> {
               ? 'player'
               : 'organizer',
       createdAt: String(row.created_at),
+      suspendedAt: row.suspended_at ? String(row.suspended_at) : undefined,
+      consentPending: Boolean(row.legal_consent_required),
     })),
+    activePlayerCount: activePlayersResponse.count ?? 0,
     tournaments: rows(tournamentsResponse.data).map((row) => ({
       id: String(row.id),
       ownerId: String(row.owner_id),
@@ -92,4 +105,151 @@ export async function updateProfileRole(profileId: string, role: AssignableRole)
     next_role: role,
   });
   if (error) throw error;
+}
+
+export type AuditAction =
+  | 'account.updated'
+  | 'account.role_changed'
+  | 'account.deleted'
+  | 'account.suspended'
+  | 'account.unsuspended'
+  | 'tournament.deleted';
+
+export type AuditEntry = {
+  id: number;
+  createdAt: string;
+  actorId?: string;
+  actorLabel: string;
+  action: AuditAction;
+  targetType: 'account' | 'tournament';
+  targetId?: string;
+  targetLabel: string;
+  details: Record<string, unknown>;
+};
+
+/** Registro de acciones administrativas, del más reciente al más antiguo. */
+export async function loadAuditLog(options: { targetId?: string; limit?: number } = {}) {
+  let query = client()
+    .from('admin_audit_log')
+    .select(
+      'id, created_at, actor_id, actor_label, action, target_type, target_id, target_label, details',
+    )
+    .order('created_at', { ascending: false })
+    .limit(options.limit ?? 500);
+  if (options.targetId) query = query.eq('target_id', options.targetId);
+  const { data, error } = await query;
+  if (error) throw error;
+  return rows(data).map((row): AuditEntry => ({
+    id: Number(row.id),
+    createdAt: String(row.created_at),
+    actorId: row.actor_id ? String(row.actor_id) : undefined,
+    actorLabel: String(row.actor_label ?? ''),
+    action: String(row.action) as AuditAction,
+    targetType: row.target_type === 'tournament' ? 'tournament' : 'account',
+    targetId: row.target_id ? String(row.target_id) : undefined,
+    targetLabel: String(row.target_label ?? ''),
+    details:
+      row.details && typeof row.details === 'object'
+        ? (row.details as Record<string, unknown>)
+        : {},
+  }));
+}
+
+export type AccountRegistration = {
+  playerId: string;
+  name: string;
+  active: boolean;
+  tournamentId: string;
+  tournamentName: string;
+  tournamentStatus: string;
+};
+
+/** Inscripciones vinculadas a una cuenta, en cualquier torneo. */
+export async function loadAccountRegistrations(profileId: string) {
+  const { data, error } = await client()
+    .from('players')
+    .select('id, name, is_active, tournament_id, tournaments(name, status)')
+    .eq('profile_id', profileId);
+  if (error) throw error;
+  return rows(data).map((row): AccountRegistration => {
+    const tournament = (Array.isArray(row.tournaments) ? row.tournaments[0] : row.tournaments) as
+      Row | undefined;
+    return {
+      playerId: String(row.id),
+      name: String(row.name),
+      active: Boolean(row.is_active),
+      tournamentId: String(row.tournament_id),
+      tournamentName: String(tournament?.name ?? ''),
+      tournamentStatus: String(tournament?.status ?? ''),
+    };
+  });
+}
+
+export type CountBucket = { label: string; count: number };
+export type DayCount = { day: string; count: number };
+export type AccessStats = {
+  since: string;
+  total: number;
+  accounts: number;
+  failed: number;
+  byDay: DayCount[];
+  failedByDay: DayCount[];
+  byCountry: CountBucket[];
+  byBrowser: CountBucket[];
+  byDevice: CountBucket[];
+};
+
+const buckets = (value: unknown): CountBucket[] =>
+  rows(value).map((row) => ({ label: String(row.label ?? ''), count: Number(row.count ?? 0) }));
+const dayCounts = (value: unknown): DayCount[] =>
+  rows(value).map((row) => ({ day: String(row.day ?? ''), count: Number(row.count ?? 0) }));
+
+/** Accesos agregados de los últimos `daysBack` días. Solo superadministración. */
+export async function loadAccessStats(daysBack: number): Promise<AccessStats> {
+  const { data, error } = await client().rpc('admin_access_stats', { p_days: daysBack });
+  if (error) throw error;
+  const stats = (data ?? {}) as Row;
+  return {
+    since: String(stats.since ?? ''),
+    total: Number(stats.total ?? 0),
+    accounts: Number(stats.accounts ?? 0),
+    failed: Number(stats.failed ?? 0),
+    byDay: dayCounts(stats.byDay),
+    failedByDay: dayCounts(stats.failedByDay),
+    byCountry: buckets(stats.byCountry),
+    byBrowser: buckets(stats.byBrowser),
+    byDevice: buckets(stats.byDevice),
+  };
+}
+
+export type FailedLogin = {
+  attemptedAt: string;
+  accountId?: string;
+  emailMasked: string;
+  ipMasked?: string;
+  country: string;
+  city: string;
+  browser: string;
+  operatingSystem: string;
+  deviceType: string;
+};
+
+/** Intentos de inicio de sesión fallidos recientes, en general o de una cuenta. */
+export async function loadFailedLogins(accountId?: string, limit = 50) {
+  const { data, error } = await client().rpc('admin_failed_logins', {
+    p_account: accountId ?? null,
+    p_limit: limit,
+  });
+  if (error) throw error;
+  return rows(data).map((row): FailedLogin => ({
+    attemptedAt: String(row.attempted_at),
+    accountId: row.account_id ? String(row.account_id) : undefined,
+    emailMasked: String(row.email_masked ?? ''),
+    ipMasked: row.ip_masked ? String(row.ip_masked) : undefined,
+    country: String(row.country ?? ''),
+    city: String(row.city ?? ''),
+    browser: String(row.browser ?? ''),
+    operatingSystem: String(row.operating_system ?? ''),
+    deviceType: String(row.device_type ?? ''),
+  }));
 }

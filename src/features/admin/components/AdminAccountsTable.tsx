@@ -8,6 +8,8 @@ import {
   displayDateTime,
   roleLabel,
 } from '@/features/admin/adminFormat';
+import type { AccountSortKey, SortState } from '@/features/admin/adminStats';
+import { SortHeader } from '@/features/admin/components/AdminTable';
 import i18n from '@/i18n';
 
 export function AdminAccountsTable({
@@ -15,6 +17,9 @@ export function AdminAccountsTable({
   managedUsersById,
   isSuperAdmin,
   currentUserId,
+  sort,
+  onSort,
+  onOpen,
   onEdit,
   onDelete,
 }: {
@@ -22,19 +27,29 @@ export function AdminAccountsTable({
   managedUsersById: Map<string, ManagedUser>;
   isSuperAdmin: boolean;
   currentUserId?: string;
+  sort: SortState<AccountSortKey>;
+  onSort: (key: AccountSortKey) => void;
+  onOpen: (profile: AdminProfile) => void;
   onEdit: (profile: AdminProfile) => void;
   onDelete: (profile: AdminProfile) => void;
 }) {
+  const header = (key: AccountSortKey, label: string) => (
+    <SortHeader label={label} sortKey={key} sort={sort} onSort={onSort} />
+  );
   return (
     <div className="admin-table-wrap">
       <table className="admin-table min-w-[1080px]">
         <thead>
           <tr>
-            <th scope="col">{i18n.t('app.admin.accounts.organizer')}</th>
+            {header('nombre', i18n.t('app.admin.accounts.organizer'))}
             <th scope="col">{i18n.t('app.admin.accounts.email')}</th>
-            <th scope="col">{i18n.t('app.admin.accounts.role')}</th>
-            <th scope="col">{i18n.t('app.admin.accounts.registeredAt')}</th>
-            <th scope="col">{i18n.t('app.admin.accounts.lastAccess')}</th>
+            {header('rol', i18n.t('app.admin.accounts.role'))}
+            {header('registro', i18n.t('app.admin.accounts.registeredAt'))}
+            {isSuperAdmin ? (
+              header('acceso', i18n.t('app.admin.accounts.lastAccess'))
+            ) : (
+              <th scope="col">{i18n.t('app.admin.accounts.lastAccess')}</th>
+            )}
             <th scope="col">{i18n.t('app.admin.accounts.origin')}</th>
             <th scope="col">{i18n.t('app.admin.accounts.id')}</th>
             <th scope="col" className="is-end">
@@ -59,7 +74,14 @@ export function AdminAccountsTable({
             return (
               <tr key={profile.id}>
                 <td>
-                  <span className="admin-account">
+                  <button
+                    type="button"
+                    className="admin-account admin-link"
+                    aria-label={i18n.t('app.admin.accounts.openDetail', {
+                      name: profile.displayName,
+                    })}
+                    onClick={() => onOpen(profile)}
+                  >
                     <Avatar
                       name={profile.nickname || profile.displayName}
                       src={profile.avatarUrl}
@@ -69,7 +91,7 @@ export function AdminAccountsTable({
                       <strong>{profile.displayName}</strong>
                       {profile.nickname && <small>{profile.nickname}</small>}
                     </span>
-                  </span>
+                  </button>
                 </td>
                 <td className="admin-muted max-w-56 truncate" title={managed?.email}>
                   {managed?.email ?? '—'}
@@ -84,6 +106,11 @@ export function AdminAccountsTable({
                   >
                     {roleLabel(profile.role)}
                   </span>
+                  {profile.suspendedAt && (
+                    <span className="admin-pill is-suspended ml-2">
+                      {i18n.t('app.admin.accounts.suspended')}
+                    </span>
+                  )}
                 </td>
                 <td className="admin-muted whitespace-nowrap">{displayDate(profile.createdAt)}</td>
                 <td className="admin-muted whitespace-nowrap">{accessText}</td>
@@ -101,7 +128,10 @@ export function AdminAccountsTable({
                   {profile.id}
                 </td>
                 <td className="is-end">
-                  {isSuperAdmin && profile.id !== currentUserId && managed ? (
+                  {isSuperAdmin &&
+                  profile.id !== currentUserId &&
+                  profile.role !== 'super_admin' &&
+                  managed ? (
                     <div className="admin-actions">
                       <Button
                         type="button"

@@ -3607,6 +3607,487 @@
   border-top: 1px solid var(--border);
 }
 
+/* Botón con aspecto de texto (nombres que abren el detalle de una cuenta). */
+.admin-link {
+  border: 0;
+  background: none;
+  padding: 0;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.admin-link:not(.admin-account) {
+  color: var(--accent);
+  font-weight: 600;
+}
+.admin-link:hover {
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.admin-link:focus-visible,
+.admin-sort:focus-visible,
+.admin-attention__items button:focus-visible {
+  border-radius: 0.3rem;
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.admin-pill.is-suspended,
+.admin-pill.is-danger {
+  border-color: #f3c9c2;
+  background: #fff0ed;
+  color: var(--danger-text);
+}
+
+/* Encabezado ordenable y paginación de las tablas. */
+.admin-sort {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  border: 0;
+  background: none;
+  padding: 0;
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+  text-transform: inherit;
+  cursor: pointer;
+}
+.admin-sort svg {
+  width: 0.8rem;
+  height: 0.8rem;
+  opacity: 0.55;
+}
+.admin-sort:hover,
+.admin-sort.is-active {
+  color: var(--foreground);
+}
+.admin-sort.is-active svg {
+  opacity: 1;
+}
+.admin-pagination {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.85rem 1.25rem;
+  border-top: 1.5px solid var(--border-strong);
+  color: var(--muted-foreground);
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+.admin-pagination__controls {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+.admin-pagination__controls .app-button {
+  min-height: 2.1rem;
+  padding-inline: 0.55rem;
+}
+
+/* Inicio: tendencias, organizadores más activos y "Requiere atención". */
+.admin-home {
+  display: grid;
+  gap: 1rem;
+}
+@container (min-width: 56rem) {
+  .admin-home {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .admin-home__trends {
+    grid-column: 1 / -1;
+  }
+}
+.admin-home__header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+}
+.admin-home__header h2 {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0;
+  font-size: 1.15rem;
+  font-weight: 800;
+}
+.admin-home__hint {
+  margin: -0.5rem 0 1.25rem;
+  color: var(--muted-foreground);
+  font-size: 0.8rem;
+}
+.admin-home__charts {
+  display: grid;
+  gap: 1.75rem;
+}
+@container (min-width: 40rem) {
+  .admin-home__charts {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* Columnas de una serie: barras de 24 px como máximo, extremo redondeado y separación de 2 px. */
+.admin-chart {
+  min-width: 0;
+  margin: 0;
+}
+.admin-chart__caption {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.25rem 0.75rem;
+  /* Deja sitio para la etiqueta de la última columna cuando llega al tope. */
+  margin-bottom: 1.6rem;
+}
+.admin-chart__title {
+  font-size: 0.9rem;
+  font-weight: 700;
+}
+.admin-chart__summary {
+  color: var(--muted-foreground);
+  font-size: 0.8rem;
+}
+.admin-chart__plot {
+  position: relative;
+  height: 9rem;
+  padding-left: 2rem;
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border-strong);
+}
+.admin-chart__tick {
+  position: absolute;
+  left: 0;
+  color: var(--muted-foreground);
+  font-size: 0.68rem;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+.admin-chart__tick.is-top {
+  top: -0.35rem;
+}
+.admin-chart__tick.is-zero {
+  bottom: -0.35rem;
+}
+.admin-chart__columns {
+  display: flex;
+  height: 100%;
+  align-items: flex-end;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.admin-chart__columns li {
+  position: relative;
+  display: flex;
+  min-width: 0;
+  height: 100%;
+  flex: 1;
+  align-items: flex-end;
+  justify-content: center;
+}
+.admin-chart__bar {
+  width: 100%;
+  max-width: 24px;
+  height: calc(var(--value) * 100%);
+  border-radius: 4px 4px 0 0;
+  background: var(--accent);
+}
+.admin-chart__columns li.is-empty .admin-chart__bar {
+  height: 2px;
+  border-radius: 0;
+  background: var(--border-strong);
+}
+.admin-chart__value {
+  position: absolute;
+  bottom: calc(var(--value) * 100% + 0.25rem);
+  color: var(--foreground);
+  font-size: 0.72rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.admin-chart__tooltip {
+  position: absolute;
+  z-index: 2;
+  bottom: calc(100% + 0.4rem);
+  left: 50%;
+  display: none;
+  border-radius: var(--app-radius-sm);
+  padding: 0.35rem 0.55rem;
+  background: var(--foreground);
+  color: var(--card);
+  font-size: 0.72rem;
+  white-space: nowrap;
+  pointer-events: none;
+  transform: translateX(-50%);
+}
+.admin-chart__columns li:hover .admin-chart__tooltip {
+  display: block;
+}
+.admin-chart__columns li:hover .admin-chart__bar {
+  background: var(--blue);
+  box-shadow: 0 0 0 2px var(--accent-soft);
+}
+.admin-chart__axis {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 0.4rem;
+  padding-left: 2rem;
+  color: var(--muted-foreground);
+  font-size: 0.7rem;
+}
+
+/* Ranking horizontal: nombre, barra y valor al final. */
+.admin-bars {
+  display: grid;
+  gap: 0.85rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.admin-bars li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(4rem, 38%) 2.5rem;
+  align-items: center;
+  gap: 0.75rem;
+}
+.admin-bars__label {
+  display: grid;
+  min-width: 0;
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+.admin-bars__label small {
+  color: var(--muted-foreground);
+  font-size: 0.72rem;
+  font-weight: 400;
+}
+.admin-bars__track {
+  height: 0.5rem;
+  overflow: hidden;
+  border-radius: var(--app-radius-pill);
+  background: var(--secondary);
+}
+.admin-bars__track > span {
+  display: block;
+  height: 100%;
+  border-radius: 0 4px 4px 0;
+  background: var(--accent);
+}
+.admin-bars__value {
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+  text-align: right;
+}
+
+.admin-attention {
+  display: grid;
+  gap: 1rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.admin-attention__title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin: 0 0 0.35rem;
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+.admin-attention__items {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem 0.85rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 0.82rem;
+}
+.admin-attention__items a,
+.admin-attention__items button {
+  border: 0;
+  background: none;
+  padding: 0;
+  color: var(--accent);
+  font: inherit;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  cursor: pointer;
+}
+.admin-attention__clear {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0;
+  color: var(--primary-strong);
+  font-weight: 600;
+}
+.admin-attention__clear svg {
+  width: 1.15rem;
+  height: 1.15rem;
+  flex: none;
+}
+
+/* Detalle de cuenta (modal). */
+.admin-detail__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+}
+.admin-detail__head .admin-account__avatar {
+  width: 3rem;
+  height: 3rem;
+  font-size: 1rem;
+}
+.admin-detail__head > div {
+  display: grid;
+}
+.admin-detail__head small {
+  color: var(--muted-foreground);
+}
+.admin-detail__pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  margin-left: auto;
+}
+.admin-detail__facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
+  gap: 0.85rem 1rem;
+  margin: 1.25rem 0 0;
+  border: 1px solid var(--border);
+  border-radius: var(--app-radius-md);
+  padding: 1rem;
+  background: var(--paper);
+}
+.admin-detail__facts dt {
+  color: var(--muted-foreground);
+  font-size: 0.65rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.admin-detail__facts dd {
+  margin: 0.3rem 0 0;
+  font-size: 0.88rem;
+  overflow-wrap: anywhere;
+}
+.admin-detail__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 1rem;
+}
+.admin-detail__note {
+  margin: 1rem 0 0;
+  color: var(--muted-foreground);
+  font-size: 0.82rem;
+}
+.admin-detail__suspend {
+  display: grid;
+  gap: 0.45rem;
+  margin-top: 0.85rem;
+  border: 1.5px dashed var(--danger-text);
+  border-radius: var(--app-radius-md);
+  padding: 1rem;
+  background: #fff0ed;
+}
+.admin-detail__suspend label {
+  font-size: 0.82rem;
+  font-weight: 700;
+}
+.admin-detail__suspend .app-field {
+  margin-top: 0;
+}
+.admin-detail__suspend p {
+  margin: 0;
+}
+.admin-detail__section {
+  margin-top: 1.5rem;
+}
+.admin-detail__section h3 {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0 0 0.5rem;
+  font-size: 0.95rem;
+  font-weight: 800;
+}
+.admin-detail__list {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.admin-detail__list li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.3rem 0.75rem;
+  border-bottom: 1px solid var(--border);
+  padding: 0.6rem 0;
+  font-size: 0.85rem;
+}
+.admin-detail__list li:last-child {
+  border-bottom: 0;
+}
+.admin-detail__list li > :first-child {
+  font-weight: 600;
+}
+.admin-detail__list .admin-status {
+  margin-left: auto;
+}
+
+/* Accesos: periodo a la derecha, totales, accesos por día y rankings. */
+.admin-access__toolbar {
+  display: flex;
+  justify-content: flex-end;
+  margin: -0.5rem 0 1rem;
+}
+.admin-access,
+.admin-access__tiles {
+  display: grid;
+  gap: 1rem;
+}
+@container (min-width: 36rem) {
+  .admin-access__tiles {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+@container (min-width: 56rem) {
+  .admin-access {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .admin-access__tiles,
+  .admin-access__wide {
+    grid-column: 1 / -1;
+  }
+}
+
+/* Jugadores activos: nota de solo lectura y campo de edición en línea. */
+.admin-players__note {
+  margin: 0;
+  padding: 1rem 1.25rem 0;
+  color: var(--muted-foreground);
+  font-size: 0.85rem;
+}
+.admin-players__input {
+  max-width: 20rem;
+  margin-top: 0;
+}
+
 /* Sidebar colapsado: solo los íconos, con el nombre como etiqueta accesible. */
 .admin-sections.is-collapsed .admin-sections__label,
 .admin-sections.is-collapsed .admin-sections__count {

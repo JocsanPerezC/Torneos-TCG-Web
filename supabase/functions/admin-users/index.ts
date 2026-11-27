@@ -113,6 +113,39 @@ function maskedIp(ip: string | null) {
   return ipv6.length ? `${ipv6.slice(0, 2).join(':')}:xxxx:xxxx` : 'IP no disponible';
 }
 
+const json = (payload: unknown) =>
+  Response.json(payload, { headers: { ...corsHeaders, 'Content-Type': 'application/json' } });
+
+async function sha256(value: string) {
+  const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(value));
+  return Array.from(new Uint8Array(digest), (byte) => byte.toString(16).padStart(2, '0')).join('');
+}
+
+/** "ana@correo.com" -> "an***@correo.com": suficiente para reconocerlo, sin guardarlo entero. */
+function maskEmail(email: string) {
+  const [local, domain = ''] = email.split('@');
+  return `${local.slice(0, 2)}***@${domain}`;
+}
+
+// Límites del registro de intentos fallidos por hora. El de IP es alto a propósito: muchas
+// personas pueden compartir la misma red (un Wi-Fi público comparte IP). Pasado el límite
+// el intento no se registra; el inicio de sesión nunca se bloquea por esto.
+const FAILED_PER_EMAIL_PER_HOUR = 10;
+const FAILED_PER_IP_PER_HOUR = 100;
+const FAILED_RETENTION_DAYS = 90;
+
+type AuditEntry = {
+  action:
+    | 'account.updated'
+    | 'account.role_changed'
+    | 'account.deleted'
+    | 'account.suspended'
+    | 'account.unsuspended';
+  targetId: string;
+  targetLabel: string;
+  details?: Record<string, unknown>;
+};
+
 function serializeLoginAccess(access: LoginAccessRow): LoginAccess {
   const location =
     access.city === unavailableLocation || access.country === unavailableLocation
@@ -135,6 +168,64 @@ Deno.serve(async (request) => {
     const url = Deno.env.get('SUPABASE_URL')!;
     const anonKey = Deno.env.get('SUPABASE_ANON_KEY')!;
     const serviceKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
+    const adminClient = createClient(url, serviceKey);
+    const body = (await request.json()) as Record<string, unknown>;
+    const action = body.action;
+
+    // Sin sesión: la pantalla de login avisa de un intento fallido. Siempre responde igual,
+    // exista o no la cuenta, para no revelar qué correos están registrados.
+    if (action === 'log-login-failure') {
+      const email = text(body.email).toLowerCase();
+      if (!email.includes('@') || email.length > 320) return json({ ok: true });
+      const ip = clientIp(request.headers);
+      const emailHash = await sha256(email);
+      const hourAgo = new Date(Date.now() - 60 * 60 * 1000).toISOString();
+      const [byEmail, byIp] = await Promise.all([
+        adminClient
+          .from('failed_login_attempts')
+          .select('id', { count: 'exact', head: true })
+          .eq('email_hash', emailHash)
+          .gte('attempted_at', hourAgo),
+        ip
+          ? adminClient
+              .from('failed_login_attempts')
+              .select('id', { count: 'exact', head: true })
+              .eq('ip_address', ip)
+              .gte('attempted_at', hourAgo)
+          : Promise.resolve({ count: 0, error: null }),
+      ]);
+      if (byEmail.error) throw byEmail.error;
+      if (byIp.error) throw byIp.error;
+      if ((byEmail.count ?? 0) >= FAILED_PER_EMAIL_PER_HOUR) return json({ ok: true });
+      if ((byIp.count ?? 0) >= FAILED_PER_IP_PER_HOUR) return json({ ok: true });
+
+      const [{ data: accountId }, location] = await Promise.all([
+        adminClient.rpc('account_id_for_email', { candidate_email: email }),
+        approximateLocation(ip),
+      ]);
+      const device = userAgentDetails(request.headers.get('user-agent'));
+      const { error } = await adminClient.from('failed_login_attempts').insert({
+        account_id: accountId ?? null,
+        email_hash: emailHash,
+        email_masked: maskEmail(email),
+        ip_address: ip,
+        country: location.country,
+        city: location.city,
+        browser: device.browser,
+        operating_system: device.operatingSystem,
+        device_type: device.deviceType,
+      });
+      if (error) throw error;
+      await adminClient
+        .from('failed_login_attempts')
+        .delete()
+        .lt(
+          'attempted_at',
+          new Date(Date.now() - FAILED_RETENTION_DAYS * 24 * 60 * 60 * 1000).toISOString(),
+        );
+      return json({ ok: true });
+    }
+
     const authorization = request.headers.get('Authorization');
     if (!authorization) throw new Error('No autorizado');
 
@@ -146,10 +237,6 @@ Deno.serve(async (request) => {
       error: callerError,
     } = await callerClient.auth.getUser();
     if (callerError || !caller) throw new Error('No autorizado');
-
-    const adminClient = createClient(url, serviceKey);
-    const body = (await request.json()) as Record<string, unknown>;
-    const action = body.action;
 
     if (action === 'log-login') {
       const ip = clientIp(request.headers);
@@ -213,11 +300,42 @@ Deno.serve(async (request) => {
 
     const { data: callerProfile, error: profileError } = await adminClient
       .from('profiles')
-      .select('role')
+      .select('role, display_name, nickname')
       .eq('id', caller.id)
       .single();
     if (profileError || callerProfile.role !== 'super_admin')
       throw new Error('Solo un super administrador puede gestionar cuentas');
+    const callerLabel = callerProfile.nickname || callerProfile.display_name || '';
+
+    // Registro de auditoría: si falla, la acción ya se hizo; se informa en los logs.
+    const audit = async (entry: AuditEntry) => {
+      const { error } = await adminClient.from('admin_audit_log').insert({
+        actor_id: caller.id,
+        actor_label: callerLabel,
+        action: entry.action,
+        target_type: 'account',
+        target_id: entry.targetId,
+        target_label: entry.targetLabel,
+        details: entry.details ?? {},
+      });
+      if (error) console.error('admin_audit_log', error.message);
+    };
+
+    /** Cuenta sobre la que se actúa; otro superadministrador solo se cambia desde la base. */
+    const loadTarget = async (targetId: string) => {
+      if (!targetId) throw new Error('Cuenta inválida');
+      if (targetId === caller.id)
+        throw new Error('No puedes modificar tu propia cuenta desde este panel');
+      const { data, error } = await adminClient
+        .from('profiles')
+        .select('role, display_name, nickname, suspended_at')
+        .eq('id', targetId)
+        .single();
+      if (error || !data) throw new Error('Cuenta no encontrada');
+      if (data.role === 'super_admin')
+        throw new Error('Otro superadministrador solo se puede modificar desde la base de datos');
+      return { ...data, label: data.nickname || data.display_name || '' };
+    };
 
     if (action === 'list') {
       const { data, error } = await adminClient.auth.admin.listUsers({ page: 1, perPage: 1000 });
@@ -225,7 +343,7 @@ Deno.serve(async (request) => {
       const ids = data.users.map((user) => user.id);
       const { data: profiles, error: profilesError } = await adminClient
         .from('profiles')
-        .select('id, display_name, nickname, avatar_url, role, created_at')
+        .select('id, display_name, nickname, avatar_url, role, created_at, suspended_at')
         .in('id', ids);
       if (profilesError) throw profilesError;
       const { data: accessRows, error: accessError } = ids.length
@@ -255,6 +373,7 @@ Deno.serve(async (request) => {
               avatarUrl: profile?.avatar_url ?? null,
               role: profile?.role ?? 'organizer',
               createdAt: profile?.created_at ?? user.created_at,
+              suspendedAt: profile?.suspended_at ?? null,
               lastAccess: latestAccessByAccount.get(user.id) ?? null,
             };
           }),
@@ -311,8 +430,8 @@ Deno.serve(async (request) => {
     if (action === 'update') {
       if (!id || !displayName || !email || !validRole(role))
         throw new Error('Datos de cuenta inválidos');
-      if (id === caller.id)
-        throw new Error('No puedes modificar tu propia cuenta desde este panel');
+      const target = await loadTarget(id);
+      const { data: authTarget } = await adminClient.auth.admin.getUserById(id);
       if (password && password.length < 8)
         throw new Error('La contraseña debe tener al menos 8 caracteres');
 
@@ -385,21 +504,83 @@ Deno.serve(async (request) => {
       if (updateError?.code === '23505')
         throw new Error('Ese apodo ya está en uso. Prueba con otro.');
       if (updateError) throw updateError;
-      return Response.json(
-        { ok: true },
-        { headers: { ...corsHeaders, 'Content-Type': 'application/json' } },
-      );
+
+      // Solo se registra qué cambió, nunca la contraseña ni el contenido de la foto.
+      const changed = [
+        displayName !== (target.display_name ?? '') && 'displayName',
+        nickname !== (target.nickname ?? '') && 'nickname',
+        email.toLowerCase() !== (authTarget?.user?.email ?? '').toLowerCase() && 'email',
+        Boolean(password) && 'password',
+        avatarUrl !== undefined && 'avatar',
+      ].filter(Boolean);
+      const targetLabel = nickname || displayName;
+      if (changed.length)
+        await audit({
+          action: 'account.updated',
+          targetId: id,
+          targetLabel,
+          details: { fields: changed },
+        });
+      if (role !== target.role)
+        await audit({
+          action: 'account.role_changed',
+          targetId: id,
+          targetLabel,
+          details: { from: target.role, to: role },
+        });
+      return json({ ok: true });
+    }
+
+    if (action === 'suspend' || action === 'unsuspend') {
+      const target = await loadTarget(id);
+      const suspend = action === 'suspend';
+      const reason = text(body.reason).slice(0, 200);
+      // Supabase Auth bloquea el inicio de sesión y la renovación de la sesión mientras dure.
+      const { error } = await adminClient.auth.admin.updateUserById(id, {
+        ban_duration: suspend ? '876000h' : 'none',
+      });
+      if (error) throw error;
+      const { error: updateError } = await adminClient
+        .from('profiles')
+        .update({
+          suspended_at: suspend ? new Date().toISOString() : null,
+          suspended_reason: suspend ? reason || null : null,
+        })
+        .eq('id', id);
+      if (updateError) throw updateError;
+      await audit({
+        action: suspend ? 'account.suspended' : 'account.unsuspended',
+        targetId: id,
+        targetLabel: target.label,
+        details: suspend && reason ? { reason } : {},
+      });
+      return json({ ok: true });
     }
 
     if (action === 'delete') {
-      if (!id) throw new Error('Cuenta inválida');
-      if (id === caller.id) throw new Error('No puedes eliminar tu propia cuenta');
+      const target = await loadTarget(id);
+      const { data: authTarget } = await adminClient.auth.admin.getUserById(id);
+
+      // La foto vive en Storage, fuera de la base: se borra antes para no dejarla huérfana.
+      const avatarBucket = adminClient.storage.from('profile-avatars');
+      const { data: avatarFiles, error: avatarListError } = await avatarBucket.list(id);
+      if (avatarListError) throw avatarListError;
+      if (avatarFiles?.length) {
+        const { error: avatarRemoveError } = await avatarBucket.remove(
+          avatarFiles.map((file) => `${id}/${file.name}`),
+        );
+        if (avatarRemoveError) throw avatarRemoveError;
+      }
+
       const { error } = await adminClient.auth.admin.deleteUser(id);
       if (error) throw error;
-      return Response.json(
-        { ok: true },
-        { headers: { ...corsHeaders, 'Content-Type': 'application/json' } },
-      );
+      await audit({
+        action: 'account.deleted',
+        targetId: id,
+        targetLabel: target.label,
+        details: { role: target.role, email: maskEmail(authTarget?.user?.email ?? '') },
+      });
+      return json({ ok: true });
     }
 
     throw new Error('Acción no válida');

@@ -4,6 +4,8 @@ import { Avatar } from '@/components/ui/Avatar';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/button';
 import { displayDate } from '@/features/admin/adminFormat';
+import type { SortState, TournamentSortKey } from '@/features/admin/adminStats';
+import { SortHeader } from '@/features/admin/components/AdminTable';
 import i18n from '@/i18n';
 
 export type TournamentView = 'table' | 'cards';
@@ -15,11 +17,16 @@ type Props = {
   deletingId?: string;
   onDelete: (tournament: AdminTournament) => void;
   view: TournamentView;
+  sort: SortState<TournamentSortKey>;
+  onSort: (key: TournamentSortKey) => void;
+  /** Mayor cantidad de participantes de toda la lista filtrada (no solo de esta página). */
+  maxPlayers: number;
+  onOpenOrganizer: (id: string) => void;
 };
 
-function Organizer({ profile }: { profile?: AdminProfile }) {
-  return (
-    <span className="admin-account">
+function Organizer({ profile, onOpen }: { profile?: AdminProfile; onOpen: (id: string) => void }) {
+  const content = (
+    <>
       <Avatar
         name={profile ? profile.nickname || profile.displayName : '?'}
         src={profile?.avatarUrl}
@@ -28,7 +35,19 @@ function Organizer({ profile }: { profile?: AdminProfile }) {
       <span className={profile ? undefined : 'admin-muted'}>
         {profile?.displayName ?? i18n.t('app.admin.organizerRemoved')}
       </span>
-    </span>
+    </>
+  );
+  return profile ? (
+    <button
+      type="button"
+      className="admin-account admin-link"
+      aria-label={i18n.t('app.admin.accounts.openDetail', { name: profile.displayName })}
+      onClick={() => onOpen(profile.id)}
+    >
+      {content}
+    </button>
+  ) : (
+    <span className="admin-account">{content}</span>
   );
 }
 
@@ -57,7 +76,7 @@ function Actions({
   isSuperAdmin,
   deletingId,
   onDelete,
-}: Omit<Props, 'tournaments' | 'profilesById' | 'view'> & { tournament: AdminTournament }) {
+}: Pick<Props, 'isSuperAdmin' | 'deletingId' | 'onDelete'> & { tournament: AdminTournament }) {
   if (!isSuperAdmin) return <span className="admin-muted">—</span>;
   return (
     <div className="admin-actions">
@@ -78,8 +97,19 @@ function Actions({
   );
 }
 
-export function AdminTournamentsTable({ tournaments, profilesById, view, ...actions }: Props) {
-  const maxPlayers = Math.max(1, ...tournaments.map((tournament) => tournament.playerCount));
+export function AdminTournamentsTable({
+  tournaments,
+  profilesById,
+  view,
+  sort,
+  onSort,
+  maxPlayers,
+  onOpenOrganizer,
+  ...actions
+}: Props) {
+  const header = (key: TournamentSortKey, label: string) => (
+    <SortHeader label={label} sortKey={key} sort={sort} onSort={onSort} />
+  );
 
   if (tournaments.length === 0)
     return <p className="admin-empty">{i18n.t('app.admin.tournaments.empty')}</p>;
@@ -101,7 +131,7 @@ export function AdminTournamentsTable({ tournaments, profilesById, view, ...acti
                   <Badge>{tournament.status}</Badge>
                 </span>
               </header>
-              <Organizer profile={profilesById.get(tournament.ownerId)} />
+              <Organizer profile={profilesById.get(tournament.ownerId)} onOpen={onOpenOrganizer} />
               <dl className="admin-card__stats">
                 <div>
                   <dt>{i18n.t('app.admin.tournaments.participants')}</dt>
@@ -131,14 +161,15 @@ export function AdminTournamentsTable({ tournaments, profilesById, view, ...acti
 
   return (
     <div className="admin-table-wrap">
-      <table className="admin-table min-w-[860px]">
+      <table className="admin-table min-w-[960px]">
         <thead>
           <tr>
-            <th scope="col">{i18n.t('app.admin.tournaments.tournament')}</th>
-            <th scope="col">{i18n.t('app.admin.tournaments.organizer')}</th>
-            <th scope="col">{i18n.t('app.common.status')}</th>
-            <th scope="col">{i18n.t('app.admin.tournaments.participants')}</th>
-            <th scope="col">{i18n.t('app.admin.tournaments.rounds')}</th>
+            {header('nombre', i18n.t('app.admin.tournaments.tournament'))}
+            {header('organizador', i18n.t('app.admin.tournaments.organizer'))}
+            {header('estado', i18n.t('app.common.status'))}
+            {header('participantes', i18n.t('app.admin.tournaments.participants'))}
+            {header('rondas', i18n.t('app.admin.tournaments.rounds'))}
+            {header('fecha', i18n.t('app.admin.tournaments.createdAt'))}
             <th scope="col">{i18n.t('app.admin.tournaments.visibility')}</th>
             <th scope="col" className="is-end">
               {i18n.t('app.common.actions')}
@@ -150,12 +181,13 @@ export function AdminTournamentsTable({ tournaments, profilesById, view, ...acti
             <tr key={tournament.id}>
               <td>
                 <strong className="admin-table__primary">{tournament.name}</strong>
-                <span className="admin-table__secondary">
-                  {tournament.format} · {displayDate(tournament.createdAt)}
-                </span>
+                <span className="admin-table__secondary">{tournament.format}</span>
               </td>
               <td>
-                <Organizer profile={profilesById.get(tournament.ownerId)} />
+                <Organizer
+                  profile={profilesById.get(tournament.ownerId)}
+                  onOpen={onOpenOrganizer}
+                />
               </td>
               <td>
                 <span className="admin-status">
@@ -166,6 +198,7 @@ export function AdminTournamentsTable({ tournaments, profilesById, view, ...acti
                 <Participants count={tournament.playerCount} max={maxPlayers} />
               </td>
               <td className="tabular-nums">{tournament.roundCount}</td>
+              <td className="admin-muted whitespace-nowrap">{displayDate(tournament.createdAt)}</td>
               <td>
                 <Visibility isPublic={tournament.isPublic} />
               </td>
