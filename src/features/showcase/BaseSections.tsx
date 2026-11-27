@@ -12,6 +12,12 @@ import { Badge } from '@/components/ui/Badge';
 import { GoogleAuthButton } from '@/features/auth/components/GoogleAuthButton';
 import { Notice } from '@/components/feedback/Notice';
 import { ConfirmModal } from '@/components/feedback/ConfirmModal';
+import {
+  FocusCardSkeleton,
+  ListSkeleton,
+  StatisticsSkeleton,
+  TicketGridSkeleton,
+} from '@/components/feedback/Skeleton';
 import { AccountLock } from '@/features/trial/components/AccountLock';
 import { AvatarStack, EmptyMark } from '@/features/tournaments/components/BattleGlyphs';
 import { ShowcaseSection, Variant } from '@/features/showcase/ShowcaseSection';
@@ -324,6 +330,8 @@ export function FeedbackSection() {
         'showToast · src/components/ui/toast.tsx',
         'EmptyMark · src/features/tournaments/components/BattleGlyphs.tsx',
         'AccountLock · src/features/trial/components/AccountLock.tsx',
+        'Skeleton · src/components/feedback/Skeleton.tsx',
+        'RouteLoading · src/components/feedback/RouteLoading.tsx',
       ]}
     >
       <Variant label="showToast · Notice">
@@ -411,6 +419,26 @@ export function FeedbackSection() {
           <EmptyMark message={t('app.showcase.emptyState')} />
         </Variant>
       </div>
+      <Variant label=".app-loading-note · RouteLoading">
+        <div className="app-loading-note">
+          <i aria-hidden="true" />
+          <span>{t('app.common.loading')}</span>
+        </div>
+      </Variant>
+      <Variant label="TicketGridSkeleton">
+        <TicketGridSkeleton label={t('app.common.loading')} count={2} />
+      </Variant>
+      <div className="grid gap-5 md:grid-cols-2">
+        <Variant label="FocusCardSkeleton">
+          <FocusCardSkeleton label={t('app.common.loading')} />
+        </Variant>
+        <Variant label="ListSkeleton">
+          <ListSkeleton />
+        </Variant>
+      </div>
+      <Variant label="StatisticsSkeleton">
+        <StatisticsSkeleton label={t('app.common.loading')} count={4} />
+      </Variant>
       <Variant label="AccountLock" source="src/features/trial/components/AccountLock.tsx">
         <AccountLock
           title={t('landing.trial.statisticsTitle')}

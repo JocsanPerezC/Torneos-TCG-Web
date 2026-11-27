@@ -4,6 +4,8 @@ import { useTranslation } from 'react-i18next';
 import { useAuth } from '@/state/AuthContext';
 import { savedInvitationReturnPath } from '@/lib/invitationReturnPath';
 import { reloadForStaleChunk } from '@/lib/chunkReload';
+import { AppErrorBoundary } from '@/components/feedback/AppErrorBoundary';
+import { RouteLoading } from '@/components/feedback/RouteLoading';
 
 // Cada pantalla se descarga al visitarla; así quien abre un enlace público o el
 // dashboard no descarga el landing (y GSAP), ni el landing el marco de la app.
@@ -72,10 +74,11 @@ const AdminRoute = lazyNamed(() => import('@/features/admin/AdminRoute'), 'Admin
 
 export function AppRouter() {
   useTranslation();
+  const { pathname } = useLocation();
   return (
-    <>
+    <AppErrorBoundary resetKey={pathname}>
       <InvitationReturn />
-      <Suspense fallback={null}>
+      <Suspense fallback={<RouteLoading />}>
         <Routes>
           <Route path="/" element={<LandingPage />} />
           <Route path="/trial" element={<TrialPage />} />
@@ -217,7 +220,7 @@ export function AppRouter() {
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </Suspense>
-    </>
+    </AppErrorBoundary>
   );
 }
 

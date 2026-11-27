@@ -7,4 +7,12 @@
 @import './styles/landing-scroll.css';
 @import './styles/app-tools.css';
 @import './styles/app-shell.css';
+@import './styles/dashboard.css';
+@import './styles/tournament.css';
+@import './styles/profile.css';
+@import './styles/public.css';
+@import './styles/responsive.css';
+@import './styles/filter-controls.css';
+@import './styles/admin.css';
+@import './styles/decks.css';
 @import './styles/showcase.css';

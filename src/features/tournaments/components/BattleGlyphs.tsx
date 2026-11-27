@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { Player } from '@/domain/types';
-import { initials, playerNames } from '@/features/tournaments/components/battleText';
+import { playerNames } from '@/features/tournaments/components/battleText';
+import { nameInitial } from '@/lib/utils';
 
 export function CountUp({ value }: { value: number }) {
   const { i18n } = useTranslation();
@@ -33,7 +34,7 @@ export function AvatarStack({ players }: { players: Player[] }) {
     <div className="battle-avatar-stack" aria-label={playerNames(players)}>
       {visiblePlayers.map((player, index) => (
         <span key={player.id} title={player.name} style={{ zIndex: visiblePlayers.length - index }}>
-          {initials(player.name)}
+          {nameInitial(player.name)}
         </span>
       ))}
       {players.length > visiblePlayers.length && (

@@ -1,0 +1,1148 @@
+/* Consola de administración. */
+
+/* Foto de perfil dentro del modal de edición de cuentas (consola de administración). */
+.admin-avatar-editor {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+.admin-avatar-editor__photo {
+  display: grid;
+  width: 4.5rem;
+  height: 4.5rem;
+  flex: none;
+  place-items: center;
+  overflow: hidden;
+  border: 2px solid var(--foreground);
+  border-radius: 50%;
+  background: var(--highlight);
+  font-size: 1.6rem;
+  font-weight: 700;
+}
+.admin-avatar-editor__photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.admin-avatar-editor__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+.admin-avatar-editor__actions .app-field-error {
+  width: 100%;
+}
+
+/* Columna Usuario de la consola: foto, apodo y, debajo, el nombre de la cuenta. */
+.admin-account {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 0.6rem;
+}
+.admin-account__avatar {
+  display: grid;
+  width: 2rem;
+  height: 2rem;
+  flex: none;
+  place-items: center;
+  overflow: hidden;
+  border: 1.5px solid var(--foreground);
+  border-radius: 50%;
+  background: var(--highlight);
+  font-size: var(--app-text-xs);
+  font-weight: 700;
+}
+.admin-account__avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.admin-account > span:last-child {
+  display: grid;
+  min-width: 0;
+  line-height: 1.25;
+}
+.admin-account small {
+  color: var(--muted-foreground);
+  font-size: var(--app-text-xs);
+}
+
+/* Consola de administración: las secciones van en el sidebar de la app (en celular, como
+   tira dentro de la página); aquí, encabezado, bento de métricas, herramientas y tablas.
+   El activo usa el verde de la acción principal con texto oscuro (contraste > 4.5:1). */
+.admin-console {
+  min-width: 0;
+  container-type: inline-size;
+}
+.admin-sections {
+  display: grid;
+  gap: 1rem;
+}
+.admin-sections ul {
+  display: grid;
+  gap: 0.3rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.admin-sections__item {
+  display: flex;
+  width: 100%;
+  min-height: 2.65rem;
+  align-items: center;
+  gap: 0.65rem;
+  border: 1.5px solid transparent;
+  border-radius: var(--app-radius-pill);
+  padding: 0.45rem 0.5rem 0.45rem 0.85rem;
+  background: transparent;
+  color: var(--ink-soft);
+  font-size: var(--app-text-md);
+  font-weight: 700;
+  text-align: left;
+  transition:
+    background 150ms ease,
+    border-color 150ms ease,
+    color 150ms ease;
+}
+.admin-sections__item svg {
+  width: 1.05rem;
+  height: 1.05rem;
+  flex: none;
+  color: var(--red);
+}
+.admin-sections__label {
+  min-width: 0;
+  flex: 1;
+}
+.admin-sections__item:hover {
+  background: var(--secondary);
+  color: var(--foreground);
+}
+.admin-sections__item:focus-visible,
+.admin-segmented button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.admin-sections__item.is-active {
+  border-color: var(--primary-strong);
+  background: var(--primary);
+  color: var(--foreground);
+}
+.admin-sections__item.is-active svg {
+  color: var(--foreground);
+}
+.admin-sections__count {
+  min-width: 1.9rem;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--app-radius-pill);
+  padding: 0.18rem 0.45rem;
+  background: var(--paper);
+  color: var(--ink-soft);
+  font-size: var(--app-text-xs);
+  font-variant-numeric: tabular-nums;
+  line-height: 1.2;
+  text-align: center;
+}
+.admin-sections__item.is-active .admin-sections__count {
+  border-color: var(--primary-strong);
+  color: var(--foreground);
+}
+.admin-sections__note {
+  margin: 0;
+  padding: 0 0.85rem;
+  color: var(--muted-foreground);
+  font-size: var(--app-text-xs);
+  line-height: 1.45;
+}
+
+.admin-masthead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+}
+.admin-breadcrumb ol {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin: 0 0 0.7rem;
+  padding: 0;
+  list-style: none;
+  color: var(--muted-foreground);
+  font-size: var(--app-text-sm);
+  font-weight: 600;
+}
+.admin-breadcrumb li + li::before {
+  content: '/';
+  content: '/' / '';
+  margin-right: 0.4rem;
+}
+.admin-breadcrumb [aria-current='page'] {
+  color: var(--foreground);
+}
+.admin-masthead__eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin: 0;
+  color: var(--accent);
+  font-size: var(--app-text-sm);
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+.admin-masthead h1 {
+  margin: 0.2rem 0 0;
+  font-size: clamp(2rem, 4vw, 2.75rem);
+  font-weight: 900;
+  line-height: 1.05;
+}
+.admin-masthead__summary {
+  min-height: 1.4em;
+  margin: 0.45rem 0 0;
+  color: var(--muted-foreground);
+  font-size: 0.92rem;
+}
+
+/* Bento: destacada de dos columnas, estados en burbujas y dos tarjetas apiladas. */
+.admin-bento {
+  display: grid;
+  gap: 1rem;
+  margin-bottom: 1.75rem;
+}
+@container (min-width: 36rem) {
+  .admin-bento {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .admin-bento__card--featured {
+    grid-column: span 2;
+  }
+}
+@container (min-width: 56rem) {
+  .admin-bento {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+.admin-bento__card {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 0.6rem;
+  border: 1.5px solid var(--foreground);
+  border-radius: var(--app-radius-lg);
+  padding: 1.1rem 1.25rem;
+  background: var(--pastel-sky);
+}
+.admin-bento__card--status {
+  background: var(--violet-soft);
+}
+.admin-bento__card--mint {
+  background: var(--pastel-mint);
+}
+.admin-bento__card--butter {
+  background: var(--pastel-butter);
+}
+.admin-bento__stack {
+  display: grid;
+  gap: 1rem;
+}
+.admin-bento__stack .admin-bento__card {
+  justify-content: space-between;
+}
+.admin-bento__label {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  margin: 0;
+  color: var(--ink-soft);
+  font-size: var(--app-text-sm);
+  font-weight: 600;
+}
+.admin-bento__icon {
+  display: grid;
+  width: 2rem;
+  height: 2rem;
+  flex: none;
+  place-items: center;
+  border: 1px solid var(--foreground);
+  border-radius: 50%;
+  background: var(--card);
+  color: var(--red);
+}
+.admin-bento__value {
+  color: var(--foreground);
+  font-size: clamp(2.75rem, 7cqi, 4.25rem);
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+  line-height: 1;
+}
+.admin-bento__value--small {
+  font-size: 2.25rem;
+}
+.admin-bento__hint {
+  margin: 0;
+  color: var(--muted-foreground);
+  font-size: var(--app-text-sm);
+}
+.admin-bento__organizers {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-top: auto;
+  padding-top: 0.85rem;
+  border-top: 1.5px dashed var(--border-strong);
+}
+.admin-avatars {
+  display: flex;
+  margin: 0;
+  padding: 0 0 0 0.5rem;
+  list-style: none;
+}
+.admin-avatars li {
+  margin-left: -0.5rem;
+}
+.admin-avatars .admin-account__avatar,
+.admin-avatars__more {
+  width: 2.25rem;
+  height: 2.25rem;
+  box-shadow: 0 0 0 2px var(--pastel-sky);
+}
+.admin-avatars__more {
+  display: grid;
+  place-items: center;
+  border: 1.5px solid var(--foreground);
+  border-radius: 50%;
+  background: var(--card);
+  font-size: var(--app-text-xs);
+  font-weight: 700;
+}
+.admin-bubbles {
+  display: flex;
+  flex: 1;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-around;
+  gap: 0.75rem;
+  margin: 0;
+  padding: 0.25rem 0 0;
+  list-style: none;
+}
+.admin-bubbles__item {
+  display: grid;
+  justify-items: center;
+  gap: 0.4rem;
+}
+.admin-bubbles__bubble {
+  display: grid;
+  width: var(--bubble-size);
+  height: var(--bubble-size);
+  place-items: center;
+  border: 1.5px solid var(--foreground);
+  border-radius: 50%;
+  background: var(--primary);
+  color: var(--foreground);
+  font-size: 1.15rem;
+  font-variant-numeric: tabular-nums;
+}
+.admin-bubbles__item.is-finalizado .admin-bubbles__bubble {
+  background: var(--violet);
+  color: var(--card);
+}
+.admin-bubbles__label {
+  color: var(--ink-soft);
+  font-size: var(--app-text-sm);
+  font-weight: 600;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .admin-bubbles__bubble {
+    transition:
+      width 300ms ease,
+      height 300ms ease;
+  }
+}
+
+/* Herramientas de sección: filtros segmentados, buscador y acción a la derecha. */
+.admin-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.65rem 0.85rem;
+  padding: 1rem 1.25rem;
+  border-bottom: 1.5px solid var(--border-strong);
+}
+.admin-toolbar__end {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin-left: auto;
+}
+.admin-toolbar__total {
+  color: var(--muted-foreground);
+  font-size: var(--app-text-sm);
+  font-weight: 600;
+  white-space: nowrap;
+}
+.admin-segmented {
+  display: inline-flex;
+  max-width: 100%;
+  gap: 0.2rem;
+  overflow-x: auto;
+  border: 1.5px solid var(--foreground);
+  border-radius: var(--app-radius-pill);
+  padding: 0.2rem;
+  background: var(--paper);
+}
+.admin-segmented button {
+  display: inline-flex;
+  min-height: 2rem;
+  flex: none;
+  align-items: center;
+  gap: 0.4rem;
+  border: 1.5px solid transparent;
+  border-radius: var(--app-radius-pill);
+  padding: 0.3rem 0.8rem;
+  background: transparent;
+  color: var(--ink-soft);
+  font-size: var(--app-text-sm);
+  font-weight: 700;
+  white-space: nowrap;
+}
+.admin-segmented button.is-icon {
+  width: 2.2rem;
+  justify-content: center;
+  padding-inline: 0;
+}
+.admin-segmented button svg {
+  width: 1rem;
+  height: 1rem;
+}
+.admin-segmented button:hover {
+  background: var(--secondary);
+  color: var(--foreground);
+}
+.admin-segmented button[aria-pressed='true'] {
+  border-color: var(--primary-strong);
+  background: var(--primary);
+  color: var(--foreground);
+}
+.admin-segmented__count {
+  font-size: var(--app-text-2xs);
+  font-variant-numeric: tabular-nums;
+  font-weight: 500;
+}
+
+/* Panel de sección sin relleno: la barra de herramientas y la tabla llevan el suyo. */
+.app-panel.admin-panel {
+  padding: 0;
+}
+/* Sin overflow: hidden en el panel, para no recortar los desplegables de la barra de
+   herramientas: la primera y la última pieza heredan sus esquinas redondeadas. */
+.app-panel.admin-panel > :first-child {
+  border-top-left-radius: inherit;
+  border-top-right-radius: inherit;
+}
+.app-panel.admin-panel > :last-child {
+  border-bottom-left-radius: inherit;
+  border-bottom-right-radius: inherit;
+}
+
+/* Tablas: encabezados discretos, filas con aire y acciones a la derecha. */
+.admin-table-wrap {
+  max-height: 38rem;
+  overflow: auto;
+}
+.admin-table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: var(--app-text-md);
+  text-align: left;
+}
+.admin-table th {
+  position: sticky;
+  z-index: 1;
+  top: 0;
+  padding: 0.8rem 1.25rem;
+  border-bottom: 1.5px solid var(--border-strong);
+  background: var(--paper);
+  color: var(--muted-foreground);
+  font-size: var(--app-text-2xs);
+  font-weight: 600;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.admin-table td {
+  padding: 1rem 1.25rem;
+  border-bottom: 1px solid var(--border);
+  vertical-align: middle;
+}
+.admin-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+.admin-table tbody tr:hover td {
+  background: var(--background);
+}
+.admin-table .is-end {
+  text-align: right;
+}
+.admin-table td.is-end .admin-actions {
+  flex-wrap: nowrap;
+  justify-content: flex-end;
+}
+.admin-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+.admin-table__primary {
+  display: block;
+  min-width: 10rem;
+  font-weight: 700;
+}
+.admin-table__secondary {
+  color: var(--muted-foreground);
+  font-size: var(--app-text-xs);
+}
+.admin-muted {
+  color: var(--muted-foreground);
+}
+.admin-empty {
+  margin: 0;
+  padding: 1.25rem;
+  color: var(--muted-foreground);
+}
+.admin-status .app-badge {
+  gap: 0.35rem;
+}
+.admin-status .app-badge::before {
+  width: 0.45rem;
+  height: 0.45rem;
+  border-radius: 50%;
+  background: currentColor;
+  content: '';
+}
+.admin-pill {
+  display: inline-flex;
+  min-height: 1.55rem;
+  align-items: center;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--app-radius-pill);
+  padding: 0.2rem 0.6rem;
+  background: var(--secondary);
+  color: var(--ink-soft);
+  font-size: var(--app-text-2xs);
+  font-weight: 700;
+  white-space: nowrap;
+}
+.admin-pill.is-public {
+  border-color: #d6deff;
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+.admin-meter {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  font-variant-numeric: tabular-nums;
+}
+.admin-meter__track {
+  width: 5rem;
+  height: 0.45rem;
+  overflow: hidden;
+  border-radius: var(--app-radius-pill);
+  background: var(--secondary);
+  box-shadow: inset 0 0 0 1px var(--border-strong);
+}
+.admin-meter__track > span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--accent);
+}
+
+/* Vista de tarjetas de torneos. */
+.admin-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr));
+  gap: 1rem;
+  margin: 0;
+  padding: 1.25rem;
+  list-style: none;
+}
+.admin-card {
+  display: flex;
+  height: 100%;
+  flex-direction: column;
+  gap: 0.9rem;
+  border: 1.5px solid var(--border-strong);
+  border-radius: var(--app-radius-md);
+  padding: 1rem;
+  background: var(--card);
+}
+.admin-card > header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+.admin-card__stats {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  gap: 0.75rem;
+  margin: 0;
+}
+.admin-card__stats dt {
+  color: var(--muted-foreground);
+  font-size: var(--app-text-2xs);
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.admin-card__stats dd {
+  margin: 0.35rem 0 0;
+}
+.admin-card .admin-meter__track {
+  width: 3.5rem;
+}
+.admin-card > footer {
+  margin-top: auto;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--border);
+}
+
+/* Botón con aspecto de texto (nombres que abren el detalle de una cuenta). */
+.admin-link {
+  border: 0;
+  background: none;
+  padding: 0;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.admin-link:not(.admin-account) {
+  color: var(--accent);
+  font-weight: 600;
+}
+.admin-link:hover {
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.admin-link:focus-visible,
+.admin-sort:focus-visible,
+.admin-attention__items button:focus-visible {
+  border-radius: 0.3rem;
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.admin-pill.is-suspended,
+.admin-pill.is-danger {
+  border-color: #f3c9c2;
+  background: #fff0ed;
+  color: var(--danger-text);
+}
+
+/* Encabezado ordenable y paginación de las tablas. */
+.admin-sort {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  border: 0;
+  background: none;
+  padding: 0;
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+  text-transform: inherit;
+  cursor: pointer;
+}
+.admin-sort svg {
+  width: 0.8rem;
+  height: 0.8rem;
+  opacity: 0.55;
+}
+.admin-sort:hover,
+.admin-sort.is-active {
+  color: var(--foreground);
+}
+.admin-sort.is-active svg {
+  opacity: 1;
+}
+.admin-pagination {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.85rem 1.25rem;
+  border-top: 1.5px solid var(--border-strong);
+  color: var(--muted-foreground);
+  font-size: var(--app-text-sm);
+  font-weight: 600;
+}
+.admin-pagination__controls {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+.admin-pagination__controls .app-button {
+  min-height: 2.1rem;
+  padding-inline: 0.55rem;
+}
+
+/* Inicio: tendencias, organizadores más activos y "Requiere atención". */
+.admin-home {
+  display: grid;
+  gap: 1rem;
+}
+@container (min-width: 56rem) {
+  .admin-home {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .admin-home__trends {
+    grid-column: 1 / -1;
+  }
+}
+.admin-home__header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+}
+.admin-home__header h2 {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0;
+  font-size: 1.15rem;
+  font-weight: 800;
+}
+.admin-home__hint {
+  margin: -0.5rem 0 1.25rem;
+  color: var(--muted-foreground);
+  font-size: var(--app-text-sm);
+}
+.admin-home__charts {
+  display: grid;
+  gap: 1.75rem;
+}
+@container (min-width: 40rem) {
+  .admin-home__charts {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* Columnas de una serie: barras de 24 px como máximo, extremo redondeado y separación de 2 px. */
+.admin-chart {
+  min-width: 0;
+  margin: 0;
+}
+.admin-chart__caption {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.25rem 0.75rem;
+  /* Deja sitio para la etiqueta de la última columna cuando llega al tope. */
+  margin-bottom: 1.6rem;
+}
+.admin-chart__title {
+  font-size: 0.9rem;
+  font-weight: 700;
+}
+.admin-chart__summary {
+  color: var(--muted-foreground);
+  font-size: var(--app-text-sm);
+}
+.admin-chart__plot {
+  position: relative;
+  height: 9rem;
+  padding-left: 2rem;
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border-strong);
+}
+.admin-chart__tick {
+  position: absolute;
+  left: 0;
+  color: var(--muted-foreground);
+  font-size: var(--app-text-2xs);
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+.admin-chart__tick.is-top {
+  top: -0.35rem;
+}
+.admin-chart__tick.is-zero {
+  bottom: -0.35rem;
+}
+.admin-chart__columns {
+  display: flex;
+  height: 100%;
+  align-items: flex-end;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.admin-chart__columns li {
+  position: relative;
+  display: flex;
+  min-width: 0;
+  height: 100%;
+  flex: 1;
+  align-items: flex-end;
+  justify-content: center;
+}
+.admin-chart__bar {
+  width: 100%;
+  max-width: 24px;
+  height: calc(var(--value) * 100%);
+  border-radius: 4px 4px 0 0;
+  background: var(--accent);
+}
+.admin-chart__columns li.is-empty .admin-chart__bar {
+  height: 2px;
+  border-radius: 0;
+  background: var(--border-strong);
+}
+.admin-chart__value {
+  position: absolute;
+  bottom: calc(var(--value) * 100% + 0.25rem);
+  color: var(--foreground);
+  font-size: var(--app-text-xs);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.admin-chart__tooltip {
+  position: absolute;
+  z-index: 2;
+  bottom: calc(100% + 0.4rem);
+  left: 50%;
+  display: none;
+  border-radius: var(--app-radius-sm);
+  padding: 0.35rem 0.55rem;
+  background: var(--foreground);
+  color: var(--card);
+  font-size: var(--app-text-xs);
+  white-space: nowrap;
+  pointer-events: none;
+  transform: translateX(-50%);
+}
+.admin-chart__columns li:hover .admin-chart__tooltip {
+  display: block;
+}
+.admin-chart__columns li:hover .admin-chart__bar {
+  background: var(--blue);
+  box-shadow: 0 0 0 2px var(--accent-soft);
+}
+.admin-chart__axis {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 0.4rem;
+  padding-left: 2rem;
+  color: var(--muted-foreground);
+  font-size: var(--app-text-2xs);
+}
+
+/* Ranking horizontal: nombre, barra y valor al final. */
+.admin-bars {
+  display: grid;
+  gap: 0.85rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.admin-bars li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(4rem, 38%) 2.5rem;
+  align-items: center;
+  gap: 0.75rem;
+}
+.admin-bars__label {
+  display: grid;
+  min-width: 0;
+  font-size: var(--app-text-md);
+  font-weight: 600;
+}
+.admin-bars__label small {
+  color: var(--muted-foreground);
+  font-size: var(--app-text-xs);
+  font-weight: 400;
+}
+.admin-bars__track {
+  height: 0.5rem;
+  overflow: hidden;
+  border-radius: var(--app-radius-pill);
+  background: var(--secondary);
+}
+.admin-bars__track > span {
+  display: block;
+  height: 100%;
+  border-radius: 0 4px 4px 0;
+  background: var(--accent);
+}
+.admin-bars__value {
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+  text-align: right;
+}
+
+.admin-attention {
+  display: grid;
+  gap: 1rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.admin-attention__title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin: 0 0 0.35rem;
+  font-size: var(--app-text-md);
+  font-weight: 700;
+}
+.admin-attention__items {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem 0.85rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--app-text-sm);
+}
+.admin-attention__items a,
+.admin-attention__items button {
+  border: 0;
+  background: none;
+  padding: 0;
+  color: var(--accent);
+  font: inherit;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  cursor: pointer;
+}
+.admin-attention__clear {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0;
+  color: var(--primary-strong);
+  font-weight: 600;
+}
+.admin-attention__clear svg {
+  width: 1.15rem;
+  height: 1.15rem;
+  flex: none;
+}
+
+/* Detalle de cuenta (modal). */
+.admin-detail__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+}
+.admin-detail__head .admin-account__avatar {
+  width: 3rem;
+  height: 3rem;
+  font-size: 1rem;
+}
+.admin-detail__head > div {
+  display: grid;
+}
+.admin-detail__head small {
+  color: var(--muted-foreground);
+}
+.admin-detail__pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  margin-left: auto;
+}
+.admin-detail__facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
+  gap: 0.85rem 1rem;
+  margin: 1.25rem 0 0;
+  border: 1px solid var(--border);
+  border-radius: var(--app-radius-md);
+  padding: 1rem;
+  background: var(--paper);
+}
+.admin-detail__facts dt {
+  color: var(--muted-foreground);
+  font-size: var(--app-text-2xs);
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.admin-detail__facts dd {
+  margin: 0.3rem 0 0;
+  font-size: var(--app-text-md);
+  overflow-wrap: anywhere;
+}
+.admin-detail__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 1rem;
+}
+.admin-detail__note {
+  margin: 1rem 0 0;
+  color: var(--muted-foreground);
+  font-size: var(--app-text-sm);
+}
+.admin-detail__suspend {
+  display: grid;
+  gap: 0.45rem;
+  margin-top: 0.85rem;
+  border: 1.5px dashed var(--danger-text);
+  border-radius: var(--app-radius-md);
+  padding: 1rem;
+  background: #fff0ed;
+}
+.admin-detail__suspend label {
+  font-size: var(--app-text-sm);
+  font-weight: 700;
+}
+.admin-detail__suspend .app-field {
+  margin-top: 0;
+}
+.admin-detail__suspend p {
+  margin: 0;
+}
+.admin-detail__section {
+  margin-top: 1.5rem;
+}
+.admin-detail__section h3 {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0 0 0.5rem;
+  font-size: 0.95rem;
+  font-weight: 800;
+}
+.admin-detail__list {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.admin-detail__list li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.3rem 0.75rem;
+  border-bottom: 1px solid var(--border);
+  padding: 0.6rem 0;
+  font-size: var(--app-text-md);
+}
+.admin-detail__list li:last-child {
+  border-bottom: 0;
+}
+.admin-detail__list li > :first-child {
+  font-weight: 600;
+}
+.admin-detail__list .admin-status {
+  margin-left: auto;
+}
+
+/* Accesos: periodo a la derecha, totales, accesos por día y rankings. */
+.admin-access__toolbar {
+  display: flex;
+  justify-content: flex-end;
+  margin: -0.5rem 0 1rem;
+}
+.admin-access,
+.admin-access__tiles {
+  display: grid;
+  gap: 1rem;
+}
+@container (min-width: 36rem) {
+  .admin-access__tiles {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+@container (min-width: 56rem) {
+  .admin-access {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .admin-access__tiles,
+  .admin-access__wide {
+    grid-column: 1 / -1;
+  }
+}
+
+/* Jugadores activos: nota de solo lectura y campo de edición en línea. */
+.admin-players__note {
+  margin: 0;
+  padding: 1rem 1.25rem 0;
+  color: var(--muted-foreground);
+  font-size: var(--app-text-md);
+}
+.admin-players__input {
+  max-width: 20rem;
+  margin-top: 0;
+}
+
+/* Sidebar colapsado: solo los íconos, con el nombre como etiqueta accesible. */
+.admin-sections.is-collapsed .admin-sections__label,
+.admin-sections.is-collapsed .admin-sections__count {
+  display: none;
+}
+.admin-sections.is-collapsed .admin-sections__item {
+  justify-content: center;
+  padding-inline: 0.4rem;
+}
+/* Celular: las secciones van en la barra inferior, con su contador sobre el ícono. */
+.admin-mobile-section {
+  position: relative;
+}
+.admin-mobile-section__count {
+  position: absolute;
+  top: 0.2rem;
+  left: calc(50% + 0.35rem);
+  min-width: 1.15rem;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--app-radius-pill);
+  padding: 0.05rem 0.25rem;
+  background: var(--paper);
+  color: var(--ink-soft);
+  font-size: var(--app-text-2xs);
+  font-variant-numeric: tabular-nums;
+  line-height: 1.2;
+}
+@media (max-width: 639px) {
+  .admin-toolbar {
+    padding: 0.9rem 1rem;
+  }
+  .admin-toolbar .app-search {
+    max-width: none;
+    flex-basis: 100%;
+  }
+  .admin-toolbar__end {
+    width: 100%;
+    justify-content: space-between;
+    margin-left: 0;
+  }
+  .admin-table th,
+  .admin-table td {
+    padding-inline: 1rem;
+  }
+  .admin-cards {
+    padding: 1rem;
+  }
+}

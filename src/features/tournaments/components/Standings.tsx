@@ -4,6 +4,7 @@ import { useParams } from 'react-router-dom';
 import { Info } from 'lucide-react';
 import { useTournaments } from '@/state/TournamentContext';
 import { Avatar } from '@/components/ui/Avatar';
+import { StandingsPodium } from '@/features/tournaments/components/StandingsPodium';
 import { Button } from '@/components/ui/button';
 import { Modal } from '@/components/ui/modal';
 import { primary } from '@/components/ui/classes';
@@ -90,31 +91,7 @@ export function Standings() {
         </Modal>
       )}
       {rows.length > 0 && (
-        <ol className="standings-podium">
-          {rows.slice(0, 3).map((row) => (
-            <li
-              className={`standings-podium__place standings-podium__place--${row.rank} ${
-                movedRankIds.includes(row.player.id) ? 'standings-row--moved' : ''
-              }`}
-              key={row.player.id}
-            >
-              <span className="standings-podium__rank">#{row.rank}</span>
-              <Avatar
-                name={row.player.name}
-                src={row.player.avatarUrl}
-                className="standings-podium__avatar"
-              />
-              <strong>{row.player.name}</strong>
-              <b>
-                {row.points} <small>{i18n.t('app.common.points')}</small>
-              </b>
-              <em>
-                {tracksKills && `${row.kills} ☠ · `}
-                {row.winRate.toFixed(1)}%
-              </em>
-            </li>
-          ))}
-        </ol>
+        <StandingsPodium rows={rows} tracksKills={tracksKills} movedRankIds={movedRankIds} />
       )}
       <div className="standings-table">
         <table>

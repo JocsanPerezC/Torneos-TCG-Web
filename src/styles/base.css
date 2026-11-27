@@ -66,6 +66,11 @@
   --app-shadow-sm: 3px 4px 0 rgba(17, 17, 17, 0.1);
   --app-shadow-md: 5px 6px 0 rgba(17, 17, 17, 0.1);
   --app-shadow-lg: 8px 9px 0 rgba(17, 17, 17, 0.12);
+  /* Textos chicos: 0.7rem (11,2 px) es el mínimo legible en celular. Prefijo app- por --text-* de Tailwind. */
+  --app-text-2xs: 0.7rem;
+  --app-text-xs: 0.75rem;
+  --app-text-sm: 0.8rem;
+  --app-text-md: 0.875rem;
   --font-sans: Fredoka, ui-rounded, system-ui, sans-serif;
   font-family: var(--font-sans);
   color: var(--foreground);

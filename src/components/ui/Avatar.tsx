@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { nameInitial } from '@/lib/utils';
 
 export function Avatar({
   name,
@@ -18,7 +19,7 @@ export function Avatar({
       {src && !failed ? (
         <img src={src} alt="" referrerPolicy="no-referrer" onError={() => setFailed(true)} />
       ) : (
-        name.trim().slice(0, 1).toUpperCase()
+        nameInitial(name)
       )}
     </span>
   );

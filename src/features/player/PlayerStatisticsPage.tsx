@@ -13,6 +13,7 @@ import {
   type PlayerWinTimes,
   type RecentResult,
 } from '@/data/playerRepository';
+import { StatisticsSkeleton } from '@/components/feedback/Skeleton';
 import {
   CountUp,
   EmptyMark,
@@ -64,12 +65,7 @@ export function PlayerStatisticsPage() {
           </h1>
         </div>
       </header>
-      {!loaded && !error && (
-        <div className="app-loading-note">
-          <i />
-          <span>{t('app.common.loading')}</span>
-        </div>
-      )}
+      {!loaded && !error && <StatisticsSkeleton label={t('app.common.loading')} count={7} />}
       {error && (
         <p role="alert" className="text-sm text-red-300">
           {error}

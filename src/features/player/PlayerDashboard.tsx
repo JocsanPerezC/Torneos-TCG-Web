@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { loadPlayerTournaments, type PlayerTournament } from '@/data/playerRepository';
 import { Button } from '@/components/ui/button';
 import { Modal } from '@/components/ui/modal';
+import { FocusCardSkeleton, ListSkeleton } from '@/components/feedback/Skeleton';
 import { showToast } from '@/components/ui/toast';
 import { listDecks, type Deck } from '@/data/deckRepository';
 import { ColorPips } from '@/features/decks/ColorPips';
@@ -51,10 +52,12 @@ export function PlayerDashboard() {
         </div>
       </header>
       {!tournaments && !error && (
-        <div className="app-loading-note">
-          <i />
-          <span>{t('app.common.loading')}</span>
-        </div>
+        <>
+          <FocusCardSkeleton label={t('app.common.loading')} />
+          <div className="dashboard-history">
+            <ListSkeleton />
+          </div>
+        </>
       )}
       {error && (
         <p role="alert" className="text-sm text-red-300">

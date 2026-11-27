@@ -27,7 +27,7 @@
 .battle-note__stamp {
   margin: 0;
   color: var(--accent);
-  font-size: 0.72rem;
+  font-size: var(--app-text-xs);
   font-weight: 700;
   letter-spacing: 0.13em;
   text-transform: uppercase;
@@ -64,7 +64,7 @@
 }
 .battle-ledger__masthead aside > span {
   color: var(--ink-soft);
-  font-size: 0.72rem;
+  font-size: var(--app-text-xs);
   font-weight: 600;
 }
 .battle-round-pips {
@@ -85,7 +85,7 @@
 .battle-round-pips > small {
   margin-left: 0.2rem;
   color: var(--ink-soft);
-  font-size: 0.7rem;
+  font-size: var(--app-text-2xs);
   font-weight: 700;
 }
 .battle-ledger__grid {
@@ -231,7 +231,7 @@
   border-radius: 50%;
   background: var(--accent);
   color: #fff;
-  font-size: 0.7rem;
+  font-size: var(--app-text-2xs);
   font-weight: 700;
   box-shadow: 1px 2px 0 rgba(17, 17, 17, 0.25);
 }
@@ -447,7 +447,7 @@
   border: 1.5px solid var(--foreground);
   border-radius: var(--app-radius-pill);
   background: var(--card);
-  font-size: 0.78rem;
+  font-size: var(--app-text-sm);
   font-weight: 700;
 }
 .battle-figure__crown {
@@ -630,7 +630,7 @@
   display: block;
   margin-top: 0.3rem;
   color: var(--ink-soft);
-  font-size: 0.78rem;
+  font-size: var(--app-text-sm);
   font-weight: 700;
 }
 .battle-note .battle-record__tagline {
@@ -641,7 +641,7 @@
 .battle-table__label {
   margin: 0;
   color: var(--ink-soft);
-  font-size: 0.8rem;
+  font-size: var(--app-text-sm);
   font-weight: 700;
 }
 .battle-note .battle-table__label {
@@ -672,7 +672,7 @@
 .battle-table__seats .battle-holder {
   width: 1.9rem;
   height: 1.9rem;
-  font-size: 0.75rem;
+  font-size: var(--app-text-xs);
 }
 .battle-table__seats span {
   overflow: hidden;
@@ -711,11 +711,11 @@
   background: var(--card);
 }
 .battle-unsettled strong {
-  font-size: 0.85rem;
+  font-size: var(--app-text-md);
 }
 .battle-unsettled span {
   color: var(--ink-soft);
-  font-size: 0.78rem;
+  font-size: var(--app-text-sm);
   line-height: 1.35;
 }
 @media (max-width: 760px) {

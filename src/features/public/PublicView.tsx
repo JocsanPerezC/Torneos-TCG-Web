@@ -13,6 +13,8 @@ import { Badge } from '@/components/ui/Badge';
 import { RoundTimer } from '@/features/tournaments/components/RoundTimer';
 import { outcomeLabel } from '@/features/tournaments/components/outcomeLabel';
 import { Avatar } from '@/components/ui/Avatar';
+import { Skeleton, SkeletonRegion } from '@/components/feedback/Skeleton';
+import { StandingsPodium } from '@/features/tournaments/components/StandingsPodium';
 import i18n from '@/i18n';
 
 export function PublicView() {
@@ -34,15 +36,7 @@ export function PublicView() {
       active = false;
     };
   }, [slug]);
-  if (loading)
-    return (
-      <main className="public-scoreboard public-scoreboard--status">
-        <div className="app-loading-note">
-          <i />
-          <span>{i18n.t('app.public.loading')}</span>
-        </div>
-      </main>
-    );
+  if (loading) return <PublicViewSkeleton />;
   if (!tournament)
     return (
       <main className="public-scoreboard public-scoreboard--status">
@@ -63,6 +57,9 @@ export function PublicView() {
     return `/t/${tournament.publicSlug}?${params.toString()}`;
   };
   const names = Object.fromEntries(tournament.players.map((player) => [player.id, player.name]));
+  const avatars = Object.fromEntries(
+    tournament.players.map((player) => [player.id, player.avatarUrl]),
+  );
   const rows = standings(tournament);
   const tracksKills = tournament.tracksKills !== false;
   const tracksFirstBlood = tournament.tracksFirstBlood === true;
@@ -151,9 +148,11 @@ export function PublicView() {
                         const result = pod.results?.find((item) => item.playerId === playerId);
                         return (
                           <section key={playerId}>
-                            <span className="public-table__avatar" aria-hidden>
-                              {names[playerId]?.slice(0, 1).toUpperCase()}
-                            </span>
+                            <Avatar
+                              name={names[playerId] ?? ''}
+                              src={avatars[playerId]}
+                              className="public-table__avatar"
+                            />
                             <strong>{names[playerId]}</strong>
                             {result ? (
                               <>
@@ -197,29 +196,7 @@ export function PublicView() {
         {view === 'podium' && rows.length > 0 && (
           <section className="public-podium" aria-labelledby="public-podium-title">
             <h2 id="public-podium-title">{i18n.t('app.public.podium')}</h2>
-            <ol className="standings-podium">
-              {rows.slice(0, 3).map((row) => (
-                <li
-                  className={`standings-podium__place standings-podium__place--${row.rank}`}
-                  key={row.player.id}
-                >
-                  <span className="standings-podium__rank">#{row.rank}</span>
-                  <Avatar
-                    name={row.player.name}
-                    src={row.player.avatarUrl}
-                    className="standings-podium__avatar"
-                  />
-                  <strong>{row.player.name}</strong>
-                  <b>
-                    {row.points} <small>{i18n.t('app.common.points')}</small>
-                  </b>
-                  <em>
-                    {tracksKills && `${row.kills} ☠ · `}
-                    {row.winRate.toFixed(1)}%
-                  </em>
-                </li>
-              ))}
-            </ol>
+            <StandingsPodium rows={rows} tracksKills={tracksKills} />
             <div className="standings-table public-podium__standings">
               <table>
                 <thead>
@@ -294,6 +271,37 @@ export function PublicView() {
           </section>
         )}
       </div>
+    </main>
+  );
+}
+
+/** Encabezado, pestañas y mesas mientras llega el torneo. */
+function PublicViewSkeleton() {
+  return (
+    <main className="public-scoreboard">
+      <SkeletonRegion label={i18n.t('app.public.loading')} className="public-scoreboard__wrap">
+        <div className="app-skeleton-card">
+          <Skeleton width="5rem" />
+          <Skeleton width="9rem" />
+          <Skeleton variant="title" width="55%" />
+          <Skeleton variant="pill" />
+        </div>
+        <div className="app-skeleton-card__row public-scoreboard__skeleton-nav">
+          <Skeleton variant="pill" width="7rem" />
+          <Skeleton variant="pill" width="6rem" />
+          <Skeleton variant="pill" width="7rem" />
+        </div>
+        <div className="public-round__tables">
+          {Array.from({ length: 4 }, (_, table) => (
+            <div key={table} className="app-skeleton-card">
+              <Skeleton variant="title" width="40%" />
+              {Array.from({ length: 4 }, (_, seat) => (
+                <Skeleton key={seat} width={seat % 2 ? '65%' : '80%'} />
+              ))}
+            </div>
+          ))}
+        </div>
+      </SkeletonRegion>
     </main>
   );
 }

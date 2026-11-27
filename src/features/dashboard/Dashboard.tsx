@@ -27,6 +27,7 @@ import { Button } from '@/components/ui/button';
 import { showToast } from '@/components/ui/toast';
 import { Badge } from '@/components/ui/Badge';
 import { Notice } from '@/components/feedback/Notice';
+import { FocusCardSkeleton, TicketGridSkeleton } from '@/components/feedback/Skeleton';
 import { ConfirmModal } from '@/components/feedback/ConfirmModal';
 import { FilterMenu, SearchField } from '@/components/ui/FilterControls';
 import i18n from '@/i18n';
@@ -195,12 +196,7 @@ function OrganizerDashboard({ view }: { view: 'home' | 'tournaments' }) {
           </Button>
         )}
       </header>
-      {!ready && (
-        <div className="app-loading-note">
-          <i />
-          <span>{i18n.t('app.dashboard.loading')}</span>
-        </div>
-      )}
+      {!ready && view === 'home' && <FocusCardSkeleton label={i18n.t('app.dashboard.loading')} />}
       {remoteError && (
         <div className="mb-4">
           <Notice error>{remoteError}</Notice>
@@ -409,7 +405,9 @@ function OrganizerDashboard({ view }: { view: 'home' | 'tournaments' }) {
               </div>
             </div>
           )}
-          {ready && ownTournaments.length === 0 ? (
+          {!ready ? (
+            <TicketGridSkeleton label={i18n.t('app.dashboard.loading')} />
+          ) : ownTournaments.length === 0 ? (
             <div className="app-empty-state">
               <span>
                 <Inbox aria-hidden />

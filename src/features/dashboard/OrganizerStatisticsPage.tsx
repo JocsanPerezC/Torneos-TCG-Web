@@ -8,6 +8,7 @@ import { organizerStatistics } from '@/domain/organizerStatistics';
 import { Notice } from '@/components/feedback/Notice';
 import { CountUp, RoundPips } from '@/features/tournaments/components/BattleGlyphs';
 import { ColorPips } from '@/features/decks/ColorPips';
+import { StatisticsSkeleton } from '@/components/feedback/Skeleton';
 
 /** Estadísticas del organizador: se calculan con sus torneos, ya cargados en la app. */
 export function OrganizerStatisticsPage() {
@@ -25,12 +26,7 @@ export function OrganizerStatisticsPage() {
           </h1>
         </div>
       </header>
-      {!ready && (
-        <div className="app-loading-note">
-          <i />
-          <span>{t('app.common.loading')}</span>
-        </div>
-      )}
+      {!ready && <StatisticsSkeleton label={t('app.common.loading')} count={4} />}
       {remoteError && (
         <div className="mb-4">
           <Notice error>{remoteError}</Notice>

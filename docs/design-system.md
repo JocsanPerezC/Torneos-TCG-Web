@@ -30,30 +30,34 @@ Esta guía conserva la identidad de Torneos TCG al diseñar o modificar pantalla
 
 Declarados en `src/styles/base.css`. En CSS se usan con `var()`. Los colores también existen como utilidades de Tailwind (`bg-paper`, `text-ink-soft`, `border-border-strong`…).
 
-| Token               | Valor                              | Uso                                        |
-| ------------------- | ---------------------------------- | ------------------------------------------ |
-| `--ink-soft`        | `#514D45`                          | Texto secundario sobre superficies claras. |
-| `--primary-strong`  | `#168050`                          | Texto verde y estados de éxito.            |
-| `--primary-hover`   | `#1B9563`                          | Hover de la acción principal.              |
-| `--danger-text`     | `#A44840`                          | Texto de error y avisos suaves.            |
-| `--border-strong`   | `#DED6C5`                          | Borde de paneles y campos.                 |
-| `--paper`           | `#FFFDF7`                          | Fondo de paneles.                          |
-| `--highlight`       | `#FFF6CB`                          | Resaltado amarillo.                        |
-| `--accent-soft`     | `#E9EDFF`                          | Fondo suave azul.                          |
-| `--violet-soft`     | `#EEE9FF`                          | Fondo suave violeta.                       |
-| `--success-soft`    | `#E5F7EC`                          | Fondo suave verde.                         |
-| `--pastel-sky`      | `#F3F5FF`                          | Tarjeta de métrica celeste.                |
-| `--pastel-mint`     | `#F2FFF7`                          | Tarjeta de métrica menta.                  |
-| `--pastel-butter`   | `#FFF7DF`                          | Tarjeta de métrica amarilla.               |
-| `--app-radius-sm`   | `0.65rem 0.3rem`                   | Chips, campos y controles pequeños.        |
-| `--app-radius-md`   | `1rem 0.4rem`                      | Tarjetas internas y bloques medianos.      |
-| `--app-radius-lg`   | `1.35rem 0.65rem`                  | Paneles, modales y tarjetas principales.   |
-| `--app-radius-pill` | `999px`                            | Botones y pastillas.                       |
-| `--app-shadow-sm`   | `3px 4px 0 rgba(17, 17, 17, 0.1)`  | Elementos pequeños.                        |
-| `--app-shadow-md`   | `5px 6px 0 rgba(17, 17, 17, 0.1)`  | Paneles y tarjetas.                        |
-| `--app-shadow-lg`   | `8px 9px 0 rgba(17, 17, 17, 0.12)` | Modales y capas superpuestas.              |
+| Token               | Valor                              | Uso                                         |
+| ------------------- | ---------------------------------- | ------------------------------------------- |
+| `--ink-soft`        | `#514D45`                          | Texto secundario sobre superficies claras.  |
+| `--primary-strong`  | `#168050`                          | Texto verde y estados de éxito.             |
+| `--primary-hover`   | `#1B9563`                          | Hover de la acción principal.               |
+| `--danger-text`     | `#A44840`                          | Texto de error y avisos suaves.             |
+| `--border-strong`   | `#DED6C5`                          | Borde de paneles y campos.                  |
+| `--paper`           | `#FFFDF7`                          | Fondo de paneles.                           |
+| `--highlight`       | `#FFF6CB`                          | Resaltado amarillo.                         |
+| `--accent-soft`     | `#E9EDFF`                          | Fondo suave azul.                           |
+| `--violet-soft`     | `#EEE9FF`                          | Fondo suave violeta.                        |
+| `--success-soft`    | `#E5F7EC`                          | Fondo suave verde.                          |
+| `--pastel-sky`      | `#F3F5FF`                          | Tarjeta de métrica celeste.                 |
+| `--pastel-mint`     | `#F2FFF7`                          | Tarjeta de métrica menta.                   |
+| `--pastel-butter`   | `#FFF7DF`                          | Tarjeta de métrica amarilla.                |
+| `--app-radius-sm`   | `0.65rem 0.3rem`                   | Chips, campos y controles pequeños.         |
+| `--app-radius-md`   | `1rem 0.4rem`                      | Tarjetas internas y bloques medianos.       |
+| `--app-radius-lg`   | `1.35rem 0.65rem`                  | Paneles, modales y tarjetas principales.    |
+| `--app-radius-pill` | `999px`                            | Botones y pastillas.                        |
+| `--app-shadow-sm`   | `3px 4px 0 rgba(17, 17, 17, 0.1)`  | Elementos pequeños.                         |
+| `--app-shadow-md`   | `5px 6px 0 rgba(17, 17, 17, 0.1)`  | Paneles y tarjetas.                         |
+| `--app-shadow-lg`   | `8px 9px 0 rgba(17, 17, 17, 0.12)` | Modales y capas superpuestas.               |
+| `--app-text-2xs`    | `0.7rem`                           | Mínimo legible: etiquetas, sellos y pistas. |
+| `--app-text-xs`     | `0.75rem`                          | Metadatos y textos de apoyo.                |
+| `--app-text-sm`     | `0.8rem`                           | Texto secundario y celdas de tabla.         |
+| `--app-text-md`     | `0.875rem`                         | Texto de cuerpo compacto.                   |
 
-Los radios y sombras llevan el prefijo `app-` para no pisar `--radius-*` ni `--shadow-*` de Tailwind, que usan `rounded-*` y `shadow-*`. Usa estos tokens antes de escribir un hex, radio o sombra nuevos.
+No escribas un `font-size` menor que `--app-text-2xs` (11,2 px) ni un valor suelto entre 0.7 y 0.9rem: usa el token. Los títulos y cifras grandes siguen con su tamaño propio. Los radios, sombras y textos llevan el prefijo `app-` para no pisar `--radius-*`, `--shadow-*` ni `--text-*` de Tailwind, que usan `rounded-*` y `shadow-*`. Usa estos tokens antes de escribir un hex, radio o sombra nuevos.
 
 La tipografía base es **Fredoka**. Combina esquinas redondeadas ligeramente irregulares, bordes oscuros de 1.5–2 px y sombras cortas desplazadas. No conviertas esos elementos en un efecto pesado.
 
@@ -64,6 +68,7 @@ La tipografía base es **Fredoka**. Combina esquinas redondeadas ligeramente irr
 - Usa azul para navegación, selección e información breve, no para competir con la acción primaria.
 - Un estado deshabilitado debe verse inactivo y conservar una explicación si la razón no es evidente.
 - Las animaciones deben ser breves y opcionales; respeta `prefers-reduced-motion`.
+- Mientras llegan datos, muestra un esqueleto con la forma de lo que va a aparecer (`src/components/feedback/Skeleton.tsx`). Mientras se descarga el código de una pantalla, el router muestra `RouteLoading`, que aparece a los 300 ms.
 - Los formularios usan `noValidate` y muestran el motivo de cada error debajo de su campo con `.app-field-error`, `aria-invalid` y `aria-describedby`; el foco va al primer campo con error. No dependas de los globos nativos del navegador.
 - Las estadísticas (del torneo y del jugador) reutilizan las notas de `battle-ledger.css`: sello numerado, cifra grande en el color del récord y un glifo de `BattleGlyphs`.
 

@@ -1,0 +1,187 @@
+/* Ajustes responsive y de movimiento reducido que abarcan varias áreas. Va después de
+   ellas para que sus reglas ganen; no muevas este archivo antes en index.css. */
+
+@media (max-width: 760px) {
+  .dashboard-shelf__grid,
+  .rounds-deck__tables,
+  .public-round__tables,
+  .settings-desk {
+    grid-template-columns: 1fr;
+  }
+  .dashboard-board__header,
+  .players-ledger > header,
+  .rounds-deck__header {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+  .dashboard-board__header > .app-button,
+  .players-ledger > header > .app-button {
+    width: 100%;
+  }
+  .overview-board__metrics {
+    grid-template-columns: 1fr;
+  }
+  .app-stat-pill {
+    min-height: 4.75rem;
+  }
+  .create-tournament-button,
+  .toast-viewport {
+    max-width: 100%;
+  }
+  .tournament-tabs {
+    margin-inline: -0.25rem;
+  }
+  .settings-desk__fields,
+  .settings-desk__steppers {
+    grid-template-columns: 1fr;
+  }
+  .settings-desk__switches {
+    grid-template-columns: 1fr;
+  }
+  .standings-podium {
+    gap: 0.4rem;
+  }
+  .standings-podium__place {
+    min-height: 11.5rem;
+    padding: 0.7rem 0.35rem;
+  }
+  .standings-podium__place--2 {
+    margin-top: 0.85rem;
+  }
+  .standings-podium__place--3 {
+    margin-top: 1.5rem;
+  }
+  .standings-podium__rank {
+    top: 0.4rem;
+    left: 0.5rem;
+    font-size: 1.25rem;
+  }
+  .standings-podium__avatar {
+    width: 2.9rem;
+    height: 2.9rem;
+    font-size: 1.05rem;
+  }
+  .standings-podium__place strong {
+    font-size: var(--app-text-md);
+  }
+  .standings-podium__place b {
+    font-size: 1.6rem;
+  }
+  .standings-podium__place b small {
+    font-size: var(--app-text-2xs);
+  }
+  .standings-podium__place em {
+    font-size: var(--app-text-2xs);
+  }
+  .public-table section {
+    grid-template-columns: 2.2rem minmax(0, 1fr) auto auto;
+  }
+  .public-table .public-outcome {
+    grid-column: 2 / -1;
+    justify-self: start;
+  }
+  .public-table .public-table__first-blood {
+    grid-column: 2 / -1;
+    justify-self: start;
+  }
+  .player-slip {
+    grid-template-columns: 2rem minmax(0, 1fr);
+  }
+  .player-slip__actions {
+    grid-column: 1 / -1;
+    justify-content: flex-start;
+  }
+  .rounds-deck__header > div {
+    justify-content: flex-start;
+  }
+  .round-sheet > div:first-child {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+  .app-shell-header__link,
+  .app-shell-header__signout {
+    padding: 0.45rem;
+  }
+}
+@media (max-width: 640px) {
+  .toast-viewport {
+    top: 0.85rem;
+    right: 1rem;
+    left: 1rem;
+    width: auto;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .toast-enter,
+  .toast-exit,
+  .round-sheet--generated,
+  .round-sheet--generated .game-table,
+  .round-sheet--status-feedback,
+  .round-status-feedback__check,
+  .game-table--saved,
+  .player-slip--added,
+  .standings-row--moved,
+  .join-submit--success,
+  .join-confirmation,
+  .join-link--revoked,
+  .join-link-code--created,
+  .invite-code-display__content--created .invite-code-display__code,
+  .invite-code-display__content--created .invite-code-display__qr {
+    animation: none;
+  }
+}
+@media (max-width: 460px) {
+  .tournament-guide-button {
+    right: 0.5rem;
+    width: 2.75rem;
+    min-width: 2.75rem;
+    height: 2.75rem;
+    padding: 0;
+  }
+  .tournament-guide-button span {
+    display: none;
+  }
+}
+@media (max-width: 760px) {
+  .dashboard-focus,
+  .dashboard-join-prompt {
+    align-items: flex-start;
+    grid-template-columns: 1fr;
+    flex-direction: column;
+  }
+  .dashboard-focus .app-button,
+  .dashboard-join-prompt .app-button,
+  .organizer-dashboard__focus-actions {
+    width: 100%;
+  }
+  .organizer-dashboard__focus-actions .app-button {
+    flex: 1;
+  }
+  .dashboard-history__item {
+    grid-template-columns: 1.5rem minmax(0, 1fr) 1rem;
+  }
+  .dashboard-history__item small {
+    grid-column: 2;
+  }
+  .dashboard-history__item > svg {
+    grid-column: 3;
+    grid-row: 1 / span 2;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .app-loading-note i {
+    animation: none;
+  }
+  .app-button,
+  .tournament-ticket,
+  .tournament-tabs__tab,
+  .game-table__draft-players button {
+    transition: none;
+  }
+  .app-button:hover:not(:disabled),
+  .tournament-ticket:hover,
+  .tournament-ticket:nth-child(even):hover,
+  .tournament-tabs__tab:hover {
+    transform: none;
+  }
+}

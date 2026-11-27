@@ -255,6 +255,12 @@ export const en = {
       pointsRange: 'Points must be non-negative integers.',
       killsRange: 'Kills must be between 0 and 5.',
     },
+    errorBoundary: {
+      title: 'Something went wrong',
+      description: 'This screen hit an unexpected error. Reload the page or go back home.',
+      reload: 'Reload page',
+      home: 'Go home',
+    },
     common: {
       cancel: 'Cancel',
       save: 'Save',

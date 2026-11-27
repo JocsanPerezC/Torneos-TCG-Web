@@ -225,7 +225,7 @@ select:focus {
   position: absolute;
   top: 50%;
   color: var(--accent);
-  font-size: 0.75rem;
+  font-size: var(--app-text-xs);
   line-height: 1;
   opacity: 0;
   transition:
@@ -267,7 +267,7 @@ select:focus {
   position: absolute;
   top: 50%;
   color: var(--red);
-  font-size: 0.65rem;
+  font-size: var(--app-text-2xs);
   line-height: 1;
   opacity: 0;
   pointer-events: none;
@@ -404,13 +404,13 @@ select:focus {
 }
 .app-toast__content strong {
   display: block;
-  font-size: 0.84rem;
+  font-size: var(--app-text-sm);
   line-height: 1.2;
 }
 .app-toast__description {
   margin-top: 0.18rem;
   color: rgba(255, 255, 255, 0.86);
-  font-size: 0.76rem;
+  font-size: var(--app-text-xs);
   line-height: 1.35;
 }
 .app-toast__close {

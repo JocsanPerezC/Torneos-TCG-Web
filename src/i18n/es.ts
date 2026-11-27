@@ -256,6 +256,12 @@ export const es = {
       pointsRange: 'Los puntos deben ser enteros no negativos.',
       killsRange: 'Los kills deben estar entre 0 y 5.',
     },
+    errorBoundary: {
+      title: 'Algo salió mal',
+      description: 'Esta pantalla tuvo un error inesperado. Recarga la página o vuelve al inicio.',
+      reload: 'Recargar página',
+      home: 'Ir al inicio',
+    },
     common: {
       cancel: 'Cancelar',
       save: 'Guardar',
