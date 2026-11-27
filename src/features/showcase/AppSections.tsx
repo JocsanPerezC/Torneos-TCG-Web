@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { FilterSelect } from '@/components/ui/FilterControls';
 import { useTranslation } from 'react-i18next';
 import {
   Activity,
@@ -16,6 +17,8 @@ import {
 import { Button } from '@/components/ui/button';
 import { AuthenticatedShell, NavigationLink } from '@/components/layout/AuthenticatedShell';
 import { Header } from '@/components/layout/PublicHeader';
+import { Dashboard } from '@/features/dashboard/Dashboard';
+import { OrganizerStatisticsLedger } from '@/features/dashboard/OrganizerStatisticsPage';
 import { Metric } from '@/components/ui/Metric';
 import { RoundTimer } from '@/features/tournaments/components/RoundTimer';
 import { DraftPodCard } from '@/features/tournaments/components/DraftPodCard';
@@ -37,11 +40,7 @@ import {
 } from '@/features/admin/components/AdminSectionNav';
 import { AdminHome } from '@/features/admin/components/AdminHome';
 import { SuperAdminPlayerManagement } from '@/features/admin/SuperAdminPlayerManagement';
-import {
-  AdminFilterSelect,
-  AdminSegmented,
-  AdminToolbar,
-} from '@/features/admin/components/AdminToolbar';
+import { AdminSegmented, AdminToolbar } from '@/features/admin/components/AdminToolbar';
 import { AdminAccountsTable } from '@/features/admin/components/AdminAccountsTable';
 import { AdminTournamentsTable } from '@/features/admin/components/AdminTournamentsTable';
 import {
@@ -72,6 +71,7 @@ import {
   showcaseFullStatistics,
   showcaseJoinPreview,
   showcaseNames,
+  showcaseOrganizerTournaments,
   showcasePlayerStatistics,
   showcaseStatistics,
   showcaseTournament,
@@ -116,6 +116,15 @@ export function NavigationSection() {
             >
               <div className="app-panel">{t('app.showcase.shellContent')}</div>
             </AuthenticatedShell>
+          </ShowcaseAuthProvider>
+        </ScaledFrame>
+      </Variant>
+      <Variant label="Dashboard · Mis torneos">
+        <ScaledFrame height={760} scale={0.6}>
+          <ShowcaseAuthProvider>
+            <ShowcaseTournamentProvider tournaments={showcaseOrganizerTournaments}>
+              <Dashboard view="tournaments" />
+            </ShowcaseTournamentProvider>
           </ShowcaseAuthProvider>
         </ScaledFrame>
       </Variant>
@@ -378,6 +387,7 @@ export function StatisticsSection() {
         'BattleLedger · src/features/tournaments/components/BattleLedger.tsx',
         'BattleGlyphs · src/features/tournaments/components/BattleGlyphs.tsx',
         'StatisticsLedger · src/features/player/PlayerStatisticsPage.tsx',
+        'OrganizerStatisticsLedger · src/features/dashboard/OrganizerStatisticsPage.tsx',
       ]}
     >
       <Variant label="BattleGlyphs">
@@ -399,6 +409,9 @@ export function StatisticsSection() {
       </Variant>
       <Variant label={`BattleLedger · ${t('app.showcase.noResults')}`}>
         <BattleLedger statistics={showcaseEmptyStatistics} />
+      </Variant>
+      <Variant label="OrganizerStatisticsLedger">
+        <OrganizerStatisticsLedger tournaments={showcaseOrganizerTournaments} />
       </Variant>
       <Variant label="StatisticsLedger">
         <StatisticsLedger {...showcasePlayerStatistics} />
@@ -580,7 +593,7 @@ export function AdminSection() {
           <AdminMobileSectionNav sections={adminSections} active={section} onSelect={setSection} />
         </ScaledFrame>
       </Variant>
-      <Variant label="AdminToolbar · AdminSegmented · AdminFilterSelect">
+      <Variant label="AdminToolbar · AdminSegmented · FilterSelect">
         <div className="app-panel admin-panel">
           <AdminToolbar
             search={search}
@@ -598,7 +611,7 @@ export function AdminSection() {
                     { value: 'cards', label: t('app.admin.view.cards'), icon: LayoutGrid },
                   ]}
                 />
-                <AdminFilterSelect
+                <FilterSelect
                   label={t('app.admin.filters.status')}
                   value={status}
                   onChange={setStatus}
@@ -613,7 +626,7 @@ export function AdminSection() {
           />
         </div>
       </Variant>
-      <Variant label="AdminToolbar · AdminFilterSelect">
+      <Variant label="AdminToolbar · FilterSelect">
         <div className="app-panel admin-panel">
           <AdminToolbar
             search=""
@@ -621,7 +634,7 @@ export function AdminSection() {
             searchLabel={t('app.admin.accounts.search')}
             total={t('app.admin.total', { count: 6 })}
             actions={
-              <AdminFilterSelect
+              <FilterSelect
                 label={t('app.admin.filters.role')}
                 value={role}
                 onChange={setRole}

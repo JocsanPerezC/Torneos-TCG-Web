@@ -1,6 +1,6 @@
 import type { LucideIcon } from 'lucide-react';
 import type { ReactNode } from 'react';
-import { ChevronDown, ListFilter, Search } from 'lucide-react';
+import { SearchField } from '@/components/ui/FilterControls';
 
 export type SegmentOption<T extends string> = {
   value: T;
@@ -42,39 +42,6 @@ export function AdminSegmented<T extends string>({
   );
 }
 
-/** Filtro desplegable (select nativo) con forma de pill; cada opción muestra su cantidad. */
-export function AdminFilterSelect<T extends string>({
-  label,
-  options,
-  value,
-  onChange,
-}: {
-  label: string;
-  options: SegmentOption<T>[];
-  value: T;
-  onChange: (value: T) => void;
-}) {
-  return (
-    <span className="admin-filter">
-      <ListFilter aria-hidden="true" />
-      <select
-        className="app-field"
-        aria-label={label}
-        title={label}
-        value={value}
-        onChange={(event) => onChange(event.target.value as T)}
-      >
-        {options.map((option) => (
-          <option key={option.value} value={option.value}>
-            {option.count === undefined ? option.label : `${option.label} (${option.count})`}
-          </option>
-        ))}
-      </select>
-      <ChevronDown aria-hidden="true" />
-    </span>
-  );
-}
-
 /** Fila de herramientas de una sección: filtros, buscador, total y acción a la derecha. */
 export function AdminToolbar({
   filters,
@@ -94,17 +61,7 @@ export function AdminToolbar({
   return (
     <div className="admin-toolbar">
       {filters}
-      <label className="admin-search">
-        <Search aria-hidden="true" />
-        <input
-          type="search"
-          value={search}
-          onChange={(event) => onSearch(event.target.value)}
-          className="app-field"
-          placeholder={searchLabel}
-          aria-label={searchLabel}
-        />
-      </label>
+      <SearchField value={search} onChange={onSearch} label={searchLabel} />
       <span className="admin-toolbar__end">
         {total && <span className="admin-toolbar__total">{total}</span>}
         {actions}

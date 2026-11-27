@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { FilterSelect } from '@/components/ui/FilterControls';
 import type { AuditAction, AuditEntry } from '@/data/adminRepository';
 import { loadAuditLog } from '@/data/adminRepository';
 import { actionLabel, describeAudit, displayDateTime } from '@/features/admin/adminFormat';
@@ -11,7 +12,7 @@ import {
   type SortState,
 } from '@/features/admin/adminStats';
 import { AdminPagination, SortHeader } from '@/features/admin/components/AdminTable';
-import { AdminFilterSelect, AdminToolbar } from '@/features/admin/components/AdminToolbar';
+import { AdminToolbar } from '@/features/admin/components/AdminToolbar';
 import i18n from '@/i18n';
 
 const ACTIONS: AuditAction[] = [
@@ -106,7 +107,7 @@ export function AdminActivity({
             : undefined
         }
         actions={
-          <AdminFilterSelect<ActionFilter>
+          <FilterSelect<ActionFilter>
             label={i18n.t('app.admin.activity.filter')}
             value={actionFilter}
             onChange={(value) => onChange({ accion: value === 'all' ? null : value, pagina: null })}

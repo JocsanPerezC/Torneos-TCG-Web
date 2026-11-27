@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import type { User } from '@supabase/supabase-js';
 import { AuthContext, type AuthStore } from '@/state/AuthContext';
 import { TournamentContext, type TournamentStore } from '@/state/TournamentContext';
+import type { Tournament } from '@/domain/types';
 import { showcaseStandings, showcaseTournament } from '@/features/showcase/fixtures';
 
 // Providers mínimos: los componentes leen datos de ejemplo y ninguna acción toca Supabase.
@@ -67,8 +68,19 @@ const tournamentStore: TournamentStore = {
   standingsFor: () => showcaseStandings,
 };
 
-export function ShowcaseTournamentProvider({ children }: { children: ReactNode }) {
+export function ShowcaseTournamentProvider({
+  children,
+  tournaments,
+}: {
+  children: ReactNode;
+  /** Otros torneos de ejemplo (p. ej. para "Mis torneos"); por defecto, el torneo de muestra. */
+  tournaments?: Tournament[];
+}) {
   return (
-    <TournamentContext.Provider value={tournamentStore}>{children}</TournamentContext.Provider>
+    <TournamentContext.Provider
+      value={tournaments ? { ...tournamentStore, tournaments } : tournamentStore}
+    >
+      {children}
+    </TournamentContext.Provider>
   );
 }

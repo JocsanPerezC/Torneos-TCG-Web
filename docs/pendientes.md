@@ -2,19 +2,20 @@
 
 - [x] Perfil de jugador: `/estadisticas` con win rate, forma reciente, mejor resultado e historial por torneo.
 - [ ] Página pública del torneo mejorada: enlace para compartir, cartel del torneo, formato, fecha, lugar, cupos, participantes y clasificación en vivo.
+- [ ] Visibilidad del torneo: interruptor "Vista pública" en Configuración para que el organizador pueda hacerlo privado (hoy `NewTournament` y `Settings` fuerzan `isPublic: true`, y guardar la configuración vuelve público un torneo privado). La base ya lo respeta en `/t/:slug`.
 - [ ] Inscripción pública: que los jugadores se registren con un enlace y el organizador los acepte.
 - [ ] Código QR: para abrir rápidamente la página pública o registrarse desde el local.
-- [ ] Exportar resultados: PDF/CSV con clasificación final, rondas y mesas.
 - [x] Estadísticas por torneo: bitácora de batalla con hitos de juego, asistencia y mesas.
 - [ ] Notificaciones: avisar al iniciar una ronda, asignar mesa o terminar el torneo.
 - [ ] Temporizador visible: cuenta regresiva pública para la ronda actual.
 - [x] Control de vidas: `/contador` con 2 a 6 jugadores, dados, moneda y quién empieza.
 - [ ] Contador avanzado: daño de comandante, veneno, impuesto, monarca/iniciativa y cargar la mesa actual del torneo.
-- [ ] Buscador y filtros: buscar torneos, jugadores y filtrar por formato o estado.
+- [x] Buscador y filtros: "Mis torneos" del organizador busca por nombre o formato y filtra por estado y formato (en la URL); la lista de jugadores de cada torneo ya tenía buscador.
 - [ ] Modo oscuro y selector de tema.
 - [x] Mis mazos: enlace de Moxfield o Archidekt, nombre y comandante de Scryfall (`/mazos`).
 - [x] Mazo por torneo (opcional): se elige al inscribirse o desde "Mis torneos" hasta la primera ronda, y se muestra en clasificación y lista de jugadores.
-- [ ] Estadísticas por mazo: comandantes más jugados del torneo y win rate por mazo.
+- [x] Estadísticas por mazo (organizador): comandantes más jugados y win rate por comandante en todos sus torneos, en `/estadisticas`.
+- [ ] Estadísticas por mazo dentro de cada torneo (bitácora de batalla).
 - [ ] Perfil: comandante favorito (prellena la inscripción) y formatos favoritos.
 - [ ] Perfil público compartible por apodo (`/u/:apodo`).
 - [ ] Sistema de rankings: puntos acumulados entre torneos, temporada, top de jugadores y badges.

@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
+import { FilterSelect } from '@/components/ui/FilterControls';
 import { useAuth } from '@/state/AuthContext';
 import { deleteRemoteTournament } from '@/data/tournamentRepository';
 import { loadAdminOverview, type AdminOverview, type AdminProfile } from '@/data/adminRepository';
@@ -51,11 +52,7 @@ import {
   AdminSectionNav,
   type AdminSection,
 } from '@/features/admin/components/AdminSectionNav';
-import {
-  AdminFilterSelect,
-  AdminSegmented,
-  AdminToolbar,
-} from '@/features/admin/components/AdminToolbar';
+import { AdminSegmented, AdminToolbar } from '@/features/admin/components/AdminToolbar';
 import { AdminAccountsTable } from '@/features/admin/components/AdminAccountsTable';
 import {
   AdminTournamentsTable,
@@ -367,7 +364,7 @@ export function AdminDashboard() {
               searchLabel={i18n.t('app.admin.accounts.search')}
               total={shownOfTotal(visibleProfiles.length, accountProfiles.length)}
               actions={
-                <AdminFilterSelect<RoleFilter>
+                <FilterSelect<RoleFilter>
                   label={i18n.t('app.admin.filters.role')}
                   value={roleFilter}
                   onChange={(value) =>
@@ -436,7 +433,7 @@ export function AdminDashboard() {
                       { value: 'cards', label: i18n.t('app.admin.view.cards'), icon: LayoutGrid },
                     ]}
                   />
-                  <AdminFilterSelect<StatusFilter>
+                  <FilterSelect<StatusFilter>
                     label={i18n.t('app.admin.filters.status')}
                     value={statusFilter}
                     onChange={(value) =>

@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { FilterSelect } from '@/components/ui/FilterControls';
 import { LogIn, ShieldAlert, Users } from 'lucide-react';
 import {
   loadAccessStats,
@@ -12,7 +13,7 @@ import type { ManagedUser } from '@/data/adminUsersRepository';
 import { Avatar } from '@/components/ui/Avatar';
 import { displayDate, displayDateTime } from '@/features/admin/adminFormat';
 import { AdminBarList, AdminColumnChart } from '@/features/admin/components/AdminCharts';
-import { AdminFilterSelect } from '@/features/admin/components/AdminToolbar';
+
 import i18n from '@/i18n';
 
 const PERIODS = [7, 30, 90] as const;
@@ -143,7 +144,7 @@ export function AdminAccess({
   return (
     <>
       <div className="admin-access__toolbar">
-        <AdminFilterSelect<string>
+        <FilterSelect<string>
           label={i18n.t('app.admin.access.period')}
           value={String(period)}
           onChange={(value) => onChange({ dias: value === '30' ? null : value })}
@@ -214,7 +215,7 @@ export function AdminAccess({
                 {i18n.t('app.admin.access.inactive')}
                 <span className="admin-sections__count">{inactive.length}</span>
               </h2>
-              <AdminFilterSelect<string>
+              <FilterSelect<string>
                 label={i18n.t('app.admin.access.inactiveFilter')}
                 value={String(inactivePeriod)}
                 onChange={(value) => onChange({ inactivos: value === '30' ? null : value })}

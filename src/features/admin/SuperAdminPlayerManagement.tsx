@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useId, useRef, useState, type FormEvent } from 'react';
+import { FilterSelect } from '@/components/ui/FilterControls';
 import { Link } from 'react-router-dom';
 import { Plus } from 'lucide-react';
 import { useAuth } from '@/state/AuthContext';
@@ -19,7 +20,7 @@ import {
   type SortState,
 } from '@/features/admin/adminStats';
 import { AdminPagination, SortHeader } from '@/features/admin/components/AdminTable';
-import { AdminFilterSelect, AdminToolbar } from '@/features/admin/components/AdminToolbar';
+import { AdminToolbar } from '@/features/admin/components/AdminToolbar';
 import { Avatar } from '@/components/ui/Avatar';
 import { Button } from '@/components/ui/button';
 import { Modal } from '@/components/ui/modal';
@@ -299,7 +300,7 @@ export function SuperAdminPlayerManagement({
         }
         actions={
           <>
-            <AdminFilterSelect<string>
+            <FilterSelect<string>
               label={i18n.t('app.admin.players.filterTournament')}
               value={tournamentId}
               onChange={(value) => onChange({ torneo: value || null, pagina: null })}

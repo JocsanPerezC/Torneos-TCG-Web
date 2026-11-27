@@ -356,6 +356,98 @@
   font-size: 0.88rem;
   line-height: 1.45;
 }
+/* Estadísticas del organizador: cuatro notas iguales y las listas de Mis estadísticas. */
+.organizer-note--tournaments,
+.organizer-note--players,
+.organizer-note--rounds,
+.organizer-note--tables {
+  grid-column: span 3;
+}
+.organizer-note--tournaments {
+  --tilt: -0.4deg;
+  border-color: var(--accent);
+  border-radius: 1.6rem 0.6rem 1.6rem 0.6rem;
+  background: var(--pastel-sky);
+}
+.organizer-note--tournaments .battle-note__stamp,
+.organizer-note--tournaments .battle-score {
+  color: var(--accent);
+}
+.organizer-note--players {
+  --tilt: 0.45deg;
+  border-color: var(--primary-strong);
+  border-radius: 0.6rem 1.6rem 0.6rem 1.6rem;
+  background: var(--pastel-mint);
+}
+.organizer-note--players .battle-note__stamp,
+.organizer-note--players .battle-score {
+  color: var(--primary-strong);
+}
+.organizer-note--rounds {
+  --tilt: -0.5deg;
+  border-color: var(--violet);
+  border-radius: 1.5rem 0.6rem 1.5rem 0.6rem;
+  background: var(--violet-soft);
+}
+.organizer-note--rounds .battle-note__stamp,
+.organizer-note--rounds .battle-score {
+  color: var(--violet);
+}
+.organizer-note--rounds .battle-round-pips {
+  flex-wrap: wrap;
+  margin-top: 0.9rem;
+}
+.organizer-note--tables {
+  --tilt: 0.3deg;
+  border-style: dashed;
+  border-radius: 0.8rem 2rem 0.8rem 2rem;
+  background: var(--pastel-butter);
+}
+.organizer-note--tables p,
+.organizer-note--tournaments p,
+.organizer-note--players p {
+  color: var(--ink-soft);
+  font-size: 0.88rem;
+}
+.organizer-statistics__help,
+.organizer-statistics__empty {
+  margin: -0.35rem 0 0.85rem;
+  color: var(--ink-soft);
+  font-size: 0.85rem;
+}
+/* Las filas sin enlace (frecuentes y comandantes) no se levantan al pasar el mouse. */
+.organizer-statistics div.player-history__row:hover {
+  transform: none;
+  box-shadow: 3px 4px 0 rgba(17, 17, 17, 0.1);
+}
+.organizer-statistics__art {
+  overflow: hidden;
+  padding: 0;
+  border-style: solid;
+  aspect-ratio: 4 / 3;
+  align-content: center;
+}
+/* Sin imagen, los pips de color se acomodan dentro del recuadro (hasta cinco colores). */
+.organizer-statistics__art .deck-pips {
+  flex-wrap: wrap;
+  justify-content: center;
+  padding: 0.3rem;
+}
+.organizer-statistics__art img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+@media (max-width: 760px) {
+  /* Más específico que `.player-ledger .battle-note`, que va después y ocupa las dos columnas. */
+  .player-ledger .battle-note.organizer-note--tournaments,
+  .player-ledger .battle-note.organizer-note--players,
+  .player-ledger .battle-note.organizer-note--rounds,
+  .player-ledger .battle-note.organizer-note--tables {
+    grid-column: span 1;
+  }
+}
+
 /* Mis estadísticas: usa las notas de batalla de battle-ledger.css. */
 .player-statistics {
   max-width: 70rem;
@@ -716,6 +808,41 @@
   }
   .player-history__row:hover {
     transform: none;
+  }
+}
+/* Mis torneos (organizador): buscador a la izquierda; total y filtros a la derecha. */
+.dashboard-filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.65rem 0.85rem;
+  margin-bottom: 1.25rem;
+}
+.dashboard-filters__end {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.65rem;
+  margin-left: auto;
+}
+.dashboard-filters__total {
+  color: var(--muted-foreground);
+  font-size: 0.8rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+@media (max-width: 639px) {
+  .dashboard-filters .app-search {
+    max-width: none;
+    flex-basis: 100%;
+  }
+  .dashboard-filters__end {
+    width: 100%;
+    margin-left: 0;
+  }
+  .dashboard-filters__total {
+    margin-right: auto;
   }
 }
 .dashboard-shelf {
@@ -3324,13 +3451,14 @@
   padding: 1rem 1.25rem;
   border-bottom: 1.5px solid var(--border-strong);
 }
-.admin-search {
+/* Buscador con ícono y filtro desplegable en pill (FilterControls): los usan la consola y "Mis torneos". */
+.app-search {
   position: relative;
   min-width: 0;
   max-width: 22rem;
   flex: 1 1 14rem;
 }
-.admin-search svg {
+.app-search svg {
   position: absolute;
   top: 50%;
   left: 0.75rem;
@@ -3340,7 +3468,7 @@
   pointer-events: none;
   transform: translateY(-50%);
 }
-.admin-search .app-field {
+.app-search .app-field {
   margin-top: 0;
   padding-left: 2.25rem;
 }
@@ -3356,26 +3484,26 @@
   font-weight: 600;
   white-space: nowrap;
 }
-.admin-filter {
+.app-filter-select {
   position: relative;
   display: inline-flex;
   align-items: center;
 }
-.admin-filter svg {
+.app-filter-select svg {
   position: absolute;
   width: 1rem;
   height: 1rem;
   pointer-events: none;
 }
-.admin-filter svg:first-child {
+.app-filter-select svg:first-child {
   left: 0.8rem;
   color: var(--red);
 }
-.admin-filter svg:last-child {
+.app-filter-select svg:last-child {
   right: 0.75rem;
   color: var(--foreground);
 }
-.admin-filter .app-field {
+.app-filter-select .app-field {
   min-height: 2.45rem;
   margin-top: 0;
   appearance: none;
@@ -4119,7 +4247,7 @@
   .admin-toolbar {
     padding: 0.9rem 1rem;
   }
-  .admin-search {
+  .admin-toolbar .app-search {
     max-width: none;
     flex-basis: 100%;
   }

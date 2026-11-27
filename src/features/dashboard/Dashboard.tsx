@@ -1,4 +1,4 @@
-import { Link, Navigate } from 'react-router-dom';
+import { Link, Navigate, useSearchParams } from 'react-router-dom';
 import { useState } from 'react';
 import { useTournaments } from '@/state/TournamentContext';
 import { useAuth } from '@/state/AuthContext';
@@ -22,6 +22,7 @@ import { showToast } from '@/components/ui/toast';
 import { Badge } from '@/components/ui/Badge';
 import { Notice } from '@/components/feedback/Notice';
 import { ConfirmModal } from '@/components/feedback/ConfirmModal';
+import { FilterSelect, SearchField } from '@/components/ui/FilterControls';
 import i18n from '@/i18n';
 
 import { Layout } from '@/components/layout/Layout';
@@ -52,6 +53,42 @@ function OrganizerDashboard({ view }: { view: 'home' | 'tournaments' }) {
   const ownTournaments = tournaments.filter((tournament) => tournament.ownerId === user?.id);
   const activeTournaments = ownTournaments.filter((tournament) => tournament.status === 'activo');
   const featuredTournament = activeTournaments[0];
+
+  // Búsqueda y filtros de "Mis torneos", en la URL para que sobrevivan a recargar.
+  const [params, setParams] = useSearchParams();
+  const search = params.get('q') ?? '';
+  const statusParam = params.get('estado');
+  const status = statusParam === 'activo' || statusParam === 'finalizado' ? statusParam : '';
+  const formatKey = (format: string) => format.trim().toLocaleLowerCase();
+  const setFilter = (name: string, value: string) =>
+    setParams(
+      (current) => {
+        const next = new URLSearchParams(current);
+        if (value) next.set(name, value);
+        else next.delete(name);
+        return next;
+      },
+      { replace: true },
+    );
+  const searched = ownTournaments.filter((tournament) =>
+    `${tournament.name} ${tournament.format}`
+      .toLocaleLowerCase()
+      .includes(search.trim().toLocaleLowerCase()),
+  );
+  // Formatos de sus torneos, sin distinguir mayúsculas; se muestra la primera escritura.
+  const formats = [
+    ...new Map(
+      ownTournaments.map((tournament) => [formatKey(tournament.format), tournament.format.trim()]),
+    ),
+  ].sort((a, b) => a[1].localeCompare(b[1]));
+  const formatParam = params.get('formato') ?? '';
+  const format = formats.some(([key]) => key === formatParam) ? formatParam : '';
+  const visibleTournaments = searched.filter(
+    (tournament) =>
+      (!status || tournament.status === status) &&
+      (!format || formatKey(tournament.format) === format),
+  );
+  const filtering = Boolean(search || status || format);
   return (
     <div className="dashboard-board organizer-dashboard">
       <header className="dashboard-board__header">
@@ -133,12 +170,77 @@ function OrganizerDashboard({ view }: { view: 'home' | 'tournaments' }) {
       )}
       {view === 'tournaments' && (
         <section className="dashboard-shelf organizer-dashboard__catalog">
-          <header>
-            <span>
-              <Trophy size={14} aria-hidden />
-            </span>
-            <h2>{i18n.t('app.dashboard.title')}</h2>
-          </header>
+          {/* El título visible ya es el h1; el h2 queda para la estructura de encabezados. */}
+          <h2 className="sr-only">{i18n.t('app.dashboard.title')}</h2>
+          {ownTournaments.length > 0 && (
+            <div className="dashboard-filters">
+              <SearchField
+                value={search}
+                onChange={(value) => setFilter('q', value)}
+                label={i18n.t('app.dashboard.filters.search')}
+              />
+              <div className="dashboard-filters__end">
+                <span className="dashboard-filters__total" aria-live="polite">
+                  {filtering
+                    ? i18n.t('app.dashboard.filters.shown', {
+                        shown: visibleTournaments.length,
+                        total: ownTournaments.length,
+                      })
+                    : i18n.t('app.dashboard.filters.total', { count: ownTournaments.length })}
+                </span>
+                <FilterSelect
+                  label={i18n.t('app.dashboard.filters.status')}
+                  value={status}
+                  onChange={(value) => setFilter('estado', value)}
+                  options={[
+                    {
+                      value: '',
+                      label: i18n.t('app.dashboard.filters.allStatuses'),
+                      count: searched.filter(
+                        (tournament) => !format || formatKey(tournament.format) === format,
+                      ).length,
+                    },
+                    ...(['activo', 'finalizado'] as const).map((value) => ({
+                      value,
+                      label: i18n.t(
+                        value === 'activo' ? 'app.dashboard.active' : 'app.dashboard.finished',
+                      ),
+                      count: searched.filter(
+                        (tournament) =>
+                          tournament.status === value &&
+                          (!format || formatKey(tournament.format) === format),
+                      ).length,
+                    })),
+                  ]}
+                />
+                {formats.length > 1 && (
+                  <FilterSelect
+                    label={i18n.t('app.dashboard.filters.format')}
+                    value={format}
+                    onChange={(value) => setFilter('formato', value)}
+                    options={[
+                      {
+                        value: '',
+                        label: i18n.t('app.dashboard.filters.allFormats'),
+                        count: searched.filter(
+                          (tournament) => !status || tournament.status === status,
+                        ).length,
+                      },
+                      ...formats.map(([key, label]) => ({
+                        value: key,
+                        label,
+                        count: searched.filter(
+                          (tournament) =>
+                            formatKey(tournament.format) === key &&
+                            (!status || tournament.status === status),
+                        ).length,
+                      })),
+                    ]}
+                  />
+                )}
+              </div>
+            </div>
+          )}
           {ready && ownTournaments.length === 0 ? (
             <div className="app-empty-state">
               <span>
@@ -146,21 +248,37 @@ function OrganizerDashboard({ view }: { view: 'home' | 'tournaments' }) {
               </span>
               <p>{i18n.t('app.dashboard.noTournaments')}</p>
             </div>
+          ) : filtering && visibleTournaments.length === 0 ? (
+            <div className="app-empty-state">
+              <span>
+                <Inbox aria-hidden />
+              </span>
+              <p>{i18n.t('app.dashboard.filters.noMatches')}</p>
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                className="app-button app-button--secondary"
+                onClick={() => setParams({}, { replace: true })}
+              >
+                {i18n.t('app.dashboard.filters.clear')}
+              </Button>
+            </div>
           ) : (
-            (['activo', 'finalizado'] as const).map((status) => {
-              const sectionTournaments = ownTournaments.filter(
-                (tournament) => tournament.status === status,
+            (['activo', 'finalizado'] as const).map((shelfStatus) => {
+              const sectionTournaments = visibleTournaments.filter(
+                (tournament) => tournament.status === shelfStatus,
               );
               if (!sectionTournaments.length) return null;
-              const SectionIcon = status === 'activo' ? Play : Archive;
+              const SectionIcon = shelfStatus === 'activo' ? Play : Archive;
               return (
-                <section key={status} className="dashboard-shelf">
+                <section key={shelfStatus} className="dashboard-shelf">
                   <header>
                     <span>
                       <SectionIcon size={14} aria-hidden />
                     </span>
                     <h3>
-                      {status === 'activo'
+                      {shelfStatus === 'activo'
                         ? i18n.t('app.dashboard.active')
                         : i18n.t('app.dashboard.finished')}
                     </h3>

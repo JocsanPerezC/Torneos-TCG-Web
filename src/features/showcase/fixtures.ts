@@ -125,6 +125,38 @@ export const showcaseTournament: Tournament = {
 };
 
 export const showcaseStandings = standings(showcaseTournament);
+
+const showcaseDecks = [
+  { name: 'Superfriends', url: '', commander: "Atraxa, Praetors' Voice", colors: 'WUBG' },
+  { name: 'Goblins', url: '', commander: 'Krenko, Mob Boss', colors: 'R' },
+  { name: 'Dragones', url: '', commander: 'The Ur-Dragon', colors: 'WUBRG' },
+];
+/** Los tres primeros jugadores eligen mazo, para las estadísticas por comandante. */
+const withDecks = (tournament: Tournament): Tournament => ({
+  ...tournament,
+  players: tournament.players.map((player, index) =>
+    index < showcaseDecks.length ? { ...player, deck: showcaseDecks[index] } : player,
+  ),
+});
+
+/** "Mis torneos" del organizador de muestra: varios estados y formatos para los filtros. */
+export const showcaseOrganizerTournaments: Tournament[] = [
+  showcaseTournament,
+  { ...showcaseTournament, id: 'tournament-pauper', name: 'Liga Pauper', format: 'Pauper' },
+  withDecks({
+    ...showcaseTournament,
+    id: 'tournament-old',
+    name: 'Copa de octubre',
+    status: 'finalizado',
+  }),
+  withDecks({
+    ...showcaseTournament,
+    id: 'tournament-modern',
+    name: 'Modern Night',
+    format: 'Modern',
+    status: 'finalizado',
+  }),
+];
 export const showcaseStatistics = tournamentStatistics(showcaseTournament);
 type Line = [string, number, number, 'win' | 'loss' | 'draw'];
 const completedPod = (id: string, number: number, lines: Line[], finishedAt?: string): Pod => ({

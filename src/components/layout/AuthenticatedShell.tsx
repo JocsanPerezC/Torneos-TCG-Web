@@ -172,6 +172,12 @@ export function AuthenticatedShell({
             compactLabel: t('app.shell.tournamentsShort'),
             icon: Trophy,
           },
+          {
+            to: '/estadisticas',
+            label: t('app.shell.statistics'),
+            compactLabel: t('app.shell.statisticsShort'),
+            icon: BarChart3,
+          },
           generalSettingsItem,
         ];
 
