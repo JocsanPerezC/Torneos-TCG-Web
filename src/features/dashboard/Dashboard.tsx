@@ -4,6 +4,7 @@ import { useTournaments } from '@/state/TournamentContext';
 import { useAuth } from '@/state/AuthContext';
 import { PlayerDashboard } from '@/features/player/PlayerDashboard';
 import type { Tournament } from '@/domain/types';
+import { MIN_ROUND_PLAYERS, nextStep, type NextStep } from '@/domain/nextStep';
 import {
   Archive,
   BadgeCheck,
@@ -45,6 +46,47 @@ export function Dashboard({ view = 'home' }: { view?: 'home' | 'tournaments' }) 
   );
 }
 
+/** Sección del torneo donde se hace el siguiente paso. */
+const stepTarget = (step: NextStep) =>
+  step.kind === 'players' || step.kind === 'close' ? 'settings' : 'rounds';
+
+function stepDescription(step: NextStep) {
+  switch (step.kind) {
+    case 'players':
+      return i18n.t('app.organizerDashboard.steps.players', {
+        count: step.activePlayers,
+        min: MIN_ROUND_PLAYERS,
+      });
+    case 'generate':
+      return i18n.t('app.organizerDashboard.steps.generate', { round: step.round });
+    case 'start':
+      return i18n.t('app.organizerDashboard.steps.start', { round: step.round });
+    case 'results':
+      return i18n.t('app.organizerDashboard.steps.results', {
+        round: step.round,
+        done: step.tablesWithResults,
+        total: step.tables,
+      });
+    case 'close':
+      return i18n.t('app.organizerDashboard.steps.close');
+  }
+}
+
+function stepAction(step: NextStep) {
+  switch (step.kind) {
+    case 'players':
+      return i18n.t('app.organizerDashboard.actions.players');
+    case 'generate':
+      return i18n.t('app.organizerDashboard.actions.generate', { round: step.round });
+    case 'start':
+      return i18n.t('app.organizerDashboard.actions.start', { round: step.round });
+    case 'results':
+      return i18n.t('app.organizerDashboard.actions.results');
+    case 'close':
+      return i18n.t('app.organizerDashboard.actions.close');
+  }
+}
+
 function OrganizerDashboard({ view }: { view: 'home' | 'tournaments' }) {
   const { tournaments, ready, remoteError, removeTournament } = useTournaments();
   const { user } = useAuth();
@@ -52,7 +94,11 @@ function OrganizerDashboard({ view }: { view: 'home' | 'tournaments' }) {
   const [showTournamentGuide, setShowTournamentGuide] = useState(false);
   const ownTournaments = tournaments.filter((tournament) => tournament.ownerId === user?.id);
   const activeTournaments = ownTournaments.filter((tournament) => tournament.status === 'activo');
-  const featuredTournament = activeTournaments[0];
+  // El torneo activo más reciente; los demás siguen en "Mis torneos".
+  const featuredTournament = [...activeTournaments].sort((a, b) =>
+    b.createdAt.localeCompare(a.createdAt),
+  )[0];
+  const step = featuredTournament ? nextStep(featuredTournament) : undefined;
 
   // Búsqueda y filtros de "Mis torneos", en la URL para que sobrevivan a recargar.
   const [params, setParams] = useSearchParams();
@@ -137,19 +183,29 @@ function OrganizerDashboard({ view }: { view: 'home' | 'tournaments' }) {
                 rounds: `${featuredTournament.rounds.length}/${featuredTournament.plannedRounds}`,
               })}
             </span>
+            {step && (
+              <span className="organizer-dashboard__step">
+                <b>{i18n.t('app.organizerDashboard.nextStep')}</b> {stepDescription(step)}
+              </span>
+            )}
           </div>
-          <div className="organizer-dashboard__focus-actions">
-            <Button asChild variant="outline" className="app-button app-button--secondary">
-              <Link to={`/tournaments/${featuredTournament.id}/settings`}>
-                {i18n.t('app.organizerDashboard.invitations')}
-              </Link>
-            </Button>
-            <Button asChild className={primary}>
-              <Link to={`/tournaments/${featuredTournament.id}/rounds`}>
-                {i18n.t('app.organizerDashboard.continueTournament')}
-              </Link>
-            </Button>
-          </div>
+          {step && (
+            <div className="organizer-dashboard__focus-actions">
+              {/* "Invitaciones y QR" sobra cuando el paso ya lleva a Ajustes e invitaciones. */}
+              {stepTarget(step) !== 'settings' && (
+                <Button asChild variant="outline" className="app-button app-button--secondary">
+                  <Link to={`/tournaments/${featuredTournament.id}/settings`}>
+                    {i18n.t('app.organizerDashboard.invitations')}
+                  </Link>
+                </Button>
+              )}
+              <Button asChild className={primary}>
+                <Link to={`/tournaments/${featuredTournament.id}/${stepTarget(step)}`}>
+                  {stepAction(step)}
+                </Link>
+              </Button>
+            </div>
+          )}
         </section>
       )}
       {view === 'home' && ready && !featuredTournament && (
@@ -165,6 +221,15 @@ function OrganizerDashboard({ view }: { view: 'home' | 'tournaments' }) {
             <span className="dashboard-focus__meta">
               {i18n.t('app.organizerDashboard.noActiveDescription')}
             </span>
+          </div>
+          <div className="organizer-dashboard__focus-actions">
+            {/* Secundario: la acción principal de la pantalla es "Nuevo torneo", arriba. */}
+            <Button asChild variant="outline" className="app-button app-button--secondary">
+              <Link to="/tournaments/new">
+                <Plus aria-hidden />
+                {i18n.t('app.organizerDashboard.createTournament')}
+              </Link>
+            </Button>
           </div>
         </section>
       )}

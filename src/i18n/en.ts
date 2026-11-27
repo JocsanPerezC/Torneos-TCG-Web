@@ -1428,8 +1428,27 @@ export const en = {
     },
     organizerDashboard: {
       activeFocus: 'In progress',
-      continueTournament: 'Continue tournament',
       invitations: 'Invitations and QR',
+      nextStep: 'Next step:',
+      steps: {
+        players_one:
+          'more players needed; there is {{count}} active and at least {{min}} are needed.',
+        players_other:
+          'more players needed; there are {{count}} active and at least {{min}} are needed.',
+        generate: 'everything is ready for round {{round}}.',
+        start: 'round {{round}} is ready to start.',
+        results: 'round {{round}} in progress, {{done}} of {{total}} tables with results.',
+        close:
+          'every round is over. Close it, or it will close on its own 24 hours after the last one.',
+      },
+      actions: {
+        players: 'Invite players',
+        generate: 'Generate round {{round}}',
+        start: 'Start round {{round}}',
+        results: 'Enter results',
+        close: 'Close tournament',
+      },
+      createTournament: 'Create tournament',
       otherActive: 'Other active tournaments',
       noActiveTitle: 'No tournaments are in progress',
       noActiveDescription: 'Create a tournament when you are ready to run the next table.',

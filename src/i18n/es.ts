@@ -1439,8 +1439,25 @@ export const es = {
     },
     organizerDashboard: {
       activeFocus: 'En marcha',
-      continueTournament: 'Continuar torneo',
       invitations: 'Invitaciones y QR',
+      nextStep: 'Siguiente paso:',
+      steps: {
+        players_one: 'faltan jugadores; hay {{count}} activo y se necesitan al menos {{min}}.',
+        players_other: 'faltan jugadores; hay {{count}} activos y se necesitan al menos {{min}}.',
+        generate: 'todo listo para la ronda {{round}}.',
+        start: 'la ronda {{round}} está lista para empezar.',
+        results: 'ronda {{round}} en juego, {{done}} de {{total}} mesas con resultado.',
+        close:
+          'todas las rondas terminaron. Ciérralo, o se cerrará solo 24 horas después de la última.',
+      },
+      actions: {
+        players: 'Invitar jugadores',
+        generate: 'Generar ronda {{round}}',
+        start: 'Iniciar ronda {{round}}',
+        results: 'Registrar resultados',
+        close: 'Cerrar torneo',
+      },
+      createTournament: 'Crear torneo',
       otherActive: 'Otros torneos activos',
       noActiveTitle: 'No hay torneos en curso',
       noActiveDescription: 'Crea un torneo cuando estés listo para organizar la próxima mesa.',

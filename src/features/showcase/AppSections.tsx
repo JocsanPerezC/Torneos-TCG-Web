@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import type { Tournament } from '@/domain/types';
 import { FilterSelect } from '@/components/ui/FilterControls';
 import { useTranslation } from 'react-i18next';
 import {
@@ -61,6 +62,7 @@ import { ScaledFrame, ShowcaseSection, Variant } from '@/features/showcase/Showc
 import { ShowcaseAuthProvider, ShowcaseTournamentProvider } from '@/features/showcase/providers';
 import {
   podComplete,
+  showcasePlayers,
   showcaseAdminOverview,
   podEmpty,
   podPartial,
@@ -119,6 +121,39 @@ export function NavigationSection() {
           </ShowcaseAuthProvider>
         </ScaledFrame>
       </Variant>
+      <div className="grid gap-5">
+        {(
+          [
+            ['results', [showcaseTournament]],
+            ['start', [{ ...showcaseTournament, rounds: [roundCompleted, roundDraft] }]],
+            [
+              'players',
+              [{ ...showcaseTournament, rounds: [], players: showcasePlayers.slice(0, 2) }],
+            ],
+            [
+              'close',
+              [
+                {
+                  ...showcaseTournament,
+                  plannedRounds: 1,
+                  rounds: [roundCompleted],
+                },
+              ],
+            ],
+            ['noActive', [{ ...showcaseTournament, status: 'finalizado' }]],
+          ] as Array<[string, Tournament[]]>
+        ).map(([state, tournaments]) => (
+          <Variant key={state} label={`Dashboard · Inicio (${state})`}>
+            <ScaledFrame height={480} scale={0.7}>
+              <ShowcaseAuthProvider>
+                <ShowcaseTournamentProvider tournaments={tournaments}>
+                  <Dashboard />
+                </ShowcaseTournamentProvider>
+              </ShowcaseAuthProvider>
+            </ScaledFrame>
+          </Variant>
+        ))}
+      </div>
       <Variant label="Dashboard · Mis torneos">
         <ScaledFrame height={760} scale={0.6}>
           <ShowcaseAuthProvider>
