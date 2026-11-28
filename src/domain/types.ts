@@ -1,3 +1,4 @@
+import type { Bracket, RuleTag } from '@/domain/tournamentRules';
 import type { WinMethod } from '@/domain/winMethods';
 
 export type TournamentStatus = 'activo' | 'finalizado';
@@ -69,6 +70,13 @@ export interface Tournament {
   tracksWinMethod?: boolean;
   /** Formas de victoria que se ofrecen en la mesa (al menos una). */
   winMethods?: WinMethod[];
+  /**
+   * Bracket máximo permitido (informativo). `null`: sin límite; sin definir: la base aún no
+   * tiene la columna.
+   */
+  maxBracket?: Bracket | null;
+  /** Etiquetas informativas (proxies, banlist, mulligan) de la página del torneo. */
+  ruleTags?: RuleTag[];
   players: Player[];
   rounds: Round[];
   createdAt: string;

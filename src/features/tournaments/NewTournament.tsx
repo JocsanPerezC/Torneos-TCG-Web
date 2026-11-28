@@ -21,6 +21,7 @@ import {
   type HouseRules,
 } from '@/features/tournaments/components/HouseRulesFields';
 import { enabledWinMethods } from '@/domain/winMethods';
+import { cleanRuleTags, isBracket } from '@/domain/tournamentRules';
 import i18n from '@/i18n';
 
 type ActionFeedbackState = 'idle' | 'loading' | 'success';
@@ -100,6 +101,8 @@ export function NewTournamentForm({ source }: { source?: Tournament }) {
     tracksFirstBlood: source?.tracksFirstBlood === true,
     tracksWinMethod: source?.tracksWinMethod === true,
     winMethods: enabledWinMethods(source?.winMethods),
+    maxBracket: isBracket(source?.maxBracket) ? source.maxBracket : null,
+    ruleTags: cleanRuleTags(source?.ruleTags),
   });
   const { tracksKills, tracksFirstBlood, tracksWinMethod } = rules;
   const previewWinMethod = rules.winMethods.includes('combo') ? 'combo' : rules.winMethods[0];
@@ -166,6 +169,8 @@ export function NewTournamentForm({ source }: { source?: Tournament }) {
         tracksFirstBlood,
         tracksWinMethod,
         winMethods: rules.winMethods,
+        maxBracket: rules.maxBracket,
+        ruleTags: rules.ruleTags,
         isPublic: true,
         players: copyPlayers ? repeat.manual : [],
       });

@@ -16,6 +16,7 @@ import { Avatar } from '@/components/ui/Avatar';
 import { Skeleton, SkeletonRegion } from '@/components/feedback/Skeleton';
 import { StandingsPodium } from '@/features/tournaments/components/StandingsPodium';
 import { WinMethodTag } from '@/features/tournaments/components/WinMethodField';
+import { TournamentRuleTags } from '@/features/tournaments/components/TournamentRuleTags';
 import i18n from '@/i18n';
 
 export function PublicView() {
@@ -79,6 +80,7 @@ export function PublicView() {
           <p>{i18n.t('app.public.eyebrow')}</p>
           <h1>{tournament.name}</h1>
           <span>{tournament.format}</span>
+          <TournamentRuleTags tournament={tournament} />
         </header>
         {tournament.information && (
           <section className="public-scoreboard__notice">

@@ -21,7 +21,8 @@
 - [ ] Racha por forma de victoria en las estadísticas del jugador (p. ej. «3 victorias seguidas sin daño de combate»).
 - [ ] Forma de victoria en el modo prueba (`/trial`).
 - [ ] Logros de la casa: lista propia de logros con puntos que se marcan por mesa y suman solos.
-- [ ] Reglas informativas del torneo: tiempo por ronda, bracket máximo, proxies, banlist y mulligan, visibles en la página pública.
+- [x] Reglas informativas del torneo (dentro de «Reglas de la casa»): bracket máximo, proxies, banlist y mulligan, como etiquetas en la página pública.
+- [ ] Tiempo por ronda como regla informativa y aviso del bracket al inscribirse.
 - [ ] Perfil: comandante favorito (prellena la inscripción) y formatos favoritos.
 - [ ] Perfil público compartible por apodo (`/u/:apodo`).
 - [ ] Sistema de rankings: puntos acumulados entre torneos, temporada, top de jugadores y badges.

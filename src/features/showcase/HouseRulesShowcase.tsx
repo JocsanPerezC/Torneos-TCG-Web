@@ -16,6 +16,7 @@ import {
   showcaseTournament,
 } from '@/features/showcase/fixtures';
 import { ShowcaseSection, Variant } from '@/features/showcase/ShowcaseSection';
+import { TournamentRuleTags } from '@/features/tournaments/components/TournamentRuleTags';
 
 /** La mesa de ejemplo con la forma de victoria del ganador ya guardada. */
 const podWithWinMethod: Pod = {
@@ -25,7 +26,7 @@ const podWithWinMethod: Pod = {
   ),
 };
 
-/** Reglas de la casa con los componentes reales: las mesas siguen a los interruptores. */
+/** Reglas de la casa con los componentes reales: las mesas y el encabezado siguen a los interruptores. */
 export function HouseRulesSection() {
   const { t } = useTranslation();
   const [rules, setRules] = useState<HouseRules>({
@@ -33,6 +34,8 @@ export function HouseRulesSection() {
     tracksFirstBlood: true,
     tracksWinMethod: true,
     winMethods: [...WIN_METHODS],
+    maxBracket: 3,
+    ruleTags: ['banlist', 'mulligan'],
   });
   const winMethods = rules.tracksWinMethod ? enabledWinMethods(rules.winMethods) : [];
   // Remonta las mesas al cambiar las reglas, como al volver a abrir la ronda.
@@ -90,6 +93,14 @@ export function HouseRulesSection() {
             </Variant>
           </div>
         </div>
+        <Variant label={t('app.showcase.tournamentRulesPreview')}>
+          <header className="public-scoreboard__masthead">
+            <p>{t('app.public.eyebrow')}</p>
+            <h1>{showcaseTournament.name}</h1>
+            <span>{showcaseTournament.format}</span>
+            <TournamentRuleTags tournament={rules} />
+          </header>
+        </Variant>
       </ShowcaseSection>
     </ShowcaseTournamentProvider>
   );

@@ -1114,6 +1114,106 @@
   font-size: var(--app-text-md);
   font-weight: 700;
 }
+/* Reglas informativas dentro de "Reglas de la casa" (maqueta en /muestrario): bracket
+   máximo y etiquetas. Van en azul de información: no se anotan en la mesa. */
+.house-rules__group {
+  margin: 1.1rem 0 0.6rem;
+  padding-top: 0.85rem;
+  border-top: 1px dashed var(--border-strong);
+  color: var(--ink-soft);
+  font-size: var(--app-text-sm);
+  font-weight: 700;
+}
+.tournament-rule--info:has(input:checked) {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+.tournament-rule--info:has(input:checked) .tournament-rule__copy > svg {
+  color: var(--accent);
+}
+.tournament-rule--info .tournament-rule__copy small {
+  white-space: normal;
+}
+.house-rule--info {
+  margin-top: 0;
+}
+.house-rule--info .house-rule__body {
+  border-color: var(--accent);
+  border-top-color: var(--border-strong);
+}
+.house-rule--info .house-rule__body p strong {
+  color: var(--foreground);
+}
+.house-rules__options > .house-rules__info {
+  margin-top: 0.75rem;
+}
+.bracket-picker__options {
+  display: grid;
+  clear: both;
+  grid-template-columns: repeat(5, minmax(2.25rem, 1fr));
+  gap: 0.45rem;
+  max-width: 20rem;
+}
+.bracket-picker__option {
+  display: grid;
+  min-height: 2.75rem;
+  place-items: center;
+  border: 1.5px solid var(--border-strong);
+  border-radius: 0.8rem 0.35rem 0.8rem 0.35rem;
+  background: var(--paper);
+  color: var(--ink-soft);
+  font-size: 1.05rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition:
+    border-color 150ms ease,
+    background 150ms ease,
+    color 150ms ease;
+}
+.bracket-picker__option:hover {
+  border-color: var(--foreground);
+}
+.bracket-picker__option.is-selected {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--accent);
+  box-shadow: var(--app-shadow-sm);
+}
+.bracket-picker__option:has(input:focus-visible) {
+  outline: 3px solid rgba(61, 90, 251, 0.28);
+  outline-offset: 2px;
+}
+.tournament-rule-tags {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin: 0.85rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+.tournament-rule-tags li {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.25rem 0.65rem;
+  border: 1.5px solid var(--foreground);
+  border-radius: var(--app-radius-pill);
+  background: var(--paper);
+  color: var(--foreground);
+  font-size: var(--app-text-sm);
+  font-weight: 700;
+}
+.tournament-rule-tags svg {
+  width: 0.95rem;
+  height: 0.95rem;
+  color: var(--accent);
+}
+.tournament-rule-tags li.tournament-rule-tags__bracket {
+  background: var(--highlight);
+}
+
 /* Etiqueta de cómo ganó, junto al nombre del ganador (mesa guardada y vista pública). */
 .win-method-tag {
   display: inline-flex;

@@ -33,6 +33,7 @@ import {
   removeRemotePlayer,
 } from '@/data/tournamentRepository';
 import { enabledWinMethods } from '@/domain/winMethods';
+import { cleanRuleTags } from '@/domain/tournamentRules';
 
 type CreateInput = Pick<
   Tournament,
@@ -44,6 +45,8 @@ type CreateInput = Pick<
   | 'tracksFirstBlood'
   | 'tracksWinMethod'
   | 'winMethods'
+  | 'maxBracket'
+  | 'ruleTags'
 > &
   Partial<Pick<Tournament, 'maxPlayers' | 'maxTables'>> & {
     /** Nombres de jugadores manuales que se inscriben al crearlo (p. ej. al repetir un torneo). */
@@ -219,6 +222,9 @@ export function TournamentProvider({ children }: { children: ReactNode }) {
           ...(input.tracksWinMethod
             ? { tracksWinMethod: true, winMethods: enabledWinMethods(input.winMethods) }
             : {}),
+          // Lo mismo con el bracket y las etiquetas: solo si se eligieron.
+          ...(input.maxBracket ? { maxBracket: input.maxBracket } : {}),
+          ...(input.ruleTags?.length ? { ruleTags: cleanRuleTags(input.ruleTags) } : {}),
           status: 'activo',
           publicSlug: uid().replaceAll('-', ''),
           players: [],

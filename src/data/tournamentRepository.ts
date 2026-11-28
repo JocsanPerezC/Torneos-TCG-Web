@@ -1,6 +1,7 @@
 import { supabase } from '@/lib/supabase';
 import type { Pod, ResultOutcome, Tournament } from '@/domain/types';
 import { enabledWinMethods, isWinMethod } from '@/domain/winMethods';
+import { cleanRuleTags, isBracket } from '@/domain/tournamentRules';
 
 type Row = Record<string, unknown>;
 const asArray = (value: unknown) => (Array.isArray(value) ? (value as Row[]) : []);
@@ -27,6 +28,14 @@ const mapTournament = (row: Row): Tournament => {
     winMethods: Array.isArray(row.win_methods)
       ? enabledWinMethods(row.win_methods.map(String))
       : undefined,
+    // Igual que la forma de victoria: sin la migración de reglas del torneo, sin definir.
+    maxBracket:
+      row.max_bracket === undefined
+        ? undefined
+        : isBracket(Number(row.max_bracket))
+          ? (Number(row.max_bracket) as Tournament['maxBracket'])
+          : null,
+    ruleTags: Array.isArray(row.rule_tags) ? cleanRuleTags(row.rule_tags) : undefined,
     createdAt: String(row.created_at),
     players: asArray(row.players).map((p) => ({
       id: String(p.id),
@@ -81,6 +90,12 @@ const winMethodColumns = (t: Tournament) =>
     ? {}
     : { tracks_win_method: t.tracksWinMethod, win_methods: enabledWinMethods(t.winMethods) };
 
+/** Bracket y etiquetas: se envían solo si el torneo ya los conoce (ver winMethodColumns). */
+const tournamentRuleColumns = (t: Tournament) => ({
+  ...(t.maxBracket === undefined ? {} : { max_bracket: t.maxBracket }),
+  ...(t.ruleTags === undefined ? {} : { rule_tags: cleanRuleTags(t.ruleTags) }),
+});
+
 function client() {
   if (!supabase) throw new Error('Supabase no está configurado.');
   return supabase;
@@ -125,6 +140,7 @@ export async function insertTournament(t: Tournament) {
       tracks_kills: t.tracksKills ?? true,
       tracks_first_blood: t.tracksFirstBlood ?? false,
       ...winMethodColumns(t),
+      ...tournamentRuleColumns(t),
     });
   if (error) throw error;
 }
@@ -143,6 +159,7 @@ export async function persistTournament(t: Tournament) {
       tracks_kills: t.tracksKills ?? true,
       tracks_first_blood: t.tracksFirstBlood ?? false,
       ...winMethodColumns(t),
+      ...tournamentRuleColumns(t),
     })
     .eq('id', t.id);
   if (error) throw error;

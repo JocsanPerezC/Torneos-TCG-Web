@@ -13,6 +13,7 @@ import {
   type HouseRules,
 } from '@/features/tournaments/components/HouseRulesFields';
 import { enabledWinMethods } from '@/domain/winMethods';
+import { cleanRuleTags, isBracket } from '@/domain/tournamentRules';
 
 import { Current } from '@/features/tournaments/currentTournament';
 import { field, primary } from '@/components/ui/classes';
@@ -33,6 +34,8 @@ export function Settings() {
     tracksFirstBlood: tournament.tracksFirstBlood === true,
     tracksWinMethod: tournament.tracksWinMethod === true,
     winMethods: enabledWinMethods(tournament.winMethods),
+    maxBracket: isBracket(tournament.maxBracket) ? tournament.maxBracket : null,
+    ruleTags: cleanRuleTags(tournament.ruleTags),
   });
   const limits = {
     rounds: Math.max(1, tournament.rounds.length),
@@ -121,6 +124,13 @@ export function Settings() {
       // Apagada solo se envía si la base ya conoce la columna (ver winMethodColumns).
       ...(rules.tracksWinMethod || tournament.tracksWinMethod !== undefined
         ? { tracksWinMethod: rules.tracksWinMethod, winMethods: rules.winMethods }
+        : {}),
+      // Igual con el bracket y las etiquetas: sin la columna, solo si se usan.
+      ...(rules.maxBracket !== null ||
+      rules.ruleTags.length > 0 ||
+      tournament.maxBracket !== undefined ||
+      tournament.ruleTags !== undefined
+        ? { maxBracket: rules.maxBracket, ruleTags: rules.ruleTags }
         : {}),
       isPublic: true,
     });
