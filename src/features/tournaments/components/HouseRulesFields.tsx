@@ -47,9 +47,12 @@ const isActive = (rules: HouseRules) =>
 export function HouseRulesFields({
   value,
   onChange,
+  showTournamentRules = true,
 }: {
   value: HouseRules;
   onChange: (next: HouseRules) => void;
+  /** Sin página pública (modo prueba), el bracket y las etiquetas no tienen dónde verse. */
+  showTournamentRules?: boolean;
 }) {
   const id = useId();
   const optionsId = `${id}-options`;
@@ -200,81 +203,85 @@ export function HouseRulesFields({
             )}
           </div>
 
-          <p className="house-rules__group">{i18n.t('app.tournamentRules.group')}</p>
-          <div className={`house-rule house-rule--info${value.maxBracket ? ' is-open' : ''}`}>
-            <div className="new-tournament-form__switches house-rule__head">
-              <label className="tournament-rule tournament-rule--info">
-                <span className="tournament-rule__copy">
-                  <Gauge aria-hidden />
-                  <span>
-                    <strong>{i18n.t('app.tournamentRules.bracket')}</strong>
-                    <small>{i18n.t('app.tournamentRules.bracketHelp')}</small>
-                  </span>
-                </span>
-                <input
-                  type="checkbox"
-                  role="switch"
-                  checked={value.maxBracket !== null}
-                  aria-expanded={value.maxBracket !== null}
-                  aria-controls={bracketId}
-                  onChange={(event) =>
-                    set({ maxBracket: event.target.checked ? DEFAULT_BRACKET : null })
-                  }
-                />
-              </label>
-            </div>
-            {value.maxBracket && (
-              <fieldset id={bracketId} className="house-rule__body">
-                <legend>{i18n.t('app.tournamentRules.bracketPick')}</legend>
-                <div className="bracket-picker__options">
-                  {BRACKETS.map((bracket) => (
-                    <label
-                      key={bracket}
-                      className={`bracket-picker__option${
-                        value.maxBracket === bracket ? ' is-selected' : ''
-                      }`}
-                      title={i18n.t(`app.tournamentRules.names.${bracket}`)}
-                    >
-                      <input
-                        className="sr-only"
-                        type="radio"
-                        name={bracketId}
-                        checked={value.maxBracket === bracket}
-                        onChange={() => set({ maxBracket: bracket })}
-                      />
-                      {bracket}
-                    </label>
-                  ))}
+          {showTournamentRules && (
+            <>
+              <p className="house-rules__group">{i18n.t('app.tournamentRules.group')}</p>
+              <div className={`house-rule house-rule--info${value.maxBracket ? ' is-open' : ''}`}>
+                <div className="new-tournament-form__switches house-rule__head">
+                  <label className="tournament-rule tournament-rule--info">
+                    <span className="tournament-rule__copy">
+                      <Gauge aria-hidden />
+                      <span>
+                        <strong>{i18n.t('app.tournamentRules.bracket')}</strong>
+                        <small>{i18n.t('app.tournamentRules.bracketHelp')}</small>
+                      </span>
+                    </span>
+                    <input
+                      type="checkbox"
+                      role="switch"
+                      checked={value.maxBracket !== null}
+                      aria-expanded={value.maxBracket !== null}
+                      aria-controls={bracketId}
+                      onChange={(event) =>
+                        set({ maxBracket: event.target.checked ? DEFAULT_BRACKET : null })
+                      }
+                    />
+                  </label>
                 </div>
-                <p>
-                  <strong>
-                    {i18n.t('app.tournamentRules.bracketLabel', { bracket: value.maxBracket })} ·{' '}
-                    {i18n.t(`app.tournamentRules.names.${value.maxBracket}`)}
-                  </strong>{' '}
-                  {i18n.t(`app.tournamentRules.descriptions.${value.maxBracket}`)}
-                </p>
-              </fieldset>
-            )}
-          </div>
-          <div className="new-tournament-form__switches house-rules__info">
-            {RULE_TAGS.map((tag) => {
-              const Icon = ruleTagIcons[tag];
-              return (
-                <label key={tag} className="tournament-rule tournament-rule--info">
-                  <span className="tournament-rule__copy">
-                    <Icon aria-hidden />
-                    <strong>{i18n.t(`app.tournamentRules.${tag}`)}</strong>
-                  </span>
-                  <input
-                    type="checkbox"
-                    role="switch"
-                    checked={value.ruleTags.includes(tag)}
-                    onChange={(event) => toggleTag(tag, event.target.checked)}
-                  />
-                </label>
-              );
-            })}
-          </div>
+                {value.maxBracket && (
+                  <fieldset id={bracketId} className="house-rule__body">
+                    <legend>{i18n.t('app.tournamentRules.bracketPick')}</legend>
+                    <div className="bracket-picker__options">
+                      {BRACKETS.map((bracket) => (
+                        <label
+                          key={bracket}
+                          className={`bracket-picker__option${
+                            value.maxBracket === bracket ? ' is-selected' : ''
+                          }`}
+                          title={i18n.t(`app.tournamentRules.names.${bracket}`)}
+                        >
+                          <input
+                            className="sr-only"
+                            type="radio"
+                            name={bracketId}
+                            checked={value.maxBracket === bracket}
+                            onChange={() => set({ maxBracket: bracket })}
+                          />
+                          {bracket}
+                        </label>
+                      ))}
+                    </div>
+                    <p>
+                      <strong>
+                        {i18n.t('app.tournamentRules.bracketLabel', { bracket: value.maxBracket })}{' '}
+                        · {i18n.t(`app.tournamentRules.names.${value.maxBracket}`)}
+                      </strong>{' '}
+                      {i18n.t(`app.tournamentRules.descriptions.${value.maxBracket}`)}
+                    </p>
+                  </fieldset>
+                )}
+              </div>
+              <div className="new-tournament-form__switches house-rules__info">
+                {RULE_TAGS.map((tag) => {
+                  const Icon = ruleTagIcons[tag];
+                  return (
+                    <label key={tag} className="tournament-rule tournament-rule--info">
+                      <span className="tournament-rule__copy">
+                        <Icon aria-hidden />
+                        <strong>{i18n.t(`app.tournamentRules.${tag}`)}</strong>
+                      </span>
+                      <input
+                        type="checkbox"
+                        role="switch"
+                        checked={value.ruleTags.includes(tag)}
+                        onChange={(event) => toggleTag(tag, event.target.checked)}
+                      />
+                    </label>
+                  );
+                })}
+              </div>
+            </>
+          )}
         </div>
       )}
     </div>

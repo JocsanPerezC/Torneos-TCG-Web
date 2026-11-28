@@ -23,7 +23,7 @@ Resuelto el 27-11-2026:
 - Iniciales: una sola letra en todas partes con `nameInitial` (`src/lib/utils.ts`); la mesa de la vista pública usa `Avatar` y muestra la foto.
 - `app-shell.css` se dividió por área (`app-shell`, `dashboard`, `tournament`, `profile`, `public`, `responsive`, `filter-controls`, `admin`, `decks`) sin cambiar la cascada.
 
-Sigue pendiente: `Accordion` (solo se usa en el FAQ del landing), el botón de `LanguageSelector`, los bordes de `Badge`, las clases `slate-*` de admin (hoy cubiertas por puentes en `global.css`), los tamaños de títulos y la escala de paddings, el nombre de respaldo `organizador` y los duplicados de la sección 1 que no son visuales (marca, estado vacío, `validationMessages`, editor de resultados de trial).
+Sigue pendiente: `Accordion` (solo se usa en el FAQ del landing), el botón de `LanguageSelector`, los bordes de `Badge`, las clases `slate-*` de admin (hoy cubiertas por puentes en `global.css`), los tamaños de títulos y la escala de paddings, el nombre de respaldo `organizador` y los duplicados de la sección 1 que no son visuales (marca, estado vacío, `validationMessages`). El editor de resultados del modo prueba se resolvió el 28-11-2026: `/trial` usa `PodCard`.
 
 Referencia: `docs/design-system.md` pide bordes oscuros de 1.5–2 px, sombras cortas desplazadas, esquinas irregulares, colores de la paleta y nada de glassmorphism.
 

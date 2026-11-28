@@ -33,6 +33,7 @@ import {
   removeRemotePlayer,
 } from '@/data/tournamentRepository';
 import { enabledWinMethods } from '@/domain/winMethods';
+import { podSaveError, preparePodForSave } from '@/domain/podSave';
 import { cleanRuleTags } from '@/domain/tournamentRules';
 
 type CreateInput = Pick<
@@ -495,35 +496,12 @@ export function TournamentProvider({ children }: { children: ReactNode }) {
             const round = t.rounds.find((r) => r.id === roundId);
             if (!round) return;
             const index = round.pods.findIndex((item) => item.id === podId);
-            if (index < 0 || !isValidPodResult(pod, t.tracksKills !== false)) {
-              error = i18n.t(
-                t.tracksKills !== false
-                  ? 'app.messages.completeResults'
-                  : 'app.messages.completeResultsWithoutKills',
-              );
+            const reason = index < 0 ? 'completeResults' : podSaveError(t, pod);
+            if (reason) {
+              error = i18n.t(`app.messages.${reason}`);
               return;
             }
-            if (!hasCompletePodOutcomes(pod, t.tracksKills !== false)) {
-              error = i18n.t('app.messages.outcomeRequired');
-              return;
-            }
-            // La primera vez que la mesa queda completa se anota la hora; si el organizador ya
-            // la corrigió (o se guardó antes), se respeta.
-            const winMethods = t.tracksWinMethod ? enabledWinMethods(t.winMethods) : [];
-            round.pods[index] = {
-              ...pod,
-              finishedAt: pod.finishedAt ?? new Date().toISOString(),
-              // La forma de victoria solo queda en el ganador y si es una de las habilitadas.
-              results: pod.results?.map((result) => ({
-                ...result,
-                winMethod:
-                  result.outcome === 'win' &&
-                  result.winMethod &&
-                  winMethods.includes(result.winMethod)
-                    ? result.winMethod
-                    : undefined,
-              })),
-            };
+            round.pods[index] = preparePodForSave(t, pod);
           },
           (t) => {
             const round = t.rounds.find((r) => r.id === roundId)!;

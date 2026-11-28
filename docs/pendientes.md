@@ -19,7 +19,7 @@
 - [x] Reglas de la casa: interruptor que agrupa kills, primera sangre y forma de victoria (cómo ganó el ganador de cada mesa, con las formas que el organizador habilite).
 - [x] Forma de victoria en estadísticas: «Así se ganó el torneo» en la bitácora, «Cómo se gana en tus torneos» con la forma de cada comandante para el organizador y «Tu forma de ganar» para el jugador.
 - [ ] Racha por forma de victoria en las estadísticas del jugador (p. ej. «3 victorias seguidas sin daño de combate»).
-- [ ] Forma de victoria en el modo prueba (`/trial`).
+- [x] Modo prueba (`/trial`) con las mismas mesas que un torneo real (`PodCard`) y reglas de la casa: kills, primera sangre y forma de victoria.
 - [ ] Logros de la casa: lista propia de logros con puntos que se marcan por mesa y suman solos.
 - [x] Reglas informativas del torneo (dentro de «Reglas de la casa»): bracket máximo, proxies, banlist y mulligan, como etiquetas en la página pública.
 - [ ] Tiempo por ronda como regla informativa y aviso del bracket al inscribirse.
@@ -29,3 +29,8 @@
 - [ ] Validación por campo en Perfil y Completar perfil, con el mismo patrón del registro.
 - [ ] Publicar en Play Store (Capacitor o TWA) y modo sin conexión para el contador.
 - [ ] Página “Acerca de” y contacto: explica qué hace la app y facilita que tiendas o comunidades la adopten.
+- [ ] Vista pública en vivo: `/t/:slug` carga el torneo una sola vez; que se actualice sola (cada 30–60 s y al volver a la pestaña, o con Supabase Realtime).
+- [ ] Idioma del documento: `<html lang>` se queda en `es` aunque se elija inglés; actualizarlo al cambiar de idioma.
+- [ ] Título por pantalla: todas las pestañas se llaman igual; poner `document.title` por ruta (p. ej. «Rondas · Commander de sábado»).
+- [ ] Vista previa al compartir (Open Graph y Twitter): general en `index.html` (falta una imagen de 1200×630) y por torneo en `/t/:slug` con una función de Vercel.
+- [ ] Pruebas de `src/domain/pairing.ts`: tamaños de mesa, mesas máximas y rivales repetidos.

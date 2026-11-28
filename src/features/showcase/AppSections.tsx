@@ -29,8 +29,6 @@ import { OutcomeButtons } from '@/features/tournaments/components/OutcomeButtons
 import { Standings } from '@/features/tournaments/components/Standings';
 import { TournamentJoinLink } from '@/features/tournaments/components/TournamentJoinLink';
 import { QrScannerModal } from '@/features/tournaments/components/QrScannerModal';
-import { RoundEditor } from '@/features/trial/components/RoundEditor';
-import { PodResults } from '@/features/trial/components/PodResults';
 import { BattleLedger } from '@/features/tournaments/components/BattleLedger';
 import { StatisticsLedger } from '@/features/player/PlayerStatisticsPage';
 import { CounterPage } from '@/features/counter/CounterPage';
@@ -256,22 +254,6 @@ export function MetricsSection() {
 export function TournamentSection() {
   const { t } = useTranslation();
   const [qrOpen, setQrOpen] = useState(false);
-  const trialLabels = {
-    start: t('landing.trial.startRound'),
-    complete: t('landing.trial.completeRound'),
-    table: t('landing.trial.table'),
-    players: t('landing.trial.players'),
-    points: t('landing.trial.points'),
-    kills: t('landing.trial.kills'),
-    outcome: t('landing.trial.outcome'),
-    chooseOutcome: t('landing.trial.chooseOutcome'),
-    win: t('landing.trial.win'),
-    loss: t('landing.trial.loss'),
-    draw: t('landing.trial.draw'),
-    draft: t('landing.trial.roundStatus.borrador'),
-    active: t('landing.trial.roundStatus.activa'),
-    completed: t('landing.trial.roundStatus.completada'),
-  };
   const draftPod = roundDraft.pods[1];
   return (
     <ShowcaseTournamentProvider>
@@ -280,7 +262,6 @@ export function TournamentSection() {
         titleKey="app.showcase.tournament"
         sources={[
           'RoundTimer, DraftPodCard, PodCard, OutcomeButtons, Standings · src/features/tournaments/components/',
-          'RoundEditor, PodResults · src/features/trial/components/',
           'TournamentJoinLink, QrScannerModal · src/features/tournaments/components/',
         ]}
       >
@@ -369,28 +350,6 @@ export function TournamentSection() {
               </div>
             ))}
           </div>
-        </Variant>
-        <Variant label="RoundEditor · PodResults" source="src/features/trial/components/" duplicate>
-          <RoundEditor
-            round={roundActive}
-            tournament={showcaseTournament}
-            disabled={false}
-            onStart={noop}
-            onResult={noop}
-            onComplete={noop}
-            labels={trialLabels}
-          />
-          <div className="mt-4 max-w-md">
-            <PodResults
-              pod={podComplete}
-              tournament={showcaseTournament}
-              roundId={roundCompleted.id}
-              disabled
-              onResult={noop}
-              labels={trialLabels}
-            />
-          </div>
-          <p className="showcase-note">{t('app.showcase.trialDuplicate')}</p>
         </Variant>
         <Variant label="Standings">
           <Standings />

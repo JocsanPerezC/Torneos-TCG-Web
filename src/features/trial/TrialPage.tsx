@@ -1,16 +1,23 @@
 import { useState, type FormEvent } from 'react';
 import { Link } from 'react-router-dom';
-import { GitBranch, LockKeyhole, Plus, Sparkles, Table, Trophy, Users } from 'lucide-react';
+import { GitBranch, LockKeyhole, Play, Plus, Sparkles, Table, Trophy, Users } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
 import { LanguageSelector } from '@/components/ui/LanguageSelector';
 import { Metric } from '@/components/ui/Metric';
 import { Modal } from '@/components/ui/modal';
+import { ToastViewport } from '@/components/ui/toast';
 import { AccountLock } from '@/features/trial/components/AccountLock';
-import { RoundEditor } from '@/features/trial/components/RoundEditor';
+import { PodCard } from '@/features/tournaments/components/PodCard';
+import {
+  HouseRulesFields,
+  type HouseRules,
+} from '@/features/tournaments/components/HouseRulesFields';
 import { makePairings } from '@/domain/pairing';
-import { hasCompletePodOutcomes, isValidPodResult, standings } from '@/domain/scoring';
-import { normalizeName, uid, type Result, type Tournament } from '@/domain/types';
+import { podSaveError, preparePodForSave } from '@/domain/podSave';
+import { standings } from '@/domain/scoring';
+import { normalizeName, uid, type Pod, type Tournament } from '@/domain/types';
+import { WIN_METHODS, enabledWinMethods } from '@/domain/winMethods';
 import { field, panel, primary } from '@/components/ui/classes';
 
 type TrialTab = 'overview' | 'players' | 'rounds' | 'standings' | 'statistics' | 'settings';
@@ -22,6 +29,15 @@ export function TrialPage() {
   const [message, setMessage] = useState('');
   const [addingPlayers, setAddingPlayers] = useState(false);
   const [playerSearch, setPlayerSearch] = useState('');
+  // Reglas de la casa del torneo de prueba: arranca con kills, como antes.
+  const [rules, setRules] = useState<HouseRules>({
+    tracksKills: true,
+    tracksFirstBlood: false,
+    tracksWinMethod: false,
+    winMethods: [...WIN_METHODS],
+    maxBracket: null,
+    ruleTags: [],
+  });
 
   const updateTournament = (change: (current: Tournament) => void) => {
     setTournament((current) => {
@@ -65,6 +81,10 @@ export function TrialPage() {
       publicSlug: '',
       maxPlayers,
       maxTables,
+      tracksKills: rules.tracksKills,
+      tracksFirstBlood: rules.tracksFirstBlood,
+      tracksWinMethod: rules.tracksWinMethod,
+      winMethods: rules.winMethods,
       players: [],
       rounds: [],
       createdAt: new Date().toISOString(),
@@ -160,32 +180,33 @@ export function TrialPage() {
     setMessage(t('landing.trial.roundStarted'));
   }
 
-  function updateResult(roundId: string, podId: string, playerId: string, patch: Partial<Result>) {
+  /** Guarda una mesa con la misma validación y preparación que el torneo real. */
+  function savePod(roundId: string, pod: Pod) {
+    if (!tournament) return undefined;
+    const reason = podSaveError(tournament, pod);
+    if (reason) return t(`app.messages.${reason}`);
+    const round = tournament.rounds.find((item) => item.id === roundId);
     updateTournament((current) => {
-      const pod = current.rounds
-        .find((round) => round.id === roundId)
-        ?.pods.find((item) => item.id === podId);
-      if (!pod) return;
-      const results = pod.playerIds.map((id) => {
-        const previous = pod.results?.find((result) => result.playerId === id) ?? {
-          playerId: id,
-          points: 0,
-          kills: 0,
-        };
-        return id === playerId ? { ...previous, ...patch } : previous;
-      });
-      pod.results = results;
+      const target = current.rounds.find((item) => item.id === roundId);
+      const index = target?.pods.findIndex((item) => item.id === pod.id) ?? -1;
+      if (target && index >= 0) target.pods[index] = preparePodForSave(current, pod);
     });
+    return t('app.tournament.resultSaved', { round: round?.number, table: pod.number });
   }
 
   function completeRound(roundId: string) {
     if (!tournament) return;
     const round = tournament.rounds.find((item) => item.id === roundId);
     if (!round) return;
-    if (!round.pods.every((pod) => isValidPodResult(pod)))
-      return setMessage(t('landing.trial.completeResults'));
-    if (!round.pods.every((pod) => hasCompletePodOutcomes(pod)))
-      return setMessage(t('landing.trial.completeOutcomes'));
+    const reason = round.pods.map((pod) => podSaveError(tournament, pod)).find(Boolean);
+    if (reason)
+      return setMessage(
+        t(
+          reason === 'outcomeRequired'
+            ? 'landing.trial.completeOutcomes'
+            : 'landing.trial.completeResults',
+        ),
+      );
 
     updateTournament((current) => {
       const currentRound = current.rounds.find((item) => item.id === roundId);
@@ -282,6 +303,11 @@ export function TrialPage() {
                   />
                 </label>
               </div>
+              <section className="new-tournament-form__section">
+                <h2>{t('app.createTournament.gameRules')}</h2>
+                <p>{t('app.createTournament.gameRulesHelp')}</p>
+                <HouseRulesFields value={rules} onChange={setRules} showTournamentRules={false} />
+              </section>
               <div className="flex justify-end">
                 <button className={primary}>{t('landing.trial.create')}</button>
               </div>
@@ -293,6 +319,9 @@ export function TrialPage() {
   }
 
   const rows = standings(tournament);
+  const tracksKills = tournament.tracksKills !== false;
+  const names = Object.fromEntries(tournament.players.map((player) => [player.id, player.name]));
+  const winMethods = tournament.tracksWinMethod ? enabledWinMethods(tournament.winMethods) : [];
   const filteredPlayers = tournament.players.filter((player) =>
     player.name.toLocaleLowerCase().includes(playerSearch.trim().toLocaleLowerCase()),
   );
@@ -488,30 +517,55 @@ export function TrialPage() {
               </p>
             )}
             {currentRound && (
-              <RoundEditor
-                round={currentRound}
-                tournament={tournament}
-                disabled={locked}
-                onStart={startRound}
-                onResult={updateResult}
-                onComplete={completeRound}
-                labels={{
-                  start: t('landing.trial.startRound'),
-                  complete: t('landing.trial.completeRound'),
-                  table: t('landing.trial.table'),
-                  players: t('landing.trial.players'),
-                  points: t('landing.trial.points'),
-                  kills: t('landing.trial.kills'),
-                  outcome: t('landing.trial.outcome'),
-                  chooseOutcome: t('landing.trial.chooseOutcome'),
-                  win: t('landing.trial.win'),
-                  loss: t('landing.trial.loss'),
-                  draw: t('landing.trial.draw'),
-                  draft: t('landing.trial.roundStatus.borrador'),
-                  active: t('landing.trial.roundStatus.activa'),
-                  completed: t('landing.trial.roundStatus.completada'),
-                }}
-              />
+              <article className={panel}>
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <div>
+                    <h2 className="text-xl font-bold">
+                      {t('app.common.round', { number: currentRound.number })}
+                    </h2>
+                    <p className="mt-1 text-sm text-muted-foreground">
+                      {t(`landing.trial.roundStatus.${currentRound.status}`)}
+                    </p>
+                  </div>
+                  {currentRound.status === 'borrador' ? (
+                    <button
+                      disabled={locked}
+                      onClick={() => startRound(currentRound.id)}
+                      className={primary}
+                    >
+                      <Play size={16} />
+                      {t('landing.trial.startRound')}
+                    </button>
+                  ) : currentRound.status === 'activa' ? (
+                    <button
+                      disabled={locked}
+                      onClick={() => completeRound(currentRound.id)}
+                      className={primary}
+                    >
+                      {t('landing.trial.completeRound')}
+                    </button>
+                  ) : null}
+                </div>
+                {/* Las mismas mesas que en un torneo real, con sus reglas de la casa. */}
+                <div className="mt-5 grid gap-4 lg:grid-cols-2">
+                  {currentRound.pods.map((pod) => (
+                    <PodCard
+                      key={pod.id}
+                      tournamentId={tournament.id}
+                      roundId={currentRound.id}
+                      pod={pod}
+                      names={names}
+                      readOnly={locked}
+                      editable={!locked && currentRound.status === 'activa'}
+                      roundStartedAt={currentRound.startedAt}
+                      tracksKills={tracksKills}
+                      tracksFirstBlood={tournament.tracksFirstBlood === true}
+                      winMethods={winMethods}
+                      onSave={(next) => savePod(currentRound.id, next)}
+                    />
+                  ))}
+                </div>
+              </article>
             )}
           </section>
         )}
@@ -529,7 +583,7 @@ export function TrialPage() {
                     <th className="p-2">#</th>
                     <th className="p-2">{t('landing.trial.player')}</th>
                     <th className="p-2">{t('landing.trial.points')}</th>
-                    <th className="p-2">{t('landing.trial.kills')}</th>
+                    {tracksKills && <th className="p-2">{t('landing.trial.kills')}</th>}
                   </tr>
                 </thead>
                 <tbody>
@@ -538,7 +592,7 @@ export function TrialPage() {
                       <td className="p-2 font-bold text-accent">{row.rank}</td>
                       <td className="p-2 font-semibold">{row.player.name}</td>
                       <td className="p-2">{row.points}</td>
-                      <td className="p-2">{row.kills}</td>
+                      {tracksKills && <td className="p-2">{row.kills}</td>}
                     </tr>
                   ))}
                 </tbody>
@@ -648,6 +702,7 @@ function TrialShell({ children }: { children: React.ReactNode }) {
         </div>
       </header>
       {children}
+      <ToastViewport />
     </div>
   );
 }

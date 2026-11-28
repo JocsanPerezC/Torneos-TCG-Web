@@ -1,7 +1,7 @@
 import { formatDuration, parseDuration, podDuration } from '@/domain/timing';
-import { useEffect, useRef, useState, type FormEvent } from 'react';
+import { useContext, useEffect, useRef, useState, type FormEvent } from 'react';
 import { Droplets } from 'lucide-react';
-import { useTournaments } from '@/state/TournamentContext';
+import { TournamentContext } from '@/state/TournamentContext';
 import type { Pod, ResultOutcome } from '@/domain/types';
 import { isWinMethod, type WinMethod } from '@/domain/winMethods';
 import { WinMethodField, WinMethodTag } from '@/features/tournaments/components/WinMethodField';
@@ -23,6 +23,7 @@ export function PodCard({
   tracksKills = true,
   tracksFirstBlood = false,
   winMethods = [],
+  onSave,
 }: {
   tournamentId: string;
   roundId: string;
@@ -36,8 +37,15 @@ export function PodCard({
   tracksFirstBlood?: boolean;
   /** Formas de victoria habilitadas; vacío si el torneo no registra la forma de victoria. */
   winMethods?: WinMethod[];
+  /**
+   * Guarda la mesa sin pasar por el estado de torneos (p. ej. el modo prueba). Devuelve el
+   * mensaje para el aviso, igual que `savePod`.
+   */
+  onSave?: (pod: Pod) => string | undefined;
 }) {
-  const { savePod } = useTournaments();
+  const store = useContext(TournamentContext);
+  const savePod = (next: Pod) =>
+    onSave ? onSave(next) : store?.savePod(tournamentId, roundId, pod.id, next);
   const [savedFeedback, setSavedFeedback] = useState(false);
   const [timeError, setTimeError] = useState(false);
   const duration = podDuration({ startedAt: roundStartedAt }, pod);
@@ -90,8 +98,7 @@ export function PodCard({
         };
       }),
     };
-    const message =
-      savePod(tournamentId, roundId, pod.id, next) ?? i18n.t('app.tournament.results');
+    const message = savePod(next) ?? i18n.t('app.tournament.results');
     const validationMessages = [
       i18n.t('app.messages.completeResults'),
       i18n.t('app.messages.completeResultsWithoutKills'),
