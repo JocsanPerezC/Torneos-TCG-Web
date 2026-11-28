@@ -47,22 +47,6 @@
   border: 2px solid #dce5ff;
   border-radius: 50%;
 }
-.public-scoreboard__brand {
-  position: relative;
-  z-index: 1;
-  display: flex;
-  align-items: center;
-  gap: 0.35rem;
-  margin-top: 0.8rem;
-  color: var(--foreground);
-  font-size: var(--app-text-xs);
-  font-weight: 700;
-  text-decoration: none;
-}
-.public-scoreboard__brand img {
-  width: 1.35rem;
-  transform: rotate(-7deg);
-}
 .public-scoreboard__masthead > p {
   position: relative;
   z-index: 1;

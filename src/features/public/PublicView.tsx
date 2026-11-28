@@ -73,10 +73,6 @@ export function PublicView() {
             <ArrowLeft size={16} aria-hidden />
             {i18n.t('app.public.back')}
           </Link>
-          <a href="/" className="public-scoreboard__brand">
-            <img src="/edh-tournaments-icon.svg" alt="" />
-            EDH Tournaments
-          </a>
           <p>{i18n.t('app.public.eyebrow')}</p>
           <h1>{tournament.name}</h1>
           <span>{tournament.format}</span>
