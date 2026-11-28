@@ -16,6 +16,12 @@
 - [x] Mazo por torneo (opcional): se elige al inscribirse o desde "Mis torneos" hasta la primera ronda, y se muestra en clasificación y lista de jugadores.
 - [x] Estadísticas por mazo (organizador): comandantes más jugados y win rate por comandante en todos sus torneos, en `/estadisticas`.
 - [ ] Estadísticas por mazo dentro de cada torneo (bitácora de batalla).
+- [x] Reglas de la casa: interruptor que agrupa kills, primera sangre y forma de victoria (cómo ganó el ganador de cada mesa, con las formas que el organizador habilite).
+- [x] Forma de victoria en estadísticas: «Así se ganó el torneo» en la bitácora, «Cómo se gana en tus torneos» con la forma de cada comandante para el organizador y «Tu forma de ganar» para el jugador.
+- [ ] Racha por forma de victoria en las estadísticas del jugador (p. ej. «3 victorias seguidas sin daño de combate»).
+- [ ] Forma de victoria en el modo prueba (`/trial`).
+- [ ] Logros de la casa: lista propia de logros con puntos que se marcan por mesa y suman solos.
+- [ ] Reglas informativas del torneo: tiempo por ronda, bracket máximo, proxies, banlist y mulligan, visibles en la página pública.
 - [ ] Perfil: comandante favorito (prellena la inscripción) y formatos favoritos.
 - [ ] Perfil público compartible por apodo (`/u/:apodo`).
 - [ ] Sistema de rankings: puntos acumulados entre torneos, temporada, top de jugadores y badges.

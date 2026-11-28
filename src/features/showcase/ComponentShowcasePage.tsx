@@ -20,6 +20,7 @@ import {
   StatisticsSection,
   TournamentSection,
 } from '@/features/showcase/AppSections';
+import { HouseRulesSection } from '@/features/showcase/HouseRulesShowcase';
 
 const sections = [
   ['foundations', 'app.showcase.foundations'],
@@ -32,6 +33,7 @@ const sections = [
   ['navigation', 'app.showcase.navigation'],
   ['metrics', 'app.showcase.metrics'],
   ['tournament', 'app.showcase.tournament'],
+  ['house-rules', 'app.showcase.houseRules'],
   ['statistics', 'app.showcase.statistics'],
   ['counter', 'app.shell.counter'],
   ['admin', 'app.showcase.admin'],
@@ -98,6 +100,7 @@ export function ComponentShowcasePage() {
             <NavigationSection />
             <MetricsSection />
             <TournamentSection />
+            <HouseRulesSection />
             <StatisticsSection />
             <CounterSection />
             <AdminSection />

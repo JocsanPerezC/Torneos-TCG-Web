@@ -8,12 +8,15 @@ import {
   loadPlayerTournamentResults,
   loadRecentResults,
   type PlayerStatistics,
+  loadPlayerWinMethods,
   loadPlayerWinTimes,
   type PlayerTournamentResult,
   type PlayerWinTimes,
   type RecentResult,
 } from '@/data/playerRepository';
 import { StatisticsSkeleton } from '@/components/feedback/Skeleton';
+import type { WinMethodCount } from '@/domain/winMethods';
+import { WinMethodBreakdown } from '@/features/tournaments/components/WinMethodBreakdown';
 import {
   CountUp,
   EmptyMark,
@@ -27,6 +30,8 @@ export type PlayerStatisticsData = {
   recent: RecentResult[];
   /** Puede faltar si la función de Supabase aún no está aplicada. */
   winTimes?: PlayerWinTimes;
+  /** Victorias por forma; puede faltar si la migración aún no está aplicada. */
+  winMethods?: WinMethodCount[];
 };
 
 export function PlayerStatisticsPage() {
@@ -42,9 +47,10 @@ export function PlayerStatisticsPage() {
       loadPlayerTournamentResults().catch(() => []),
       loadRecentResults().catch(() => []),
       loadPlayerWinTimes().catch(() => undefined),
+      loadPlayerWinMethods().catch(() => undefined),
     ])
-      .then(([statistics, history, recent, winTimes]) => {
-        if (active) setLoaded({ statistics, history, recent, winTimes });
+      .then(([statistics, history, recent, winTimes, winMethods]) => {
+        if (active) setLoaded({ statistics, history, recent, winTimes, winMethods });
       })
       .catch((reason) => {
         if (active)
@@ -77,7 +83,13 @@ export function PlayerStatisticsPage() {
 }
 
 /** Resumen visual de un jugador; exportado también para el muestrario. */
-export function StatisticsLedger({ statistics, history, recent, winTimes }: PlayerStatisticsData) {
+export function StatisticsLedger({
+  statistics,
+  history,
+  recent,
+  winTimes,
+  winMethods = [],
+}: PlayerStatisticsData) {
   const { t, i18n } = useTranslation();
   const decimal = new Intl.NumberFormat(i18n.language, { maximumFractionDigits: 1 });
   const date = new Intl.DateTimeFormat(i18n.language, {
@@ -252,6 +264,21 @@ export function StatisticsLedger({ statistics, history, recent, winTimes }: Play
             <EmptyMark message={t('app.playerStatistics.noWinTime')} />
           )}
         </article>
+
+        {/* Solo si algún organizador registró la forma de victoria en sus torneos. */}
+        {winMethods.length > 0 && (
+          <article className="battle-note player-note--methods">
+            <div className="battle-note__stamp">08 / {t('app.playerStatistics.winMethods')}</div>
+            <p>
+              {t('app.playerStatistics.winMethodsFavorite', {
+                method: t(`app.winMethods.${winMethods[0].method}`).toLocaleLowerCase(),
+                wins: winMethods[0].wins,
+                count: winMethods.reduce((total, entry) => total + entry.wins, 0),
+              })}
+            </p>
+            <WinMethodBreakdown methods={winMethods} />
+          </article>
+        )}
       </div>
 
       {history.length > 0 && (

@@ -1,6 +1,6 @@
 import { Navigate, useNavigate, useSearchParams } from 'react-router-dom';
 import { useRef, useState, type FormEvent } from 'react';
-import { Check, Droplets, LoaderCircle, Minus, Plus, Swords, Users } from 'lucide-react';
+import { Check, LoaderCircle, Minus, Plus, Users } from 'lucide-react';
 import { useTournaments } from '@/state/TournamentContext';
 import { useAuth } from '@/state/AuthContext';
 import { Button } from '@/components/ui/button';
@@ -16,6 +16,11 @@ import {
 import { Notice } from '@/components/feedback/Notice';
 import { Layout } from '@/components/layout/Layout';
 import { field, panel, primary } from '@/components/ui/classes';
+import {
+  HouseRulesFields,
+  type HouseRules,
+} from '@/features/tournaments/components/HouseRulesFields';
+import { enabledWinMethods } from '@/domain/winMethods';
 import i18n from '@/i18n';
 
 type ActionFeedbackState = 'idle' | 'loading' | 'success';
@@ -88,8 +93,16 @@ export function NewTournamentForm({ source }: { source?: Tournament }) {
   const [maxTables, setMaxTables] = useState(String(source?.maxTables ?? automaticTableCount(32)));
   // Al repetir, las mesas copiadas se respetan aunque cambien los jugadores.
   const [tablesEdited, setTablesEdited] = useState(Boolean(source));
-  const [tracksKills, setTracksKills] = useState(source ? source.tracksKills !== false : true);
-  const [tracksFirstBlood, setTracksFirstBlood] = useState(source?.tracksFirstBlood === true);
+  // Reglas de la casa: un torneo nuevo arranca solo con puntos y resultado (todo apagado);
+  // al repetir, se copian las del torneo original.
+  const [rules, setRules] = useState<HouseRules>({
+    tracksKills: source ? source.tracksKills !== false : false,
+    tracksFirstBlood: source?.tracksFirstBlood === true,
+    tracksWinMethod: source?.tracksWinMethod === true,
+    winMethods: enabledWinMethods(source?.winMethods),
+  });
+  const { tracksKills, tracksFirstBlood, tracksWinMethod } = rules;
+  const previewWinMethod = rules.winMethods.includes('combo') ? 'combo' : rules.winMethods[0];
   // Al repetir: los jugadores sin cuenta se inscriben de nuevo; los que tienen cuenta, no.
   const repeat = source ? repeatablePlayers(source) : { manual: [], linked: [] };
   const [copyPlayers, setCopyPlayers] = useState(true);
@@ -151,6 +164,8 @@ export function NewTournamentForm({ source }: { source?: Tournament }) {
         maxTables: Number(maxTables),
         tracksKills,
         tracksFirstBlood,
+        tracksWinMethod,
+        winMethods: rules.winMethods,
         isPublic: true,
         players: copyPlayers ? repeat.manual : [],
       });
@@ -315,32 +330,7 @@ export function NewTournamentForm({ source }: { source?: Tournament }) {
           >
             <h2 id="tournament-rules-title">{i18n.t('app.createTournament.gameRules')}</h2>
             <p>{i18n.t('app.createTournament.gameRulesHelp')}</p>
-            <div className="new-tournament-form__switches">
-              <label className="tournament-rule tournament-rule--kills">
-                <span className="tournament-rule__copy">
-                  <Swords aria-hidden />
-                  <strong>{i18n.t('app.common.kills')}</strong>
-                </span>
-                <input
-                  type="checkbox"
-                  role="switch"
-                  checked={tracksKills}
-                  onChange={(event) => setTracksKills(event.target.checked)}
-                />
-              </label>
-              <label className="tournament-rule tournament-rule--first-blood">
-                <span className="tournament-rule__copy">
-                  <Droplets aria-hidden />
-                  <strong>{i18n.t('app.common.firstBlood')}</strong>
-                </span>
-                <input
-                  type="checkbox"
-                  role="switch"
-                  checked={tracksFirstBlood}
-                  onChange={(event) => setTracksFirstBlood(event.target.checked)}
-                />
-              </label>
-            </div>
+            <HouseRulesFields value={rules} onChange={setRules} />
             <div className="new-tournament-form__preview">
               <p>{i18n.t('app.createTournament.playerPreview')}</p>
               <div>
@@ -362,6 +352,12 @@ export function NewTournamentForm({ source }: { source?: Tournament }) {
                   {i18n.t('app.common.outcome')}{' '}
                   <b>{i18n.t('app.createTournament.previewOutcome')}</b>
                 </span>
+                {tracksWinMethod && (
+                  <span>
+                    {i18n.t('app.winMethods.previewLabel')}{' '}
+                    <b>{i18n.t(`app.winMethods.${previewWinMethod}`)}</b>
+                  </span>
+                )}
               </div>
             </div>
           </section>

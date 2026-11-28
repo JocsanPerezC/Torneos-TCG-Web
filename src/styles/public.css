@@ -276,6 +276,12 @@
   background: var(--paper);
   color: var(--foreground);
 }
+/* Cómo ganó: en su propia fila, debajo del nombre del ganador. */
+.public-table section .win-method-tag {
+  grid-column: 2 / -1;
+  justify-self: start;
+  margin-left: 0;
+}
 .public-table__avatar {
   width: 2.1rem;
   height: 2.1rem;

@@ -1,4 +1,5 @@
 import type { PlayerDeck } from '@/domain/types';
+import { WIN_METHODS, isWinMethod, type WinMethodCount } from '@/domain/winMethods';
 import { supabase } from '@/lib/supabase';
 
 export type PlayerTournament = {
@@ -166,6 +167,35 @@ export async function loadPlayerWinTimes(): Promise<PlayerWinTimes> {
     averageSeconds: seconds(row.average_win_seconds),
     fastestSeconds: seconds(row.fastest_win_seconds),
   };
+}
+
+/** Victorias del jugador por forma; vacío si el torneo no la registra o falta la migración. */
+export async function loadPlayerWinMethods(): Promise<WinMethodCount[]> {
+  const { data, error } = await client().rpc('get_my_player_win_methods');
+  if (error) throw error;
+  return countsFromRows((data as Row[] | null) ?? []);
+}
+
+function countsFromRows(rows: Row[]): WinMethodCount[] {
+  return rows
+    .flatMap((row) =>
+      isWinMethod(row.win_method)
+        ? [
+            {
+              method: row.win_method,
+              wins: Number(row.wins ?? 0),
+              averageSeconds:
+                row.average_win_seconds === null || row.average_win_seconds === undefined
+                  ? undefined
+                  : Number(row.average_win_seconds),
+            },
+          ]
+        : [],
+    )
+    .filter((count) => count.wins > 0)
+    .sort(
+      (a, b) => b.wins - a.wins || WIN_METHODS.indexOf(a.method) - WIN_METHODS.indexOf(b.method),
+    );
 }
 
 export async function loadJoinableTournament(

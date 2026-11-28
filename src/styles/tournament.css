@@ -940,6 +940,7 @@
   overflow: hidden;
   color: var(--muted-foreground);
   font-size: var(--app-text-xs);
+  font-weight: 500;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -971,6 +972,174 @@
 }
 .tournament-rule--first-blood:has(input:checked) .tournament-rule__copy > svg {
   color: var(--violet);
+}
+/* Reglas de la casa: una regla que se despliega con sus opciones (forma de victoria).
+   Hoy solo la usa la maqueta de /muestrario. Dorado: el color de la victoria. */
+.tournament-rule--win-method:has(input:checked) {
+  border-color: #b07a00;
+  background: #fff6df;
+}
+.tournament-rule--win-method:has(input:checked) .tournament-rule__copy > svg {
+  color: #8a5f00;
+}
+/* Su descripción es más larga: puede ocupar dos líneas en vez de cortarse. */
+.tournament-rule--win-method .tournament-rule__copy small {
+  white-space: normal;
+}
+.house-rule {
+  margin-top: 0.75rem;
+}
+/* Interruptor maestro de reglas de la casa: azul de selección; sus reglas van en un panel debajo. */
+.tournament-rule--house:has(input:checked) {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+.tournament-rule--house:has(input:checked) .tournament-rule__copy > svg {
+  color: var(--accent);
+}
+.tournament-rule--house .tournament-rule__copy small {
+  white-space: normal;
+}
+.house-rule--master {
+  margin-top: 1rem;
+}
+.house-rules__options {
+  padding: 0.85rem;
+  border: 1px solid var(--accent);
+  border-top: 1px dashed var(--border-strong);
+  border-radius: 0 0 var(--app-radius-md) var(--app-radius-md);
+  background: var(--paper);
+}
+.house-rules__options > .new-tournament-form__switches {
+  margin-top: 0;
+}
+.house-rule__head {
+  grid-template-columns: minmax(0, 1fr);
+  margin-top: 0;
+}
+.house-rule.is-open .tournament-rule {
+  border-bottom-right-radius: 0;
+  border-bottom-left-radius: 0;
+}
+.house-rule__body {
+  min-width: 0;
+  margin: 0;
+  padding: 0.85rem;
+  border: 1px solid #b07a00;
+  border-top: 1px dashed var(--border-strong);
+  border-radius: 0 0 var(--app-radius-md) var(--app-radius-md);
+  background: var(--card);
+}
+.house-rule__body legend,
+.win-method-field legend {
+  float: left;
+  width: 100%;
+  margin-bottom: 0.6rem;
+  padding: 0;
+}
+.house-rule__body legend {
+  color: var(--ink-soft);
+  font-size: var(--app-text-sm);
+  font-weight: 600;
+}
+.house-rule__body p {
+  clear: both;
+  margin: 0.65rem 0 0;
+  color: var(--muted-foreground);
+  font-size: var(--app-text-xs);
+}
+.win-method-chips {
+  display: flex;
+  clear: both;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+}
+.win-method-chip {
+  display: inline-flex;
+  min-height: 2.25rem;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.35rem 0.75rem;
+  border: 1.5px solid var(--border-strong);
+  border-radius: var(--app-radius-pill);
+  background: var(--paper);
+  color: var(--ink-soft);
+  font-size: var(--app-text-sm);
+  font-weight: 700;
+  cursor: pointer;
+  transition:
+    border-color 150ms ease,
+    background 150ms ease,
+    color 150ms ease;
+}
+.win-method-chip svg {
+  width: 1rem;
+  height: 1rem;
+  flex: none;
+}
+.win-method-chip:hover {
+  border-color: var(--foreground);
+}
+.win-method-chip.is-selected {
+  border-color: #8a5f00;
+  background: #fff6df;
+  color: var(--foreground);
+}
+.win-method-chip.is-selected svg {
+  color: #8a5f00;
+}
+.win-method-chip:has(input:focus-visible) {
+  outline: 3px solid rgba(61, 90, 251, 0.28);
+  outline-offset: 2px;
+}
+/* En la configuración, las formas quitadas se ven tachadas: siguen ahí para volver a ponerlas. */
+.house-rule__body .win-method-chip:not(.is-selected) {
+  border-style: dashed;
+  color: var(--muted-foreground);
+  text-decoration: line-through;
+}
+.win-method-field {
+  min-width: 0;
+  margin: 0.9rem 0 0;
+  padding: 0.8rem 0.85rem 0.9rem;
+  border: 1.5px dashed #b07a00;
+  border-radius: var(--app-radius-md);
+  background: #fffaf0;
+}
+.win-method-field legend {
+  display: flex;
+  align-items: baseline;
+  gap: 0.5rem;
+  color: var(--foreground);
+  font-size: var(--app-text-md);
+  font-weight: 700;
+}
+/* Etiqueta de cómo ganó, junto al nombre del ganador (mesa guardada y vista pública). */
+.win-method-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  margin-left: 0.45rem;
+  padding: 0.1rem 0.5rem;
+  border: 1px solid #b07a00;
+  border-radius: var(--app-radius-pill);
+  background: #fff6df;
+  color: var(--foreground);
+  font-size: var(--app-text-xs);
+  font-weight: 700;
+  line-height: 1.4;
+  vertical-align: middle;
+  white-space: nowrap;
+}
+.win-method-tag svg {
+  width: 0.85rem;
+  height: 0.85rem;
+  color: #8a5f00;
+}
+.win-method-field legend small {
+  color: var(--muted-foreground);
+  font-size: var(--app-text-xs);
+  font-weight: 600;
 }
 .settings-desk__switches input {
   position: relative;
@@ -1160,47 +1329,66 @@
 .pod-entry__fields label + label {
   border-left: 1px solid var(--border);
 }
-.pod-entry__fields .pod-first-blood {
+/* Primera sangre: misma estructura que Puntos y Kills (etiqueta arriba, control del alto de un
+   campo debajo). El radio va oculto; el control dice "No" o "Sí" según esté marcado. */
+.pod-first-blood__control {
+  position: relative;
   display: flex;
+  min-height: 2.45rem;
   align-items: center;
   justify-content: center;
-  padding: 0.45rem;
-}
-.pod-first-blood__control {
-  display: inline-flex;
-  align-items: center;
   gap: 0.4rem;
-  border: 1px solid var(--border-strong);
-  border-radius: var(--app-radius-pill);
-  padding: 0.35rem 0.55rem;
+  margin-top: 0.5rem;
+  border: 1.5px solid var(--border-strong);
+  border-radius: 0.7rem 0.4rem 0.7rem 0.4rem;
   background: var(--paper);
   color: var(--ink-soft);
-  line-height: 1;
+  font-size: var(--app-text-sm);
+  font-weight: 700;
+  cursor: pointer;
   transition:
     border-color 150ms ease,
     background 150ms ease,
     color 150ms ease;
 }
+.pod-first-blood__control svg {
+  width: 1rem;
+  height: 1rem;
+  flex: none;
+}
+.pod-first-blood__control:hover {
+  border-color: var(--violet);
+}
 .pod-first-blood__input {
-  width: 0.95rem;
-  height: 0.95rem;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
   margin: 0;
   appearance: none;
-  border: 1.5px solid var(--ink-soft);
-  border-radius: 50%;
-  background: var(--paper);
+  border: 0;
+  background: transparent;
   cursor: pointer;
 }
-.pod-first-blood__input:checked {
-  border: 0.3rem solid var(--violet);
+.pod-first-blood__yes {
+  display: none;
 }
 .pod-first-blood:has(.pod-first-blood__input:checked) .pod-first-blood__control {
   border-color: var(--violet);
   background: var(--violet-soft);
   color: var(--violet);
 }
-.pod-first-blood__input:focus-visible {
-  outline: 2px solid var(--accent);
+.pod-first-blood:has(.pod-first-blood__input:checked) .pod-first-blood__control svg {
+  fill: currentColor;
+}
+.pod-first-blood:has(.pod-first-blood__input:checked) .pod-first-blood__yes {
+  display: inline;
+}
+.pod-first-blood:has(.pod-first-blood__input:checked) .pod-first-blood__no {
+  display: none;
+}
+.pod-first-blood:has(.pod-first-blood__input:focus-visible) .pod-first-blood__control {
+  outline: 3px solid rgba(61, 90, 251, 0.28);
   outline-offset: 2px;
 }
 .app-help {

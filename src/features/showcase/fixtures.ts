@@ -1,7 +1,8 @@
 import type { PlayerStatisticsData } from '@/features/player/PlayerStatisticsPage';
 import type { Player, Pod, Round, Tournament } from '@/domain/types';
 import { standings } from '@/domain/scoring';
-import { tournamentStatistics } from '@/domain/statistics';
+import { tournamentStatistics, winMethodStatistics } from '@/domain/statistics';
+import type { WinMethod } from '@/domain/winMethods';
 import type { AdminOverview, AdminProfile } from '@/data/adminRepository';
 
 // Datos estáticos del muestrario: no se guardan ni salen de esta página.
@@ -131,6 +132,29 @@ const showcaseDecks = [
   { name: 'Goblins', url: '', commander: 'Krenko, Mob Boss', colors: 'R' },
   { name: 'Dragones', url: '', commander: 'The Ur-Dragon', colors: 'WUBRG' },
 ];
+/** Cómo ganó el ganador de cada mesa de ejemplo (regla "Forma de victoria"). */
+const showcaseWinMethods: Record<string, WinMethod> = {
+  'pod-complete': 'combo',
+  'pod-r1-b': 'combat',
+  'full-2-a': 'combo',
+  'full-2-b': 'poison',
+  'full-3-a': 'combo',
+  'full-3-b': 'noncombat',
+};
+const withWinMethods = (tournament: Tournament): Tournament => ({
+  ...tournament,
+  tracksWinMethod: true,
+  rounds: tournament.rounds.map((round) => ({
+    ...round,
+    pods: round.pods.map((pod) => ({
+      ...pod,
+      results: pod.results?.map((result) =>
+        result.outcome === 'win' ? { ...result, winMethod: showcaseWinMethods[pod.id] } : result,
+      ),
+    })),
+  })),
+});
+
 /** Los tres primeros jugadores eligen mazo, para las estadísticas por comandante. */
 const withDecks = (tournament: Tournament): Tournament => ({
   ...tournament,
@@ -143,19 +167,23 @@ const withDecks = (tournament: Tournament): Tournament => ({
 export const showcaseOrganizerTournaments: Tournament[] = [
   showcaseTournament,
   { ...showcaseTournament, id: 'tournament-pauper', name: 'Liga Pauper', format: 'Pauper' },
-  withDecks({
-    ...showcaseTournament,
-    id: 'tournament-old',
-    name: 'Copa de octubre',
-    status: 'finalizado',
-  }),
-  withDecks({
-    ...showcaseTournament,
-    id: 'tournament-modern',
-    name: 'Modern Night',
-    format: 'Modern',
-    status: 'finalizado',
-  }),
+  withWinMethods(
+    withDecks({
+      ...showcaseTournament,
+      id: 'tournament-old',
+      name: 'Copa de octubre',
+      status: 'finalizado',
+    }),
+  ),
+  withWinMethods(
+    withDecks({
+      ...showcaseTournament,
+      id: 'tournament-modern',
+      name: 'Modern Night',
+      format: 'Modern',
+      status: 'finalizado',
+    }),
+  ),
 ];
 export const showcaseStatistics = tournamentStatistics(showcaseTournament);
 type Line = [string, number, number, 'win' | 'loss' | 'draw'];
@@ -173,7 +201,7 @@ const completedPod = (id: string, number: number, lines: Line[], finishedAt?: st
 });
 
 // Una noche de tres rondas: suficiente para que casi todos los récords tengan dueño.
-export const showcaseFullStatistics = tournamentStatistics({
+const showcaseFullTournament: Tournament = withWinMethods({
   ...showcaseTournament,
   rounds: [
     roundCompleted,
@@ -241,11 +269,18 @@ export const showcaseFullStatistics = tournamentStatistics({
     },
   ],
 });
+export const showcaseFullStatistics = tournamentStatistics(showcaseFullTournament);
+export const showcaseWinMethodStatistics = winMethodStatistics(showcaseFullTournament);
 export const showcaseEmptyStatistics = tournamentStatistics({ ...showcaseTournament, rounds: [] });
 export const showcaseJoinPreview = { token: 'k7q2m9xa4p', code: 'K7Q2M9' };
 
 export const showcasePlayerStatistics: PlayerStatisticsData = {
   winTimes: { timedWins: 5, averageSeconds: 2320, fastestSeconds: 1880 },
+  winMethods: [
+    { method: 'combo', wins: 4, averageSeconds: 2210 },
+    { method: 'combat', wins: 2, averageSeconds: 2680 },
+    { method: 'noncombat', wins: 1 },
+  ],
   statistics: {
     tournamentsPlayed: 4,
     roundsPlayed: 12,

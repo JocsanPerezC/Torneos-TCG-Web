@@ -243,3 +243,30 @@
   height: 38rem;
   min-height: 0;
 }
+/* Maqueta de reglas de la casa: formulario y mesa lado a lado. */
+.house-rules-mock {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: 1.25rem;
+}
+.house-rules-mock .new-tournament-form__section {
+  padding-top: 0;
+  border-top: 0;
+}
+.house-rules-table__public {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin: 0.9rem 0 0;
+  color: var(--ink-soft);
+  font-size: var(--app-text-sm);
+}
+.house-rules-table__public b {
+  color: var(--foreground);
+}
+@media (max-width: 1100px) {
+  .house-rules-mock {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

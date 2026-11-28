@@ -1,4 +1,4 @@
-import { tournamentStatistics } from '@/domain/statistics';
+import { tournamentStatistics, winMethodStatistics } from '@/domain/statistics';
 import { BattleLedger } from '@/features/tournaments/components/BattleLedger';
 
 import { Current } from '@/features/tournaments/currentTournament';
@@ -8,6 +8,7 @@ export function Statistics() {
   return (
     <BattleLedger
       statistics={tournamentStatistics(tournament)}
+      winMethods={winMethodStatistics(tournament)}
       tracksKills={tournament.tracksKills !== false}
       tracksFirstBlood={tournament.tracksFirstBlood === true}
     />

@@ -467,6 +467,113 @@
 .battle-section {
   margin-top: 1.75rem;
 }
+/* Forma de victoria: barras por forma (bitácora, organizador y jugador). Dorado de la victoria. */
+.win-method-bars {
+  display: grid;
+  gap: 0.55rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.win-method-bars li {
+  display: grid;
+  grid-template-columns: minmax(8.5rem, 13rem) minmax(0, 1fr) 2rem 5.5rem;
+  align-items: center;
+  gap: 0.65rem;
+  font-size: var(--app-text-sm);
+}
+.win-method-bars__label {
+  display: inline-flex;
+  min-width: 0;
+  align-items: center;
+  gap: 0.4rem;
+  color: var(--foreground);
+  font-weight: 700;
+}
+.win-method-bars__label svg {
+  width: 1rem;
+  height: 1rem;
+  flex: none;
+  color: #8a5f00;
+}
+.win-method-bars__track {
+  height: 0.75rem;
+  overflow: hidden;
+  border: 1px solid #d9c08a;
+  border-radius: var(--app-radius-pill);
+  background: #fffaf0;
+}
+.win-method-bars__track > span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: #e0a526;
+}
+.win-method-bars strong {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.win-method-bars small {
+  color: var(--ink-soft);
+  font-size: var(--app-text-xs);
+  font-variant-numeric: tabular-nums;
+}
+.battle-win-methods {
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+  align-items: start;
+  gap: 1rem 1.75rem;
+  border-color: #b07a00;
+  background: #fffdf5;
+}
+.battle-win-methods .battle-note__stamp {
+  grid-column: 1 / -1;
+  color: #8a5f00;
+}
+.battle-win-methods__facts {
+  display: grid;
+  gap: 0.85rem;
+  margin: 0;
+}
+.battle-win-methods__facts dt {
+  color: #8a5f00;
+  font-size: var(--app-text-xs);
+  font-weight: 700;
+}
+.battle-win-methods__facts dd {
+  margin: 0.15rem 0 0;
+  color: var(--foreground);
+  font-size: var(--app-text-sm);
+  line-height: 1.4;
+}
+@media (max-width: 760px) {
+  .battle-win-methods {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+/* En pantallas angostas: nombre y cantidad arriba; la barra y el promedio debajo. */
+@media (max-width: 560px) {
+  .win-method-bars li {
+    grid-template-areas:
+      'label count'
+      'track average';
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 0.25rem 0.65rem;
+  }
+  .win-method-bars__label {
+    grid-area: label;
+  }
+  .win-method-bars__track {
+    grid-area: track;
+  }
+  .win-method-bars strong {
+    grid-area: count;
+  }
+  .win-method-bars small {
+    grid-area: average;
+    text-align: right;
+  }
+}
 .battle-section > h3,
 .battle-unsettled > h3 {
   margin: 0 0 0.85rem;

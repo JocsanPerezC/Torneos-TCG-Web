@@ -1,3 +1,5 @@
+import type { WinMethod } from '@/domain/winMethods';
+
 export type TournamentStatus = 'activo' | 'finalizado';
 export type RoundStatus = 'borrador' | 'activa' | 'completada';
 export type ResultOutcome = 'win' | 'loss' | 'draw';
@@ -26,6 +28,8 @@ export interface Result {
   kills: number;
   firstBlood?: boolean;
   outcome?: ResultOutcome;
+  /** Cómo ganó, solo en el resultado del ganador y si el torneo registra la forma de victoria. */
+  winMethod?: WinMethod;
 }
 export interface Pod {
   id: string;
@@ -61,6 +65,10 @@ export interface Tournament {
   tracksKills?: boolean;
   /** Permite marcar una sola primera sangre por mesa. */
   tracksFirstBlood?: boolean;
+  /** Registra cómo ganó el ganador de cada mesa. Sin definir: la base aún no tiene la columna. */
+  tracksWinMethod?: boolean;
+  /** Formas de victoria que se ofrecen en la mesa (al menos una). */
+  winMethods?: WinMethod[];
   players: Player[];
   rounds: Round[];
   createdAt: string;

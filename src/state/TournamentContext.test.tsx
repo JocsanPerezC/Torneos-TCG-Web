@@ -93,4 +93,54 @@ describe('TournamentProvider en modo demo', () => {
       }),
     );
   });
+
+  it('guarda la forma de victoria solo en el ganador y si está habilitada', () => {
+    const players = ['a', 'b', 'c'].map((id) => ({ id, name: id, active: true, tieBreaker: 0 }));
+    const pod = { id: 'pod', number: 1, playerIds: ['a', 'b', 'c'] };
+    localStorage.setItem(
+      storageKey,
+      JSON.stringify([
+        {
+          id: 'casa',
+          ownerId: 'owner',
+          name: 'Reglas de la casa',
+          format: 'Commander',
+          information: '',
+          plannedRounds: 3,
+          status: 'activo',
+          isPublic: true,
+          publicSlug: 'casa',
+          maxPlayers: 32,
+          maxTables: 8,
+          tracksKills: true,
+          tracksWinMethod: true,
+          winMethods: ['combo', 'poison'],
+          players,
+          rounds: [{ id: 'r1', number: 1, status: 'activa', seed: 1, pods: [pod] }],
+          createdAt: '',
+        },
+      ]),
+    );
+    const store = setup();
+    const save = (winMethod: 'combo' | 'combat') =>
+      act(() => {
+        store().savePod('casa', 'r1', 'pod', {
+          ...pod,
+          results: [
+            { playerId: 'a', points: 3, kills: 0, outcome: 'win', winMethod },
+            { playerId: 'b', points: 0, kills: 0, outcome: 'loss', winMethod: 'combo' },
+            { playerId: 'c', points: 0, kills: 0, outcome: 'loss' },
+          ],
+        });
+      });
+    const results = () =>
+      store().tournaments.find((item) => item.id === 'casa')!.rounds[0].pods[0].results!;
+
+    save('combo');
+    expect(results().map((result) => result.winMethod)).toEqual(['combo', undefined, undefined]);
+
+    // "Combate" no está entre las formas habilitadas del torneo: no se guarda.
+    save('combat');
+    expect(results()[0].winMethod).toBeUndefined();
+  });
 });

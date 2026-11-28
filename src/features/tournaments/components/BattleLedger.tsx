@@ -9,7 +9,9 @@ import {
   type RecordKey,
   type TableHighlight,
   type TournamentStatistics,
+  type WinMethodStatistics,
 } from '@/domain/statistics';
+import { WinMethodBreakdown } from '@/features/tournaments/components/WinMethodBreakdown';
 import type { Player } from '@/domain/types';
 import { formatDuration } from '@/domain/timing';
 import {
@@ -27,6 +29,8 @@ interface BattleLedgerProps {
   statistics: TournamentStatistics;
   tracksKills?: boolean;
   tracksFirstBlood?: boolean;
+  /** "Así se ganó el torneo": solo se muestra si hay victorias con la forma anotada. */
+  winMethods?: WinMethodStatistics;
 }
 
 /** Columnas (de 6) para que cada fila de tarjetas cierre sin huecos. */
@@ -105,6 +109,7 @@ export function BattleLedger({
   statistics,
   tracksKills = true,
   tracksFirstBlood = false,
+  winMethods,
 }: BattleLedgerProps) {
   const { t, i18n } = useTranslation();
   const list = new Intl.ListFormat(i18n.language, { type: 'conjunction' });
@@ -294,6 +299,66 @@ export function BattleLedger({
                   );
                 })}
               </div>
+            </section>
+          )}
+
+          {winMethods && winMethods.total > 0 && (
+            <section className="battle-section" aria-labelledby="battle-win-methods-title">
+              <h3 id="battle-win-methods-title">{t('app.statistics.winMethods.title')}</h3>
+              <article className="battle-note battle-win-methods">
+                <div className="battle-note__stamp">
+                  {t('app.statistics.winMethods.stamp', { count: winMethods.total })}
+                </div>
+                <WinMethodBreakdown methods={winMethods.methods} />
+                {(winMethods.specialists.length > 0 ||
+                  winMethods.fastest ||
+                  winMethods.rare.length > 0) && (
+                  <dl className="battle-win-methods__facts">
+                    {winMethods.specialists.length > 0 && (
+                      <div>
+                        <dt>{t('app.statistics.winMethods.specialist')}</dt>
+                        {winMethods.specialists.map(({ player, method }) => (
+                          <dd key={`${player.id}-${method}`}>
+                            {t('app.statistics.winMethods.specialistValue', {
+                              name: player.name,
+                              count: winMethods.specialistValue,
+                              by: t(`app.winMethods.by.${method}`),
+                            })}
+                          </dd>
+                        ))}
+                      </div>
+                    )}
+                    {winMethods.fastest && (
+                      <div>
+                        <dt>{t('app.statistics.winMethods.fastest')}</dt>
+                        <dd>
+                          {t('app.statistics.winMethods.fastestValue', {
+                            by: t(`app.winMethods.by.${winMethods.fastest.method}`),
+                            time: formatDuration(winMethods.fastest.averageSeconds * 1000),
+                          })}
+                        </dd>
+                      </div>
+                    )}
+                    {winMethods.rare.length > 0 && (
+                      <div>
+                        <dt>{t('app.statistics.winMethods.rare')}</dt>
+                        {winMethods.rare.map((entry) => (
+                          <dd key={entry.method}>
+                            {t('app.statistics.winMethods.rareValue', {
+                              by: t(`app.winMethods.by.${entry.method}`),
+                              name: entry.player.name,
+                              table: t('app.statistics.tableLabel', {
+                                table: entry.tableNumber,
+                                round: entry.roundNumber,
+                              }),
+                            })}
+                          </dd>
+                        ))}
+                      </div>
+                    )}
+                  </dl>
+                )}
+              </article>
             </section>
           )}
 

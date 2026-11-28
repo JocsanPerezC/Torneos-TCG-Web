@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import { TournamentContext, type TournamentStore } from '@/state/TournamentContext';
 import { PodCard } from '@/features/tournaments/components/PodCard';
@@ -46,5 +46,76 @@ describe('PodCard', () => {
     expect(screen.getAllByText(i18n.t('app.common.kills'))).toHaveLength(3);
     expect(screen.getAllByText(i18n.t('app.common.firstBlood'))).toHaveLength(3);
     expect(screen.getAllByText(i18n.t('app.common.yes'))).toHaveLength(1);
+  });
+
+  it('muestra cómo ganó el ganador en la mesa guardada', () => {
+    render(
+      <TournamentContext.Provider value={{ savePod: vi.fn() } as unknown as TournamentStore}>
+        <PodCard
+          tournamentId="tournament"
+          roundId="round"
+          pod={{
+            ...pod,
+            results: pod.results.map((result) =>
+              result.outcome === 'win' ? { ...result, winMethod: 'combo' as const } : result,
+            ),
+          }}
+          names={{ a: 'Ana', b: 'Bruno', c: 'Carla' }}
+          readOnly
+          editable={false}
+          winMethods={['combat', 'combo']}
+        />
+      </TournamentContext.Provider>,
+    );
+
+    expect(screen.getByText(i18n.t('app.winMethods.combo'))).toBeInTheDocument();
+  });
+
+  it('pregunta cómo ganó y guarda la forma solo en el ganador', () => {
+    const savePod = vi.fn(() => undefined);
+    render(
+      <TournamentContext.Provider value={{ savePod } as unknown as TournamentStore}>
+        <PodCard
+          tournamentId="tournament"
+          roundId="round"
+          pod={pod}
+          names={{ a: 'Ana', b: 'Bruno', c: 'Carla' }}
+          readOnly={false}
+          editable
+          winMethods={['combat', 'combo']}
+        />
+      </TournamentContext.Provider>,
+    );
+
+    expect(
+      screen.getByText(i18n.t('app.winMethods.question', { name: 'Ana' })),
+    ).toBeInTheDocument();
+    fireEvent.click(screen.getByLabelText(i18n.t('app.winMethods.combo')));
+    fireEvent.submit(screen.getByText(i18n.t('app.tournament.registerResults')).closest('form')!);
+
+    const saved = (savePod.mock.calls[0] as unknown[])[3] as {
+      results: { playerId: string; winMethod?: string }[];
+    };
+    expect(saved.results.find((result) => result.playerId === 'a')?.winMethod).toBe('combo');
+    expect(saved.results.find((result) => result.playerId === 'b')?.winMethod).toBeUndefined();
+  });
+
+  it('no pregunta cómo ganó si el torneo no lo registra', () => {
+    render(
+      <TournamentContext.Provider value={{ savePod: vi.fn() } as unknown as TournamentStore}>
+        <PodCard
+          tournamentId="tournament"
+          roundId="round"
+          pod={pod}
+          names={{ a: 'Ana', b: 'Bruno', c: 'Carla' }}
+          readOnly={false}
+          editable
+        />
+      </TournamentContext.Provider>,
+    );
+
+    expect(
+      screen.queryByText(i18n.t('app.winMethods.question', { name: 'Ana' })),
+    ).not.toBeInTheDocument();
   });
 });

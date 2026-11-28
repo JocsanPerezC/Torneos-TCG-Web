@@ -1,6 +1,6 @@
 import { useParams } from 'react-router-dom';
 import { useState, type FormEvent } from 'react';
-import { CircleAlert, Droplets, Minus, Plus, Swords } from 'lucide-react';
+import { CircleAlert, Minus, Plus } from 'lucide-react';
 import { useTournaments } from '@/state/TournamentContext';
 import { Button } from '@/components/ui/button';
 import { showToast } from '@/components/ui/toast';
@@ -8,6 +8,11 @@ import { TournamentJoinLink } from '@/features/tournaments/components/Tournament
 import { Notice } from '@/components/feedback/Notice';
 import { ConfirmModal } from '@/components/feedback/ConfirmModal';
 import i18n from '@/i18n';
+import {
+  HouseRulesFields,
+  type HouseRules,
+} from '@/features/tournaments/components/HouseRulesFields';
+import { enabledWinMethods } from '@/domain/winMethods';
 
 import { Current } from '@/features/tournaments/currentTournament';
 import { field, primary } from '@/components/ui/classes';
@@ -23,6 +28,12 @@ export function Settings() {
   const [rounds, setRounds] = useState(String(tournament.plannedRounds));
   const [maxPlayers, setMaxPlayers] = useState(String(tournament.maxPlayers));
   const [maxTables, setMaxTables] = useState(String(tournament.maxTables));
+  const [rules, setRules] = useState<HouseRules>({
+    tracksKills: tournament.tracksKills !== false,
+    tracksFirstBlood: tournament.tracksFirstBlood === true,
+    tracksWinMethod: tournament.tracksWinMethod === true,
+    winMethods: enabledWinMethods(tournament.winMethods),
+  });
   const limits = {
     rounds: Math.max(1, tournament.rounds.length),
     maxPlayers: Math.max(3, tournament.players.length),
@@ -105,8 +116,12 @@ export function Settings() {
       plannedRounds,
       maxPlayers,
       maxTables,
-      tracksKills: form.get('tracksKills') === 'on',
-      tracksFirstBlood: form.get('tracksFirstBlood') === 'on',
+      tracksKills: rules.tracksKills,
+      tracksFirstBlood: rules.tracksFirstBlood,
+      // Apagada solo se envía si la base ya conoce la columna (ver winMethodColumns).
+      ...(rules.tracksWinMethod || tournament.tracksWinMethod !== undefined
+        ? { tracksWinMethod: rules.tracksWinMethod, winMethods: rules.winMethods }
+        : {}),
       isPublic: true,
     });
     setMessage('');
@@ -145,32 +160,7 @@ export function Settings() {
           <fieldset className="settings-desk__rules" disabled={tournament.status === 'finalizado'}>
             <legend>{i18n.t('app.createTournament.gameRules')}</legend>
             <p>{i18n.t('app.createTournament.gameRulesHelp')}</p>
-            <div className="settings-desk__switches">
-              <label className="tournament-rule tournament-rule--kills">
-                <span className="tournament-rule__copy">
-                  <Swords aria-hidden />
-                  <strong>{i18n.t('app.common.kills')}</strong>
-                </span>
-                <input
-                  type="checkbox"
-                  role="switch"
-                  name="tracksKills"
-                  defaultChecked={tournament.tracksKills !== false}
-                />
-              </label>
-              <label className="tournament-rule tournament-rule--first-blood">
-                <span className="tournament-rule__copy">
-                  <Droplets aria-hidden />
-                  <strong>{i18n.t('app.common.firstBlood')}</strong>
-                </span>
-                <input
-                  type="checkbox"
-                  role="switch"
-                  name="tracksFirstBlood"
-                  defaultChecked={tournament.tracksFirstBlood === true}
-                />
-              </label>
-            </div>
+            <HouseRulesFields value={rules} onChange={setRules} />
             <p className="settings-desk__hint">{i18n.t('app.tournament.pointsManual')}</p>
           </fieldset>
           <div className="settings-desk__actions">

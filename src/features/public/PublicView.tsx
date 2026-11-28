@@ -5,7 +5,7 @@ import { useAuth } from '@/state/AuthContext';
 import { loadPublicTournament } from '@/data/tournamentRepository';
 import type { Tournament } from '@/domain/types';
 import { ArrowLeft } from 'lucide-react';
-import { tournamentStatistics } from '@/domain/statistics';
+import { tournamentStatistics, winMethodStatistics } from '@/domain/statistics';
 import { standings } from '@/domain/scoring';
 import { formatDuration, podDuration } from '@/domain/timing';
 import { BattleLedger } from '@/features/tournaments/components/BattleLedger';
@@ -15,6 +15,7 @@ import { outcomeLabel } from '@/features/tournaments/components/outcomeLabel';
 import { Avatar } from '@/components/ui/Avatar';
 import { Skeleton, SkeletonRegion } from '@/components/feedback/Skeleton';
 import { StandingsPodium } from '@/features/tournaments/components/StandingsPodium';
+import { WinMethodTag } from '@/features/tournaments/components/WinMethodField';
 import i18n from '@/i18n';
 
 export function PublicView() {
@@ -173,6 +174,9 @@ export function PublicView() {
                                 >
                                   {outcomeLabel(result.outcome)}
                                 </i>
+                                {tournament.tracksWinMethod &&
+                                  result.outcome === 'win' &&
+                                  result.winMethod && <WinMethodTag method={result.winMethod} />}
                               </>
                             ) : (
                               <i className="public-outcome public-outcome--pending">
@@ -265,6 +269,7 @@ export function PublicView() {
           <section className="public-scoreboard__statistics">
             <BattleLedger
               statistics={tournamentStatistics(tournament)}
+              winMethods={winMethodStatistics(tournament)}
               tracksKills={tracksKills}
               tracksFirstBlood={tracksFirstBlood}
             />

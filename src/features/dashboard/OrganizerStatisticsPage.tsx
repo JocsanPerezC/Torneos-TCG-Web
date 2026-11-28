@@ -1,4 +1,6 @@
 import { Link } from 'react-router-dom';
+import { WinMethodBreakdown } from '@/features/tournaments/components/WinMethodBreakdown';
+import { WinMethodTag } from '@/features/tournaments/components/WinMethodField';
 import { BarChart3, ChevronRight } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '@/state/AuthContext';
@@ -237,6 +239,60 @@ export function OrganizerStatisticsLedger({ tournaments }: { tournaments: Tourna
               </li>
             ))}
           </ol>
+        )}
+      </section>
+
+      <section className="player-history" aria-labelledby="organizer-win-methods-title">
+        <h2 id="organizer-win-methods-title">{t('app.organizerStatistics.winMethods')}</h2>
+        <p className="organizer-statistics__help">{t('app.organizerStatistics.winMethodsHelp')}</p>
+        {stats.winMethods.length === 0 ? (
+          <p className="organizer-statistics__empty">
+            {t('app.organizerStatistics.winMethodsEmpty')}
+          </p>
+        ) : (
+          <div className="organizer-statistics__methods">
+            <WinMethodBreakdown methods={stats.winMethods} />
+          </div>
+        )}
+        {stats.commanderWinMethods.length > 0 && (
+          <>
+            <h3 className="organizer-statistics__subtitle">
+              {t('app.organizerStatistics.commanderMethods')}
+            </h3>
+            <ol>
+              {stats.commanderWinMethods.map((commander) => (
+                <li key={commander.name}>
+                  <div className="player-history__row">
+                    <span className="player-history__position organizer-statistics__art">
+                      {commander.image ? (
+                        <img src={commander.image} alt="" loading="lazy" />
+                      ) : (
+                        <ColorPips colors={commander.colors} />
+                      )}
+                    </span>
+                    <span className="player-history__name">
+                      <strong>{commander.name}</strong>
+                      <small>
+                        {t('app.organizerStatistics.commanderMethodValue', {
+                          wins: commander.wins,
+                          count: commander.total,
+                          by: t(`app.winMethods.by.${commander.method}`),
+                        })}
+                      </small>
+                    </span>
+                    <WinMethodTag method={commander.method} />
+                    <span className="player-history__points">
+                      <strong>
+                        {commander.wins}/{commander.total}
+                      </strong>
+                      <small>{t('app.winMethods.winsUnit', { count: commander.total })}</small>
+                    </span>
+                    <span aria-hidden="true" />
+                  </div>
+                </li>
+              ))}
+            </ol>
+          </>
         )}
       </section>
     </section>

@@ -1,4 +1,5 @@
 import { Link, useParams } from 'react-router-dom';
+import { enabledWinMethods } from '@/domain/winMethods';
 import { useEffect, useRef, useState } from 'react';
 import { useTournaments } from '@/state/TournamentContext';
 import type { Tournament } from '@/domain/types';
@@ -273,6 +274,9 @@ export function Rounds() {
                   roundStartedAt={selectedRound.startedAt}
                   tracksKills={tournament.tracksKills !== false}
                   tracksFirstBlood={tournament.tracksFirstBlood === true}
+                  winMethods={
+                    tournament.tracksWinMethod ? enabledWinMethods(tournament.winMethods) : []
+                  }
                 />
               ),
             )}

@@ -72,6 +72,7 @@ import {
   roundDraft,
   showcaseEmptyStatistics,
   showcaseFullStatistics,
+  showcaseWinMethodStatistics,
   showcaseJoinPreview,
   showcaseNames,
   showcaseOrganizerTournaments,
@@ -455,7 +456,10 @@ export function StatisticsSection() {
         <p className="showcase-note">{t('app.showcase.arrowNote')}</p>
       </Variant>
       <Variant label={`BattleLedger · ${t('app.showcase.complete')}`}>
-        <BattleLedger statistics={showcaseFullStatistics} />
+        <BattleLedger
+          statistics={showcaseFullStatistics}
+          winMethods={showcaseWinMethodStatistics}
+        />
       </Variant>
       <Variant label={`BattleLedger · ${t('app.common.round', { number: 1 })}`}>
         <BattleLedger statistics={showcaseStatistics} />

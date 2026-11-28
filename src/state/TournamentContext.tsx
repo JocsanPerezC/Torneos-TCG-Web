@@ -32,10 +32,18 @@ import {
   persistTournamentSnapshot,
   removeRemotePlayer,
 } from '@/data/tournamentRepository';
+import { enabledWinMethods } from '@/domain/winMethods';
 
 type CreateInput = Pick<
   Tournament,
-  'name' | 'format' | 'plannedRounds' | 'isPublic' | 'tracksKills' | 'tracksFirstBlood'
+  | 'name'
+  | 'format'
+  | 'plannedRounds'
+  | 'isPublic'
+  | 'tracksKills'
+  | 'tracksFirstBlood'
+  | 'tracksWinMethod'
+  | 'winMethods'
 > &
   Partial<Pick<Tournament, 'maxPlayers' | 'maxTables'>> & {
     /** Nombres de jugadores manuales que se inscriben al crearlo (p. ej. al repetir un torneo). */
@@ -206,6 +214,11 @@ export function TournamentProvider({ children }: { children: ReactNode }) {
           maxTables: input.maxTables ?? 8,
           tracksKills: input.tracksKills ?? true,
           tracksFirstBlood: input.tracksFirstBlood ?? false,
+          // Solo se guarda encendida: apagada coincide con el default de la base y así crear
+          // torneos no depende de que la migración de forma de victoria esté aplicada.
+          ...(input.tracksWinMethod
+            ? { tracksWinMethod: true, winMethods: enabledWinMethods(input.winMethods) }
+            : {}),
           status: 'activo',
           publicSlug: uid().replaceAll('-', ''),
           players: [],
@@ -490,11 +503,28 @@ export function TournamentProvider({ children }: { children: ReactNode }) {
             }
             // La primera vez que la mesa queda completa se anota la hora; si el organizador ya
             // la corrigió (o se guardó antes), se respeta.
-            round.pods[index] = { ...pod, finishedAt: pod.finishedAt ?? new Date().toISOString() };
+            const winMethods = t.tracksWinMethod ? enabledWinMethods(t.winMethods) : [];
+            round.pods[index] = {
+              ...pod,
+              finishedAt: pod.finishedAt ?? new Date().toISOString(),
+              // La forma de victoria solo queda en el ganador y si es una de las habilitadas.
+              results: pod.results?.map((result) => ({
+                ...result,
+                winMethod:
+                  result.outcome === 'win' &&
+                  result.winMethod &&
+                  winMethods.includes(result.winMethod)
+                    ? result.winMethod
+                    : undefined,
+              })),
+            };
           },
           (t) => {
             const round = t.rounds.find((r) => r.id === roundId)!;
-            return persistPod(round.pods.find((p) => p.id === podId)!);
+            return persistPod(
+              round.pods.find((p) => p.id === podId)!,
+              t.tracksWinMethod !== undefined,
+            );
           },
         );
         return (

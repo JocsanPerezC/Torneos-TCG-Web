@@ -1,5 +1,6 @@
 import { supabase } from '@/lib/supabase';
 import type { Pod, ResultOutcome, Tournament } from '@/domain/types';
+import { enabledWinMethods, isWinMethod } from '@/domain/winMethods';
 
 type Row = Record<string, unknown>;
 const asArray = (value: unknown) => (Array.isArray(value) ? (value as Row[]) : []);
@@ -20,6 +21,12 @@ const mapTournament = (row: Row): Tournament => {
     maxTables: Number(row.max_tables ?? 8),
     tracksKills: Boolean(row.tracks_kills ?? true),
     tracksFirstBlood: Boolean(row.tracks_first_blood ?? false),
+    // Sin la migración de forma de victoria las columnas no existen: queda sin definir.
+    tracksWinMethod:
+      row.tracks_win_method === undefined ? undefined : Boolean(row.tracks_win_method),
+    winMethods: Array.isArray(row.win_methods)
+      ? enabledWinMethods(row.win_methods.map(String))
+      : undefined,
     createdAt: String(row.created_at),
     players: asArray(row.players).map((p) => ({
       id: String(p.id),
@@ -58,12 +65,22 @@ const mapTournament = (row: Row): Tournament => {
             kills: Number(result.kills),
             firstBlood: Boolean(result.first_blood),
             outcome: asOutcome(result.outcome),
+            winMethod: isWinMethod(result.win_method) ? result.win_method : undefined,
           })),
         })),
       }))
       .sort((a, b) => a.number - b.number),
   };
 };
+/**
+ * Columnas de la forma de victoria. Solo se envían si el torneo ya las conoce: así, crear o
+ * editar torneos sigue funcionando aunque la migración todavía no esté aplicada.
+ */
+const winMethodColumns = (t: Tournament) =>
+  t.tracksWinMethod === undefined
+    ? {}
+    : { tracks_win_method: t.tracksWinMethod, win_methods: enabledWinMethods(t.winMethods) };
+
 function client() {
   if (!supabase) throw new Error('Supabase no está configurado.');
   return supabase;
@@ -107,6 +124,7 @@ export async function insertTournament(t: Tournament) {
       max_tables: t.maxTables,
       tracks_kills: t.tracksKills ?? true,
       tracks_first_blood: t.tracksFirstBlood ?? false,
+      ...winMethodColumns(t),
     });
   if (error) throw error;
 }
@@ -124,6 +142,7 @@ export async function persistTournament(t: Tournament) {
       max_tables: t.maxTables,
       tracks_kills: t.tracksKills ?? true,
       tracks_first_blood: t.tracksFirstBlood ?? false,
+      ...winMethodColumns(t),
     })
     .eq('id', t.id);
   if (error) throw error;
@@ -192,7 +211,14 @@ export async function persistRound(round: Tournament['rounds'][number]) {
     .eq('id', round.id);
   if (error) throw error;
 }
-export async function persistPod(pod: Pod) {
+/**
+ * `withWinMethod`: el torneo ya tiene la columna (migración aplicada). Así también se puede
+ * borrar una forma de victoria guardada; sin la columna, no se envía.
+ */
+export async function persistPod(
+  pod: Pod,
+  withWinMethod = pod.results?.some((r) => r.winMethod) ?? false,
+) {
   const db = client();
   const { error } = await db
     .from('pods')
@@ -208,6 +234,7 @@ export async function persistPod(pod: Pod) {
         kills: r.kills,
         first_blood: r.firstBlood ?? false,
         outcome: r.outcome ?? null,
+        ...(withWinMethod ? { win_method: r.winMethod ?? null } : {}),
       })),
       { onConflict: 'pod_id,player_id' },
     );

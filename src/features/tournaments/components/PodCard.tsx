@@ -1,7 +1,10 @@
 import { formatDuration, parseDuration, podDuration } from '@/domain/timing';
 import { useEffect, useRef, useState, type FormEvent } from 'react';
+import { Droplets } from 'lucide-react';
 import { useTournaments } from '@/state/TournamentContext';
-import type { Pod } from '@/domain/types';
+import type { Pod, ResultOutcome } from '@/domain/types';
+import { isWinMethod, type WinMethod } from '@/domain/winMethods';
+import { WinMethodField, WinMethodTag } from '@/features/tournaments/components/WinMethodField';
 import { Button } from '@/components/ui/button';
 import { showToast } from '@/components/ui/toast';
 import { OutcomeButtons } from '@/features/tournaments/components/OutcomeButtons';
@@ -19,6 +22,7 @@ export function PodCard({
   roundStartedAt,
   tracksKills = true,
   tracksFirstBlood = false,
+  winMethods = [],
 }: {
   tournamentId: string;
   roundId: string;
@@ -30,11 +34,19 @@ export function PodCard({
   roundStartedAt?: string;
   tracksKills?: boolean;
   tracksFirstBlood?: boolean;
+  /** Formas de victoria habilitadas; vacío si el torneo no registra la forma de victoria. */
+  winMethods?: WinMethod[];
 }) {
   const { savePod } = useTournaments();
   const [savedFeedback, setSavedFeedback] = useState(false);
   const [timeError, setTimeError] = useState(false);
   const duration = podDuration({ startedAt: roundStartedAt }, pod);
+  // Resultados elegidos en la mesa: deciden a quién se le pregunta cómo ganó.
+  const [outcomes, setOutcomes] = useState<Record<string, ResultOutcome | undefined>>(() =>
+    Object.fromEntries((pod.results ?? []).map((result) => [result.playerId, result.outcome])),
+  );
+  const winners = pod.playerIds.filter((playerId) => outcomes[playerId] === 'win');
+  const savedWinMethod = pod.results?.find((result) => result.outcome === 'win')?.winMethod;
   const savedFeedbackTimer = useRef<number | undefined>(undefined);
   useEffect(
     () => () => {
@@ -71,6 +83,10 @@ export function PodCard({
           firstBlood: tracksFirstBlood && form.get('firstBlood') === playerId,
           outcome:
             outcome === 'win' || outcome === 'loss' || outcome === 'draw' ? outcome : undefined,
+          winMethod:
+            outcome === 'win' && isWinMethod(form.get('winMethod'))
+              ? (form.get('winMethod') as WinMethod)
+              : undefined,
         };
       }),
     };
@@ -103,7 +119,12 @@ export function PodCard({
             const result = pod.results?.find((item) => item.playerId === playerId);
             return (
               <section className="pod-entry" key={playerId}>
-                <h5>{names[playerId]}</h5>
+                <h5>
+                  {names[playerId]}
+                  {winMethods.length > 0 && result?.outcome === 'win' && result.winMethod && (
+                    <WinMethodTag method={result.winMethod} />
+                  )}
+                </h5>
                 {result ? (
                   <div
                     className={`pod-entry__metrics ${
@@ -149,6 +170,9 @@ export function PodCard({
                   <OutcomeButtons
                     playerId={playerId}
                     outcome={pod.results?.find((result) => result.playerId === playerId)?.outcome}
+                    onChange={(next) =>
+                      setOutcomes((current) => ({ ...current, [playerId]: next }))
+                    }
                   />
                 </div>
                 <div
@@ -187,6 +211,7 @@ export function PodCard({
                   )}
                   {tracksFirstBlood && (
                     <label className="pod-first-blood">
+                      {i18n.t('app.common.firstBlood')}
                       <span className="pod-first-blood__control">
                         <input
                           type="radio"
@@ -200,7 +225,10 @@ export function PodCard({
                           })}
                           className="pod-first-blood__input"
                         />
-                        <span>{i18n.t('app.common.firstBlood')}</span>
+                        <Droplets aria-hidden />
+                        {/* El texto sigue al radio por CSS: solo una persona por mesa dice "Sí". */}
+                        <span className="pod-first-blood__no">{i18n.t('app.common.no')}</span>
+                        <span className="pod-first-blood__yes">{i18n.t('app.common.yes')}</span>
                       </span>
                     </label>
                   )}
@@ -208,6 +236,14 @@ export function PodCard({
               </section>
             ))}
           </div>
+          {winMethods.length > 0 && winners.length === 1 && (
+            <WinMethodField
+              key={winners[0]}
+              winnerName={names[winners[0]]}
+              methods={winMethods}
+              defaultValue={savedWinMethod}
+            />
+          )}
           {roundStartedAt && (
             <div>
               <label className="block text-sm font-medium">
