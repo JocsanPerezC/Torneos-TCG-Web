@@ -4,6 +4,7 @@ import { Avatar } from '@/components/ui/Avatar';
 import { Button } from '@/components/ui/button';
 import {
   accessOrigin,
+  storedLabel,
   displayDate,
   displayDateTime,
   roleLabel,
@@ -118,7 +119,7 @@ export function AdminAccountsTable({
                   className="admin-muted max-w-64 truncate"
                   title={
                     isSuperAdmin && lastAccess
-                      ? `${accessOrigin(lastAccess)} · ${lastAccess.deviceType}`
+                      ? `${accessOrigin(lastAccess)} · ${storedLabel(lastAccess.deviceType)}`
                       : originText
                   }
                 >

@@ -19,8 +19,28 @@ export const displayDateTime = (value: string) => {
         timeStyle: 'short',
       }).format(date);
 };
+/**
+ * La Edge Function guarda el dispositivo y los "no disponible" en español (admin-users,
+ * describeUserAgent): se traducen al mostrarlos. Los navegadores y sistemas conocidos son
+ * nombres propios y quedan igual.
+ */
+const STORED_LABELS: Record<string, string> = {
+  Escritorio: 'desktop',
+  Móvil: 'mobile',
+  Tableta: 'tablet',
+  'Dispositivo no disponible': 'unknownDevice',
+  'Navegador no disponible': 'unknownBrowser',
+  'Sistema operativo no disponible': 'unknownSystem',
+  'Ubicación no disponible': 'unknownLocation',
+  'IP no disponible': 'unknownIp',
+};
+export function storedLabel(value: string) {
+  const key = STORED_LABELS[value];
+  return key ? i18n.t(`app.admin.access.stored.${key}`) : value;
+}
+
 export const accessOrigin = (access: LoginAccess) =>
-  `${access.location} · ${access.browser} / ${access.operatingSystem}`;
+  `${storedLabel(access.location)} · ${storedLabel(access.browser)} / ${storedLabel(access.operatingSystem)}`;
 export const roleLabel = (role: AppRole) => i18n.t(`app.admin.roles.${role}`);
 
 export const actionLabel = (action: AuditAction) =>

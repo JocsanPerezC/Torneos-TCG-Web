@@ -15,6 +15,7 @@ export const common = {
     podsPending_one: 'Falta el resultado de la mesa {{tables}}.',
     podsPending_other: 'Faltan resultados en las mesas {{tables}}.',
     required: 'Completa este campo.',
+    sessionExpired: 'Tu sesión ya no es válida. Cierra sesión y vuelve a entrar para continuar.',
     playerNameMax: 'Cada nombre de jugador admite un máximo de 80 caracteres.',
     nameMax: 'El nombre admite un máximo de 80 caracteres.',
     formatMax: 'El formato admite un máximo de 50 caracteres.',

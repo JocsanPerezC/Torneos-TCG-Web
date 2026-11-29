@@ -11,7 +11,7 @@ import {
 } from '@/data/adminRepository';
 import type { ManagedUser } from '@/data/adminUsersRepository';
 import { Avatar } from '@/components/ui/Avatar';
-import { displayDate, displayDateTime } from '@/features/admin/adminFormat';
+import { displayDate, displayDateTime, storedLabel } from '@/features/admin/adminFormat';
 import { AdminBarList, AdminColumnChart } from '@/features/admin/components/AdminCharts';
 
 import i18n from '@/i18n';
@@ -198,8 +198,8 @@ export function AdminAccess({
           {(
             [
               ['byCountry', bars(stats.byCountry, countryName)],
-              ['byBrowser', bars(stats.byBrowser)],
-              ['byDevice', bars(stats.byDevice)],
+              ['byBrowser', bars(stats.byBrowser, storedLabel)],
+              ['byDevice', bars(stats.byDevice, storedLabel)],
             ] as const
           ).map(([key, data]) => (
             <section key={key} className="app-panel" aria-labelledby={`admin-access-${key}`}>
@@ -310,9 +310,12 @@ export function AdminAccess({
                             : `${attempt.city}, ${countryName(attempt.country)}`}
                         </td>
                         <td className="admin-muted">
-                          {attempt.browser} / {attempt.operatingSystem} · {attempt.deviceType}
+                          {storedLabel(attempt.browser)} / {storedLabel(attempt.operatingSystem)} ·{' '}
+                          {storedLabel(attempt.deviceType)}
                         </td>
-                        <td className="admin-muted font-mono text-xs">{attempt.ipMasked ?? '—'}</td>
+                        <td className="admin-muted font-mono text-xs">
+                          {attempt.ipMasked ? storedLabel(attempt.ipMasked) : '—'}
+                        </td>
                       </tr>
                     ))}
                   </tbody>

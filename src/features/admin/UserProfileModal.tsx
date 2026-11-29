@@ -13,7 +13,7 @@ import { isValidEmail, PASSWORD_MIN_LENGTH } from '@/lib/authValidation';
 import { NICKNAME_MAX_LENGTH, normalizeNickname } from '@/lib/userProfile';
 import i18n from '@/i18n';
 
-import { displayDateTime } from '@/features/admin/adminFormat';
+import { displayDateTime, storedLabel } from '@/features/admin/adminFormat';
 import { field, primary } from '@/components/ui/classes';
 
 type Field = 'displayName' | 'nickname' | 'email' | 'password' | 'avatar';
@@ -292,7 +292,8 @@ export function UserProfileModal({
                     {access.location}
                   </p>
                   <p className="mt-1 text-xs text-slate-400">
-                    {access.browser} / {access.operatingSystem} · {access.deviceType}
+                    {storedLabel(access.browser)} / {storedLabel(access.operatingSystem)} ·{' '}
+                    {storedLabel(access.deviceType)}
                   </p>
                 </article>
               ))}

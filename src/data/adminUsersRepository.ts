@@ -1,5 +1,6 @@
 import { loadSupabase } from '@/lib/supabase';
 import type { AssignableRole } from '@/data/adminRepository';
+import i18n from '@/i18n';
 
 export type ManagedUser = {
   id: string;
@@ -28,7 +29,10 @@ type UserUpdate = UserInput & {
   removeAvatar?: boolean;
 };
 
-async function invoke<T>(body: Record<string, unknown>): Promise<T> {
+/** La Edge Function responde esto cuando no puede validar la sesión de quien llama. */
+const UNAUTHORIZED = 'No autorizado';
+
+async function invokeOnce<T>(body: Record<string, unknown>): Promise<T> {
   const supabase = await loadSupabase();
   if (!supabase) throw new Error('Supabase no está configurado.');
   const { data, error } = await supabase.functions.invoke('admin-users', { body });
@@ -50,6 +54,28 @@ async function invoke<T>(body: Record<string, unknown>): Promise<T> {
   }
   if (data?.error) throw new Error(String(data.error));
   return data as T;
+}
+
+/**
+ * Llama a la Edge Function. Si no acepta la sesión (el token del navegador ya no es válido en el
+ * servidor), la renueva una vez y reintenta; si sigue sin aceptarla, pide volver a iniciar sesión.
+ */
+async function invoke<T>(body: Record<string, unknown>): Promise<T> {
+  try {
+    return await invokeOnce<T>(body);
+  } catch (reason) {
+    if (!(reason instanceof Error) || reason.message !== UNAUTHORIZED) throw reason;
+    const supabase = await loadSupabase();
+    const { error } = (await supabase?.auth.refreshSession()) ?? { error: true };
+    if (!error) {
+      try {
+        return await invokeOnce<T>(body);
+      } catch (retry) {
+        if (!(retry instanceof Error) || retry.message !== UNAUTHORIZED) throw retry;
+      }
+    }
+    throw new Error(i18n.t('app.messages.sessionExpired'));
+  }
 }
 
 export async function listManagedUsers() {

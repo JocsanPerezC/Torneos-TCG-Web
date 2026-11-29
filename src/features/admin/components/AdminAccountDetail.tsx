@@ -24,6 +24,7 @@ import { Modal } from '@/components/ui/modal';
 import { showToast } from '@/components/ui/toast';
 import {
   accessOrigin,
+  storedLabel,
   actionLabel,
   describeAudit,
   displayDate,
@@ -353,7 +354,7 @@ export function AdminAccountDetail({
                 <li key={`${access.accessedAt}-${access.maskedIp}`}>
                   <span>{displayDateTime(access.accessedAt)}</span>
                   <span className="admin-muted">
-                    {accessOrigin(access)} · {access.deviceType}
+                    {accessOrigin(access)} · {storedLabel(access.deviceType)}
                   </span>
                 </li>
               ))}
@@ -378,7 +379,8 @@ export function AdminAccountDetail({
                 <li key={attempt.attemptedAt}>
                   <span>{displayDateTime(attempt.attemptedAt)}</span>
                   <span className="admin-muted">
-                    {attempt.browser} / {attempt.operatingSystem} · {attempt.ipMasked ?? '—'}
+                    {storedLabel(attempt.browser)} / {storedLabel(attempt.operatingSystem)} ·{' '}
+                    {attempt.ipMasked ? storedLabel(attempt.ipMasked) : '—'}
                   </span>
                 </li>
               ))}
