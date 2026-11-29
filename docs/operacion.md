@@ -1,0 +1,86 @@
+# Operación
+
+Notas internas para mantener EDH Tournaments en producción: Supabase, migraciones y despliegue. Este repositorio no tiene licencia abierta (ver [LICENSE](../LICENSE)).
+
+## Variables de entorno
+
+Están en [.env.example](../.env.example). Todas son públicas y terminan en el navegador:
+
+| Variable                  | Para qué                                                               |
+| ------------------------- | ---------------------------------------------------------------------- |
+| `VITE_SUPABASE_URL`       | URL del proyecto de Supabase.                                          |
+| `VITE_SUPABASE_ANON_KEY`  | Clave anónima pública.                                                 |
+| `VITE_PUBLIC_APP_URL`     | Base de los enlaces compartidos: invitaciones, QR y perfiles públicos. |
+| `VITE_TURNSTILE_SITE_KEY` | Clave pública opcional de Cloudflare Turnstile.                        |
+
+En producción, `VITE_PUBLIC_APP_URL` debe tener el dominio (por ejemplo `https://edh-tournaments.vercel.app`) o quedar vacía, para usar la dirección desde la que se abre la app. Si dice `http://localhost:5173`, las invitaciones y los perfiles compartidos apuntan a localhost. Para probar invitaciones desde un celular en la misma red, usa la dirección `Network` que muestra Vite.
+
+Nunca pongas la clave `service_role` en el frontend ni en `.env.local`.
+
+Sin las variables de Supabase, la app arranca en modo demo con `localStorage` y un torneo de ejemplo. `/muestrario` muestra los componentes y solo responde en `localhost`.
+
+## Supabase
+
+1. Vincular el proyecto y aplicar las migraciones:
+
+   ```bash
+   npx supabase login
+   npx supabase link --project-ref REF_DEL_PROYECTO
+   npx supabase db push
+   ```
+
+2. En **Authentication**, agregar las URL de redirección del entorno, incluidas `/auth/confirmed` y `/reset-password` (y el callback de Google).
+3. Desplegar la Edge Function de gestión de usuarios:
+
+   ```bash
+   npx supabase functions deploy admin-users --no-verify-jwt
+   ```
+
+   Solo usa la API de administración después de verificar el rol de quien llama; Supabase le entrega la clave `service_role` de forma segura en ejecución.
+
+4. Promover el primer `super_admin` desde el SQL Editor con el UUID de **Authentication > Users**:
+
+   ```sql
+   update public.profiles
+   set role = 'super_admin'
+   where id = 'UUID-DEL-USUARIO';
+   ```
+
+### Seguridad en producción
+
+1. En **Authentication > Sign In / Providers**, activar la confirmación de correo y limitar los enlaces de un solo uso a una hora o menos.
+2. En **Authentication > Password security**, exigir al menos 8 caracteres y activar la protección contra contraseñas filtradas si el plan lo permite.
+3. Crear un widget de Cloudflare Turnstile por dominio, poner su clave pública en `VITE_TURNSTILE_SITE_KEY` y, en **Authentication > Bot and Abuse Protection**, activar Turnstile para registro, inicio de sesión y recuperación de contraseña, guardando la clave secreta.
+4. En **Authentication > Rate Limits**, ajustar los límites al tráfico esperado; activar MFA para administradores.
+
+La migración `20261117130000_endurecer_registro.sql` también quita la búsqueda pública de cuentas por correo y limita las RPC de cuenta a solicitudes autenticadas.
+
+### Migraciones
+
+`supabase/migrations/` parte de seis archivos temáticos (esquema, cuentas y roles, torneos, invitaciones, perfil y seguridad) que consolidan el historial anterior; ver [ADR 0004](decisions/0004-consolidacion-de-migraciones.md). Las migraciones aplicadas no se editan: cada cambio va en una migración nueva y fechada. Las posteriores se aplican con `npx supabase db push` o pegándolas **en orden** en el SQL Editor:
+
+| Migración                                        | Agrega                                 |
+| ------------------------------------------------ | -------------------------------------- |
+| `20261030120000_apodo_de_jugador`                | Apodo público.                         |
+| `20261030130000_historial_de_jugador`            | Historial del jugador.                 |
+| `20261102120000_desempates_de_clasificacion`     | Desempates de la clasificación.        |
+| `20261102130000_tiempo_de_mesa`                  | Tiempo en que terminó cada mesa.       |
+| `20261102140000_tiempos_de_jugador`              | Tiempos de victoria del jugador.       |
+| `20261102150000_cierre_automatico_de_torneos`    | Cierre automático de rondas y torneos. |
+| `20261102160000_mazos`                           | Mis mazos.                             |
+| `20261102170000_mazo_por_torneo`                 | Mazo por inscripción.                  |
+| `20261102180000_permisos_de_perfil`              | Permisos de columnas del perfil.       |
+| `20261117120000_reglas_de_partida`               | Reglas de kills y primera sangre.      |
+| `20261117130000_endurecer_registro`              | Registro endurecido.                   |
+| `20261126120000_consola_admin`                   | Consola de administración.             |
+| `20261127120000_borrar_torneo_sin_scoring_rules` | Arreglo al borrar torneos.             |
+| `20261128120000_forma_de_victoria`               | Regla de forma de victoria.            |
+| `20261128130000_formas_de_victoria_del_jugador`  | Formas de victoria del jugador.        |
+| `20261128140000_reglas_del_torneo`               | Bracket máximo y etiquetas.            |
+| `20261129130000_perfil_publico`                  | Perfil público del jugador.            |
+
+La app sigue funcionando mientras las más nuevas están pendientes: la forma de victoria, las reglas del torneo y el perfil público se ocultan hasta que se aplica su migración.
+
+## Despliegue
+
+En Vercel: configurar las variables `VITE_` del proyecto y publicar `dist/`. [vercel.json](../vercel.json) redirige todas las rutas a `index.html` para el enrutamiento del navegador. Vercel Web Analytics se activa solo al desplegar.

@@ -97,7 +97,7 @@ Los textos viven en `src/i18n/es/` y `src/i18n/en/`, partidos por área con el m
 - `docs/decisions/`: decisiones técnicas con impacto futuro.
 - `docs/auditoria-visual.md`: normalización visual resuelta y pendiente.
 - `README.md`: presentación del producto (en inglés).
-- `docs/setup.md`: instalación local, Supabase y despliegue (en inglés).
+- `docs/operacion.md`: variables de entorno, Supabase, migraciones en orden y despliegue.
 
 ## Validación
 

@@ -8,7 +8,7 @@
 
 Pairings, pods, results and live standings in one place, with a public page anyone can follow.
 
-[Live app](https://edh-tournaments.vercel.app) · [Try it without an account](https://edh-tournaments.vercel.app/trial) · [Setup](docs/setup.md)
+[Live app](https://edh-tournaments.vercel.app) · [Try it without an account](https://edh-tournaments.vercel.app/trial)
 
 ![React](https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=white)
 ![TypeScript](https://img.shields.io/badge/TypeScript-6-3178C6?logo=typescript&logoColor=white)
@@ -16,7 +16,7 @@ Pairings, pods, results and live standings in one place, with a public page anyo
 ![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-4-06B6D4?logo=tailwindcss&logoColor=white)
 ![Supabase](https://img.shields.io/badge/Supabase-Postgres-3FCF8E?logo=supabase&logoColor=white)
 ![Vercel](https://img.shields.io/badge/Deployed_on-Vercel-000000?logo=vercel&logoColor=white)
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+[![License: All rights reserved](https://img.shields.io/badge/License-All_rights_reserved-red.svg)](LICENSE)
 
 <br />
 
@@ -31,7 +31,6 @@ Pairings, pods, results and live standings in one place, with a public page anyo
 - [Features](#features)
 - [Screenshots](#screenshots)
 - [Roles](#roles)
-- [Run it locally](#run-it-locally)
 - [Project structure](#project-structure)
 - [Documentation](#documentation)
 - [License](#license)
@@ -46,10 +45,12 @@ Built for **multiplayer Commander (EDH)**: casual, cEDH or your group's house ru
 - **Players** can be added manually (no account needed) or join with their own `player` account. Search, rename, retire or remove them before they play.
 - **Invitations** through a revocable link, a QR code or a short manual code.
 - **Pods of 3 to 5 players.** Pairing avoids repeat opponents first, then groups players with similar scores.
-- **Round control**: draft, start, timer, manual table adjustments and removal of the last round.
-- **Results per table**: manual points, kills and outcome (win, loss or draw) for each player, plus the time the table finished (recorded automatically, editable). A round only closes once every table has valid results.
+- **House rules**: track kills, first blood and how each table was won (combat, commander damage, combo, poison…), plus informational rules for the public page: max bracket, proxies, banlist and mulligan.
+- **Round control**: draft, start, timer and a "3/6 tables" progress count. In the draft, move players between tables by dragging or by tapping a player and picking a table. The latest round can be reopened to fix a result.
+- **Fast results per table**: "Who won the table?" marks everyone else as a loss in one tap, then points, kills and the time the table finished (recorded automatically, editable). Errors show next to each field, saved tables fold into a compact summary, and each table shows whether it was really saved, with a retry if the connection fails. A round only closes once every table has valid results, and it tells you which ones are missing.
 - **Live standings**, ranked by points, then wins, draws, fewer losses, win rate, kills and the average points of the opponents faced. Players tied on everything share the place. An info button explains the order, and an informational "average win time" column shows how fast each player wins.
-- **Battle log** with the player of the tournament, records with clear owners (hunter, unstoppable, fastest win, best round…), tables of the night, and records still up for grabs.
+- **Battle log** with the player of the tournament, records with clear owners (hunter, unstoppable, fastest win, best round…), tables of the night, records still up for grabs, and how the tournament was won.
+- **Organizer statistics** across all their tournaments: recent champions, regular players, most played commanders with their win rate, and how games are won.
 - **Automatic closing**: a tournament finishes by itself 24 hours after its last planned round, or after 30 days without activity.
 
 ### 🎴 For players
@@ -57,25 +58,28 @@ Built for **multiplayer Commander (EDH)**: casual, cEDH or your group's house ru
 - An account with a **private name and a public nickname**, which is what tournaments show.
 - Join with an invitation link (`/unirse/:token`), the manual code or a QR.
 - **My decks** (`/mazos`): save your Moxfield or Archidekt deck links with their commander, searched on Scryfall. Optionally pick the deck you play in each tournament, until the first round starts; its commander shows next to your name in the standings.
-- **My statistics** (`/estadisticas`): win rate, recent form, best result, win time and per-tournament history.
+- **My statistics** (`/estadisticas`): win rate, recent form, best result, win time, favorite way to win and per-tournament history.
+- **Public profile** (`/u/:nickname`), off by default: when turned on, anyone with the link sees your stats, history and commanders from public tournaments. Never your email or name.
 - **Life counter** (`/contador`) for 2 to 6 players, with dice, coin flip and a "who goes first" roulette.
 
 ### 🌐 For everyone
 
 - **Public read-only page** at `/t/:slug` with standings, current round, tables, table times and the timer.
 - **Trial mode** at `/trial`, no account required.
+- **About** page (`/about`) with what the app does and how to get in touch.
 - Email and password or Google sign-in with per-field validation, password recovery, profile photo, password change and self-service account deletion.
+- **Settings**: language, reduce motion on this device, public profile, and **My data** (`/mis-datos`), a readable page with everything the app stores about your account, ready to save as PDF.
 - **Spanish and English** interface.
 
 ## Screenshots
 
 <table>
   <tr>
-    <td width="50%"><img src="docs/images/rounds.webp" alt="A round in progress, with tables, results and the round timer" /></td>
+    <td width="50%"><img src="docs/images/rounds.webp" alt="A round in progress: one table saved and folded, another being recorded with Who won the table?" /></td>
     <td width="50%"><img src="docs/images/standings.webp" alt="Live standings with the podium and full ranking table" /></td>
   </tr>
   <tr>
-    <td align="center"><b>Rounds</b>: pods, results and the round timer</td>
+    <td align="center"><b>Rounds</b>: progress, saved tables and one-tap results</td>
     <td align="center"><b>Standings</b>: podium and full ranking, updated live</td>
   </tr>
 </table>
@@ -91,26 +95,17 @@ Built for **multiplayer Commander (EDH)**: casual, cEDH or your group's house ru
 
 New accounts pick `player` or `organizer` on first sign-in. Accounts that arrive through an invitation become `player` automatically. After that, only a `super_admin` can change the role. Permissions are enforced in Supabase (RLS, triggers and functions), not just in the UI.
 
-## Run it locally
-
-```bash
-npm install
-npm run dev
-```
-
-Without Supabase configured, the app runs in demo mode using `localStorage`. For accounts, the database, the Edge Function and deployment, see **[docs/setup.md](docs/setup.md)**.
-
 ## Project structure
 
 ```text
 src/
 ├── app/          Bootstrapping, routes (AppRouter.tsx) and form limits
 ├── features/     One folder per screen or area (tournaments, player, admin, landing…)
-├── components/   Shared pieces: ui/, layout/ and feedback/
+├── components/   Shared pieces: ui/, layout/, feedback/, tournament/ and decks/
 ├── domain/       Pure logic: tables, pairing, scoring, statistics, timing and their tests
 ├── state/        Auth and tournament contexts
 ├── data/         Supabase repositories
-├── lib/          Supabase client, form validation, Scryfall search and utilities
+├── lib/          Supabase client (loaded on demand), validation, Scryfall, motion and utilities
 ├── i18n/         Spanish (es/) and English (en/) strings, one file per area
 └── styles/       Layered CSS, imported in order from index.css
 supabase/         Migrations, the admin-users Edge Function and config
@@ -122,11 +117,10 @@ Imports use the `@/` alias, for example `@/components/ui/button`.
 
 ## Documentation
 
-Setup is in English; the rest of the project docs are in Spanish.
+The project docs are in Spanish.
 
 | Document                                             | What's inside                                 |
 | ---------------------------------------------------- | --------------------------------------------- |
-| [docs/setup.md](docs/setup.md)                       | Local setup, Supabase and deployment.         |
 | [docs/architecture.md](docs/architecture.md)         | Layers, flows and sources of truth.           |
 | [docs/design-system.md](docs/design-system.md)       | Colors, tokens and visual guidelines.         |
 | [docs/decisions/](docs/decisions/)                   | Architecture decision records.                |
@@ -136,4 +130,6 @@ Setup is in English; the rest of the project docs are in Spanish.
 
 ## License
 
-[MIT](LICENSE) © 2026 Jocsan Perez C
+© 2026 Jocsan Perez C. **All rights reserved.** See [LICENSE](LICENSE).
+
+This repository is public so the work can be seen, not reused. Viewing it does not grant permission to copy, modify, run, host or deploy the code, in whole or in part. The app itself is free to use at [edh-tournaments.vercel.app](https://edh-tournaments.vercel.app). For any other use, ask first through its About page.
