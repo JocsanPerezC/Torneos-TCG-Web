@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { Player } from '@/domain/types';
-import { playerNames } from '@/features/tournaments/components/battleText';
+import { playerNames } from '@/components/tournament/battleText';
 import { nameInitial } from '@/lib/utils';
 
 export function CountUp({ value }: { value: number }) {

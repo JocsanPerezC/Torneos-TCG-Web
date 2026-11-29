@@ -81,7 +81,7 @@ La tipografía base es **Fredoka**. Combina esquinas redondeadas ligeramente irr
 
 ## Contenido e idiomas
 
-- Todo texto visible nuevo debe incorporarse en español e inglés en `src/i18n/es.ts` y `src/i18n/en.ts`.
+- Todo texto visible nuevo debe incorporarse en español e inglés en `src/i18n/es/` y `src/i18n/en/` (en el archivo del área).
 - Prefiere etiquetas breves y directas, especialmente en botones y controles de torneo.
 - No codifiques textos de interfaz directamente en componentes cuando exista el sistema de traducciones.
 

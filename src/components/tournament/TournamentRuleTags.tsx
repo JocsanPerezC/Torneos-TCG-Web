@@ -1,7 +1,7 @@
 import { Gauge } from 'lucide-react';
 import { cleanRuleTags, isBracket } from '@/domain/tournamentRules';
 import type { Tournament } from '@/domain/types';
-import { ruleTagIcons } from '@/features/tournaments/components/ruleTagIcons';
+import { ruleTagIcons } from '@/components/tournament/ruleTagIcons';
 import i18n from '@/i18n';
 
 /** Bracket máximo y etiquetas del torneo; no muestra nada si no tiene ninguna. */

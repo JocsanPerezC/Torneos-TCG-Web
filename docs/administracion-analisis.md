@@ -59,7 +59,7 @@ Al modificar Administración, actualiza aquí únicamente la sección afectada y
 | Sesión y rol                   | `src/state/AuthContext.tsx`                                                                       |
 | Layout/navegación              | `src/components/layout/Layout.tsx`, `src/components/layout/AuthenticatedShell.tsx`                |
 | UI compartida                  | `src/components/ui/button.tsx`, `Metric.tsx`, `Badge.tsx`, `Avatar.tsx`, `modal.tsx`, `toast.tsx` |
-| Traducciones                   | `src/i18n/es.ts`, `src/i18n/en.ts`                                                                |
+| Traducciones                   | `src/i18n/es/admin.ts`, `src/i18n/en/admin.ts`                                                    |
 | Edge Function                  | `supabase/functions/admin-users/index.ts`                                                         |
 | Esquema/RLS/RPC                | `supabase/migrations/*.sql`                                                                       |
 | Estilos relevantes             | `src/styles/base.css`, `app-tools.css`, `admin.css`, `filter-controls.css`, `global.css`          |

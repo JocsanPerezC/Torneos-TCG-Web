@@ -1,10 +1,10 @@
-import { PlayerDeckTag } from '@/features/decks/PlayerDeckTag';
+import { PlayerDeckTag } from '@/components/decks/PlayerDeckTag';
 import { useEffect, useRef, useState } from 'react';
 import { useParams } from 'react-router-dom';
 import { Info } from 'lucide-react';
 import { useTournaments } from '@/state/TournamentContext';
 import { Avatar } from '@/components/ui/Avatar';
-import { StandingsPodium } from '@/features/tournaments/components/StandingsPodium';
+import { StandingsPodium } from '@/components/tournament/StandingsPodium';
 import { Button } from '@/components/ui/button';
 import { Modal } from '@/components/ui/modal';
 import { primary } from '@/components/ui/classes';

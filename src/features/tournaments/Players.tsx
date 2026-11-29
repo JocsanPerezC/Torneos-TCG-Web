@@ -1,4 +1,4 @@
-import { PlayerDeckTag } from '@/features/decks/PlayerDeckTag';
+import { PlayerDeckTag } from '@/components/decks/PlayerDeckTag';
 import { useParams } from 'react-router-dom';
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { useTournaments } from '@/state/TournamentContext';

@@ -7,7 +7,7 @@ import { getUserProfile } from '@/lib/userProfile';
 import { clearInvitationReturnPath } from '@/lib/invitationReturnPath';
 import { useAuth } from '@/state/AuthContext';
 import { Button } from '@/components/ui/button';
-import { QrScannerModal } from '@/features/tournaments/components/QrScannerModal';
+import { QrScannerModal } from '@/components/tournament/QrScannerModal';
 import { listDecks, type Deck } from '@/data/deckRepository';
 import { TournamentDeckChooser } from '@/features/decks/TournamentDeckChooser';
 

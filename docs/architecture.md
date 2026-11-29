@@ -12,18 +12,18 @@ Torneos TCG administra torneos multijugador de Commander y otros TCG. El organiz
 
 ## Estructura de `src/`
 
-| Carpeta            | Contenido                                                                                                                                                                                                     |
-| ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `app/`             | `App.tsx` (providers), `AppRouter.tsx` (rutas y guardas) y `FormLimits.tsx` (límites globales de formularios).                                                                                                |
-| `features/<área>/` | Pantallas por área: `auth`, `dashboard`, `tournaments`, `public`, `player`, `counter`, `admin`, `trial`, `profile`, `legal`, `landing` y `showcase`. Sus piezas propias van en `features/<área>/components/`. |
-| `components/`      | Solo lo compartido entre áreas: `ui/`, `layout/` (`Layout`, `AuthenticatedShell`, `PublicHeader`) y `feedback/`.                                                                                              |
-| `styles/`          | CSS por capa, importado en orden desde `src/index.css`; el orden de los imports define la cascada.                                                                                                            |
-| `i18n/`            | `es.ts` y `en.ts` con las mismas claves, más `index.ts`, que inicializa i18next.                                                                                                                              |
-| `domain/`          | Lógica pura y sus pruebas (`*.test.ts`).                                                                                                                                                                      |
-| `state/`           | `AuthContext` y `TournamentContext`.                                                                                                                                                                          |
-| `data/`            | Repositorios de Supabase.                                                                                                                                                                                     |
-| `lib/`             | Cliente Supabase, versión legal (`legal.ts`), validación de formularios de cuenta (`authValidation.ts`), GSAP y utilidades.                                                                                   |
-| `test/`            | Configuración de Vitest.                                                                                                                                                                                      |
+| Carpeta            | Contenido                                                                                                                                                                                                                                                                                  |
+| ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `app/`             | `App.tsx` (providers), `AppRouter.tsx` (rutas y guardas) y `FormLimits.tsx` (límites globales de formularios).                                                                                                                                                                             |
+| `features/<área>/` | Pantallas por área: `auth`, `dashboard`, `tournaments`, `public`, `player`, `counter`, `admin`, `trial`, `profile`, `legal`, `landing` y `showcase`. Sus piezas propias van en `features/<área>/components/`.                                                                              |
+| `components/`      | Solo lo compartido entre áreas: `ui/`, `layout/` (`Layout`, `AuthenticatedShell`, `PublicHeader`), `feedback/`, `tournament/` (mesas, reglas de la casa, bitácora, podio y glifos que usan torneo, vista pública, panel, jugador y modo prueba) y `decks/` (`ColorPips`, `PlayerDeckTag`). |
+| `styles/`          | CSS por capa, importado en orden desde `src/index.css`; el orden de los imports define la cascada.                                                                                                                                                                                         |
+| `i18n/`            | `es/` y `en/`, con un archivo por área (`landing`, `common`, `auth`, `tournaments`, `statistics`, `player`, `admin`, `showcase`) y las mismas claves; cada `index.ts` los une. `i18n/index.ts` inicializa i18next.                                                                         |
+| `domain/`          | Lógica pura y sus pruebas (`*.test.ts`).                                                                                                                                                                                                                                                   |
+| `state/`           | `AuthContext` y `TournamentContext`.                                                                                                                                                                                                                                                       |
+| `data/`            | Repositorios de Supabase.                                                                                                                                                                                                                                                                  |
+| `lib/`             | Cliente Supabase, versión legal (`legal.ts`), validación de formularios de cuenta (`authValidation.ts`), GSAP y utilidades.                                                                                                                                                                |
+| `test/`            | Configuración de Vitest.                                                                                                                                                                                                                                                                   |
 
 Los imports dentro de `src/` usan el alias `@/` (por ejemplo, `@/components/ui/button`); los `@import` de CSS siguen siendo relativos. Las variables de entorno públicas están documentadas en `.env.example`.
 
@@ -83,7 +83,7 @@ La consola de administración (`/admin`) guarda su sección, filtros, orden, pá
 
 ### Internacionalización
 
-Los textos viven en `src/i18n/es.ts` y `src/i18n/en.ts`, con las mismas claves en ambos. Cualquier texto nuevo visible debe existir en los dos archivos. No agregues cadenas visibles hardcodeadas cuando ya se use una clave de traducción en esa pantalla.
+Los textos viven en `src/i18n/es/` y `src/i18n/en/`, partidos por área con el mismo nombre de archivo en ambos idiomas; `src/i18n/i18n.test.ts` comprueba que las claves coincidan. Cualquier texto nuevo visible debe existir en los dos idiomas, en el archivo del área que corresponda. No agregues cadenas visibles hardcodeadas cuando ya se use una clave de traducción en esa pantalla.
 
 ## Fuentes de verdad de trabajo
 

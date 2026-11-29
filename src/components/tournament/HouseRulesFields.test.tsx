@@ -1,11 +1,8 @@
 import { useState } from 'react';
 import { fireEvent, render, screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
-import {
-  HouseRulesFields,
-  type HouseRules,
-} from '@/features/tournaments/components/HouseRulesFields';
-import { TournamentRuleTags } from '@/features/tournaments/components/TournamentRuleTags';
+import { HouseRulesFields, type HouseRules } from '@/components/tournament/HouseRulesFields';
+import { TournamentRuleTags } from '@/components/tournament/TournamentRuleTags';
 import { cleanRuleTags, isBracket } from '@/domain/tournamentRules';
 import { WIN_METHODS } from '@/domain/winMethods';
 import i18n from '@/i18n';

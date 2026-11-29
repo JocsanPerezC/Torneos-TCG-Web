@@ -1,4 +1,4 @@
-import { PlayerDeckTag } from '@/features/decks/PlayerDeckTag';
+import { PlayerDeckTag } from '@/components/decks/PlayerDeckTag';
 import { Link, useParams, useSearchParams } from 'react-router-dom';
 import { useEffect, useState } from 'react';
 import { useAuth } from '@/state/AuthContext';
@@ -8,15 +8,15 @@ import { ArrowLeft } from 'lucide-react';
 import { tournamentStatistics, winMethodStatistics } from '@/domain/statistics';
 import { standings } from '@/domain/scoring';
 import { formatDuration, podDuration } from '@/domain/timing';
-import { BattleLedger } from '@/features/tournaments/components/BattleLedger';
+import { BattleLedger } from '@/components/tournament/BattleLedger';
 import { Badge } from '@/components/ui/Badge';
-import { RoundTimer } from '@/features/tournaments/components/RoundTimer';
-import { outcomeLabel } from '@/features/tournaments/components/outcomeLabel';
+import { RoundTimer } from '@/components/tournament/RoundTimer';
+import { outcomeLabel } from '@/components/tournament/outcomeLabel';
 import { Avatar } from '@/components/ui/Avatar';
 import { Skeleton, SkeletonRegion } from '@/components/feedback/Skeleton';
-import { StandingsPodium } from '@/features/tournaments/components/StandingsPodium';
-import { WinMethodTag } from '@/features/tournaments/components/WinMethodField';
-import { TournamentRuleTags } from '@/features/tournaments/components/TournamentRuleTags';
+import { StandingsPodium } from '@/components/tournament/StandingsPodium';
+import { WinMethodTag } from '@/components/tournament/WinMethodField';
+import { TournamentRuleTags } from '@/components/tournament/TournamentRuleTags';
 import i18n from '@/i18n';
 
 export function PublicView() {

@@ -4,11 +4,11 @@ import { Droplets } from 'lucide-react';
 import { TournamentContext } from '@/state/TournamentContext';
 import type { Pod, ResultOutcome } from '@/domain/types';
 import { isWinMethod, type WinMethod } from '@/domain/winMethods';
-import { WinMethodField, WinMethodTag } from '@/features/tournaments/components/WinMethodField';
+import { WinMethodField, WinMethodTag } from '@/components/tournament/WinMethodField';
 import { Button } from '@/components/ui/button';
 import { showToast } from '@/components/ui/toast';
-import { OutcomeButtons } from '@/features/tournaments/components/OutcomeButtons';
-import { outcomeLabel } from '@/features/tournaments/components/outcomeLabel';
+import { OutcomeButtons } from '@/components/tournament/OutcomeButtons';
+import { outcomeLabel } from '@/components/tournament/outcomeLabel';
 import i18n from '@/i18n';
 import { field, primary } from '@/components/ui/classes';
 

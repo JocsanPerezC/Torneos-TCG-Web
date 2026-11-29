@@ -10,7 +10,7 @@
 
 ## Cambio de interfaz
 
-> Localiza la ruta activa desde `src/app/AppRouter.tsx` y su pantalla en `src/features/<área>/` antes de editar. Reutiliza componentes de `src/components/`, clases existentes y los tokens de `src/styles/base.css` (ver `docs/design-system.md`). Añade español e inglés en `src/i18n/es.ts` y `src/i18n/en.ts` con las mismas claves para cualquier texto visible. No modifiques módulos paralelos sin comprobar que estén cargados. Implementa solo el cambio pedido, valida con `npm run build` y `npm run lint`, y revisa el resultado en `/muestrario` (solo localhost).
+> Localiza la ruta activa desde `src/app/AppRouter.tsx` y su pantalla en `src/features/<área>/` antes de editar. Reutiliza componentes de `src/components/`, clases existentes y los tokens de `src/styles/base.css` (ver `docs/design-system.md`). Añade español e inglés en `src/i18n/es/` y `src/i18n/en/` (el archivo del área, el mismo en ambos idiomas) con las mismas claves para cualquier texto visible. No modifiques módulos paralelos sin comprobar que estén cargados. Implementa solo el cambio pedido, valida con `npm run build` y `npm run lint`, y revisa el resultado en `/muestrario` (solo localhost).
 
 ## Cambio de datos o Supabase
 

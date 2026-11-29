@@ -2,11 +2,8 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { WIN_METHODS, enabledWinMethods } from '@/domain/winMethods';
 import type { Pod } from '@/domain/types';
-import {
-  HouseRulesFields,
-  type HouseRules,
-} from '@/features/tournaments/components/HouseRulesFields';
-import { PodCard } from '@/features/tournaments/components/PodCard';
+import { HouseRulesFields, type HouseRules } from '@/components/tournament/HouseRulesFields';
+import { PodCard } from '@/components/tournament/PodCard';
 import { ShowcaseTournamentProvider } from '@/features/showcase/providers';
 import {
   podComplete,
@@ -16,7 +13,7 @@ import {
   showcaseTournament,
 } from '@/features/showcase/fixtures';
 import { ShowcaseSection, Variant } from '@/features/showcase/ShowcaseSection';
-import { TournamentRuleTags } from '@/features/tournaments/components/TournamentRuleTags';
+import { TournamentRuleTags } from '@/components/tournament/TournamentRuleTags';
 
 /** La mesa de ejemplo con la forma de victoria del ganador ya guardada. */
 const podWithWinMethod: Pod = {

@@ -1,7 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import { formatDuration } from '@/domain/timing';
 import type { WinMethodCount } from '@/domain/winMethods';
-import { winMethodIcons } from '@/features/tournaments/components/winMethodIcons';
+import { winMethodIcons } from '@/components/tournament/winMethodIcons';
 
 /**
  * Victorias por forma como barras: la más usada llena la fila y las demás en proporción.

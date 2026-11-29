@@ -12,7 +12,7 @@ import {
   type DeckErrors,
 } from '@/lib/deckValidation';
 import { getCommander, searchCommanders, type ScryfallCommander } from '@/lib/scryfall';
-import { ColorPips } from '@/features/decks/ColorPips';
+import { ColorPips } from '@/components/decks/ColorPips';
 
 /** Formulario para agregar o editar un mazo, con buscador de comandantes en Scryfall. */
 export function DeckForm({

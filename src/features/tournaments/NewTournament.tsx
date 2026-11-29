@@ -16,10 +16,7 @@ import {
 import { Notice } from '@/components/feedback/Notice';
 import { Layout } from '@/components/layout/Layout';
 import { field, panel, primary } from '@/components/ui/classes';
-import {
-  HouseRulesFields,
-  type HouseRules,
-} from '@/features/tournaments/components/HouseRulesFields';
+import { HouseRulesFields, type HouseRules } from '@/components/tournament/HouseRulesFields';
 import { enabledWinMethods } from '@/domain/winMethods';
 import { cleanRuleTags, isBracket } from '@/domain/tournamentRules';
 import i18n from '@/i18n';

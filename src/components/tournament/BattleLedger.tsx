@@ -11,7 +11,7 @@ import {
   type TournamentStatistics,
   type WinMethodStatistics,
 } from '@/domain/statistics';
-import { WinMethodBreakdown } from '@/features/tournaments/components/WinMethodBreakdown';
+import { WinMethodBreakdown } from '@/components/tournament/WinMethodBreakdown';
 import type { Player } from '@/domain/types';
 import { formatDuration } from '@/domain/timing';
 import {
@@ -23,7 +23,7 @@ import {
   RoundPips,
   Sparkline,
   SwordLink,
-} from '@/features/tournaments/components/BattleGlyphs';
+} from '@/components/tournament/BattleGlyphs';
 
 interface BattleLedgerProps {
   statistics: TournamentStatistics;

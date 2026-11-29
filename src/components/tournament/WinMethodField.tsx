@@ -1,6 +1,6 @@
 import { useId, useState } from 'react';
 import type { WinMethod } from '@/domain/winMethods';
-import { winMethodIcons } from '@/features/tournaments/components/winMethodIcons';
+import { winMethodIcons } from '@/components/tournament/winMethodIcons';
 import i18n from '@/i18n';
 
 /**

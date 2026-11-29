@@ -8,10 +8,7 @@ import { TournamentJoinLink } from '@/features/tournaments/components/Tournament
 import { Notice } from '@/components/feedback/Notice';
 import { ConfirmModal } from '@/components/feedback/ConfirmModal';
 import i18n from '@/i18n';
-import {
-  HouseRulesFields,
-  type HouseRules,
-} from '@/features/tournaments/components/HouseRulesFields';
+import { HouseRulesFields, type HouseRules } from '@/components/tournament/HouseRulesFields';
 import { enabledWinMethods } from '@/domain/winMethods';
 import { cleanRuleTags, isBracket } from '@/domain/tournamentRules';
 

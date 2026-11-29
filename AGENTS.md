@@ -15,6 +15,15 @@
 - Para auditorías o cambios visuales, consulta `docs/design-system.md` y conserva accesibilidad, responsive e i18n.
 - Las rutas activas están en `src/app/AppRouter.tsx`; cada pantalla vive en `src/features/<área>/` y lo compartido en `src/components/`. Ver la estructura en `docs/architecture.md`.
 - `docs/pendientes.md` es el backlog de producto; `docs/decisions/` conserva decisiones técnicas duraderas. No dupliques su contenido en otros archivos.
-- Mantén `src/i18n/es.ts` y `src/i18n/en.ts` con las mismas claves cuando agregues texto visible.
+- Mantén `src/i18n/es/` y `src/i18n/en/` con las mismas claves cuando agregues texto visible: un archivo por área, con el mismo nombre en ambos idiomas.
 - Crea o actualiza una decisión en `docs/decisions/` solo si cambia una frontera arquitectónica, una fuente de verdad, una integración externa o una regla que afectará trabajo futuro.
 - Si cambian las rutas activas, las capas de datos, el modelo de persistencia o los comandos de validación, actualiza también `docs/architecture.md`.
+
+## Agentes del proyecto
+
+Hay cuatro agentes con las mismas instrucciones para Codex (`.codex/agents/*.toml`) y Claude Code (`.claude/agents/*.md`). Pídelos por su nombre cuando corresponda; si cambias uno, cambia también su par.
+
+- `revisor`: revisa un cambio contra estas reglas antes de subirlo, sin editar.
+- `migraciones`: revisa migraciones de Supabase, funciones redefinidas, permisos y su alineación con tipos y datos.
+- `textos`: cuida los textos en español e inglés (paridad, área correcta, claves sin uso, tono).
+- `interfaz`: implementa o pule cambios visuales según `docs/design-system.md` y los verifica en `/muestrario`.

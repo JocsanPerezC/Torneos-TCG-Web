@@ -111,7 +111,7 @@ src/
 ├── state/        Auth and tournament contexts
 ├── data/         Supabase repositories
 ├── lib/          Supabase client, form validation, Scryfall search and utilities
-├── i18n/         Spanish (es.ts) and English (en.ts) strings
+├── i18n/         Spanish (es/) and English (en/) strings, one file per area
 └── styles/       Layered CSS, imported in order from index.css
 supabase/         Migrations, the admin-users Edge Function and config
 docs/             Architecture, design system, decisions, backlog and screenshots

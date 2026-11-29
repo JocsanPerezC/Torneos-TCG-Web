@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom';
-import { WinMethodBreakdown } from '@/features/tournaments/components/WinMethodBreakdown';
-import { WinMethodTag } from '@/features/tournaments/components/WinMethodField';
+import { WinMethodBreakdown } from '@/components/tournament/WinMethodBreakdown';
+import { WinMethodTag } from '@/components/tournament/WinMethodField';
 import { BarChart3, ChevronRight } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '@/state/AuthContext';
@@ -8,8 +8,8 @@ import { useTournaments } from '@/state/TournamentContext';
 import type { Tournament } from '@/domain/types';
 import { organizerStatistics } from '@/domain/organizerStatistics';
 import { Notice } from '@/components/feedback/Notice';
-import { CountUp, RoundPips } from '@/features/tournaments/components/BattleGlyphs';
-import { ColorPips } from '@/features/decks/ColorPips';
+import { CountUp, RoundPips } from '@/components/tournament/BattleGlyphs';
+import { ColorPips } from '@/components/decks/ColorPips';
 import { StatisticsSkeleton } from '@/components/feedback/Skeleton';
 
 /** Estadísticas del organizador: se calculan con sus torneos, ya cargados en la app. */

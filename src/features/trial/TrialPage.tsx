@@ -8,11 +8,8 @@ import { Metric } from '@/components/ui/Metric';
 import { Modal } from '@/components/ui/modal';
 import { ToastViewport } from '@/components/ui/toast';
 import { AccountLock } from '@/features/trial/components/AccountLock';
-import { PodCard } from '@/features/tournaments/components/PodCard';
-import {
-  HouseRulesFields,
-  type HouseRules,
-} from '@/features/tournaments/components/HouseRulesFields';
+import { PodCard } from '@/components/tournament/PodCard';
+import { HouseRulesFields, type HouseRules } from '@/components/tournament/HouseRulesFields';
 import { makePairings } from '@/domain/pairing';
 import { podSaveError, preparePodForSave } from '@/domain/podSave';
 import { standings } from '@/domain/scoring';

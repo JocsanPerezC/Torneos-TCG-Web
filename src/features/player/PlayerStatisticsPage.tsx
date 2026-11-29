@@ -16,13 +16,8 @@ import {
 } from '@/data/playerRepository';
 import { StatisticsSkeleton } from '@/components/feedback/Skeleton';
 import type { WinMethodCount } from '@/domain/winMethods';
-import { WinMethodBreakdown } from '@/features/tournaments/components/WinMethodBreakdown';
-import {
-  CountUp,
-  EmptyMark,
-  KillTally,
-  RoundPips,
-} from '@/features/tournaments/components/BattleGlyphs';
+import { WinMethodBreakdown } from '@/components/tournament/WinMethodBreakdown';
+import { CountUp, EmptyMark, KillTally, RoundPips } from '@/components/tournament/BattleGlyphs';
 
 export type PlayerStatisticsData = {
   statistics: PlayerStatistics;

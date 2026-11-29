@@ -1,7 +1,7 @@
 import { fireEvent, render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import { TournamentContext, type TournamentStore } from '@/state/TournamentContext';
-import { PodCard } from '@/features/tournaments/components/PodCard';
+import { PodCard } from '@/components/tournament/PodCard';
 import i18n from '@/i18n';
 
 const pod = {

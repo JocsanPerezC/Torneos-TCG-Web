@@ -15,7 +15,7 @@ import {
 } from '@/data/deckRepository';
 import { deckSource } from '@/lib/deckValidation';
 import { DeckForm } from '@/features/decks/DeckForm';
-import { ColorPips } from '@/features/decks/ColorPips';
+import { ColorPips } from '@/components/decks/ColorPips';
 
 /** "Mis mazos": enlaces de Moxfield o Archidekt con su comandante. */
 export function DecksPage() {

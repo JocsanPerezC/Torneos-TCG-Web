@@ -22,14 +22,14 @@ import { Dashboard } from '@/features/dashboard/Dashboard';
 import { NewTournamentForm } from '@/features/tournaments/NewTournament';
 import { OrganizerStatisticsLedger } from '@/features/dashboard/OrganizerStatisticsPage';
 import { Metric } from '@/components/ui/Metric';
-import { RoundTimer } from '@/features/tournaments/components/RoundTimer';
+import { RoundTimer } from '@/components/tournament/RoundTimer';
 import { DraftPodCard } from '@/features/tournaments/components/DraftPodCard';
-import { PodCard } from '@/features/tournaments/components/PodCard';
-import { OutcomeButtons } from '@/features/tournaments/components/OutcomeButtons';
+import { PodCard } from '@/components/tournament/PodCard';
+import { OutcomeButtons } from '@/components/tournament/OutcomeButtons';
 import { Standings } from '@/features/tournaments/components/Standings';
 import { TournamentJoinLink } from '@/features/tournaments/components/TournamentJoinLink';
-import { QrScannerModal } from '@/features/tournaments/components/QrScannerModal';
-import { BattleLedger } from '@/features/tournaments/components/BattleLedger';
+import { QrScannerModal } from '@/components/tournament/QrScannerModal';
+import { BattleLedger } from '@/components/tournament/BattleLedger';
 import { StatisticsLedger } from '@/features/player/PlayerStatisticsPage';
 import { CounterPage } from '@/features/counter/CounterPage';
 import type { AdminTab } from '@/features/admin/adminCache';
@@ -52,7 +52,7 @@ import {
   RoundPips,
   Sparkline,
   SwordLink,
-} from '@/features/tournaments/components/BattleGlyphs';
+} from '@/components/tournament/BattleGlyphs';
 import { LandingHeader } from '@/features/landing/components/LandingHeader';
 import { Faq } from '@/features/landing/components/Faq';
 import { FinalCta } from '@/features/landing/components/FinalCta';

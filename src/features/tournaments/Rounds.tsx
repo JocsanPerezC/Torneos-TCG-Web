@@ -19,9 +19,9 @@ import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/Badge';
 import { Notice } from '@/components/feedback/Notice';
 import { ConfirmModal } from '@/components/feedback/ConfirmModal';
-import { RoundTimer } from '@/features/tournaments/components/RoundTimer';
+import { RoundTimer } from '@/components/tournament/RoundTimer';
 import { DraftPodCard } from '@/features/tournaments/components/DraftPodCard';
-import { PodCard } from '@/features/tournaments/components/PodCard';
+import { PodCard } from '@/components/tournament/PodCard';
 import i18n from '@/i18n';
 
 import { Current } from '@/features/tournaments/currentTournament';

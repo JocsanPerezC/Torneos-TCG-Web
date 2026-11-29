@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { Plus } from 'lucide-react';
 import type { Deck } from '@/data/deckRepository';
-import { ColorPips } from '@/features/decks/ColorPips';
+import { ColorPips } from '@/components/decks/ColorPips';
 
 /** Lista para elegir con qué mazo se juega un torneo; "Sin mazo" siempre es una opción. */
 export function DeckPicker({

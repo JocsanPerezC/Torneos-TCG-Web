@@ -20,7 +20,7 @@ El repositorio conservaba módulos paralelos en `src/pages/app/` y `src/routes/`
 ### Consecuencias
 
 - Un cambio de pantalla se hace en su carpeta de `src/features/`; si una pieza pasa a usarse en varias áreas, se mueve a `src/components/`.
-- Los textos visibles se registran en `src/i18n/es.ts` y `src/i18n/en.ts`, con las mismas claves.
+- Los textos visibles se registran en `src/i18n/es/` y `src/i18n/en/` (un archivo por área), con las mismas claves.
 - Si se agregan rutas o áreas nuevas, se actualiza `docs/architecture.md`.
 
 ## Analítica con Vercel Web Analytics

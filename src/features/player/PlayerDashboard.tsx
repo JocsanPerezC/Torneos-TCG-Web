@@ -8,7 +8,7 @@ import { Modal } from '@/components/ui/modal';
 import { FocusCardSkeleton, ListSkeleton } from '@/components/feedback/Skeleton';
 import { showToast } from '@/components/ui/toast';
 import { listDecks, type Deck } from '@/data/deckRepository';
-import { ColorPips } from '@/features/decks/ColorPips';
+import { ColorPips } from '@/components/decks/ColorPips';
 import { TournamentDeckChooser } from '@/features/decks/TournamentDeckChooser';
 
 export function PlayerDashboard() {

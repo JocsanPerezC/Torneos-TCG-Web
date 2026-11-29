@@ -8,8 +8,8 @@ import {
   type Bracket,
   type RuleTag,
 } from '@/domain/tournamentRules';
-import { winMethodIcons } from '@/features/tournaments/components/winMethodIcons';
-import { ruleTagIcons } from '@/features/tournaments/components/ruleTagIcons';
+import { winMethodIcons } from '@/components/tournament/winMethodIcons';
+import { ruleTagIcons } from '@/components/tournament/ruleTagIcons';
 import i18n from '@/i18n';
 
 export type HouseRules = {

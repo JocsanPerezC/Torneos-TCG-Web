@@ -19,7 +19,7 @@ import {
   TicketGridSkeleton,
 } from '@/components/feedback/Skeleton';
 import { AccountLock } from '@/features/trial/components/AccountLock';
-import { AvatarStack, EmptyMark } from '@/features/tournaments/components/BattleGlyphs';
+import { AvatarStack, EmptyMark } from '@/components/tournament/BattleGlyphs';
 import { ShowcaseSection, Variant } from '@/features/showcase/ShowcaseSection';
 import { showcasePlayers } from '@/features/showcase/fixtures';
 

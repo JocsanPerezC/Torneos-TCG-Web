@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next';
 import type { PlayerDeck } from '@/domain/types';
-import { ColorPips } from '@/features/decks/ColorPips';
+import { ColorPips } from '@/components/decks/ColorPips';
 
 /** Comandante (o nombre del mazo) con sus colores; si hay enlace, abre la lista en otra pestaña. */
 export function PlayerDeckTag({ deck }: { deck?: PlayerDeck }) {
