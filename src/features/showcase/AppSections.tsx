@@ -286,15 +286,20 @@ export function TournamentSection() {
           <div className="rounds-deck__tables">
             <DraftPodCard
               pod={roundDraft.pods[0]}
+              pods={[roundDraft.pods[0], draftPod]}
               names={showcaseNames}
+              movingPlayer={roundDraft.pods[0].playerIds[0]}
               isDropTarget={false}
               onDragStart={noop}
               onDragEnter={noop}
               onDragEnd={noop}
               onDrop={noop}
+              onSelect={noop}
+              onMove={noop}
             />
             <DraftPodCard
               pod={draftPod}
+              pods={[roundDraft.pods[0], draftPod]}
               names={showcaseNames}
               draggedPlayer={draftPod.playerIds[0]}
               isDropTarget
@@ -302,6 +307,8 @@ export function TournamentSection() {
               onDragEnter={noop}
               onDragEnd={noop}
               onDrop={noop}
+              onSelect={noop}
+              onMove={noop}
             />
           </div>
         </Variant>

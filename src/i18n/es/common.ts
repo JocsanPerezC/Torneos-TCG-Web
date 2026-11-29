@@ -12,6 +12,8 @@ export const common = {
     completeResultsWithoutKills:
       'Completa los puntos válidos de todas las mesas antes de terminar la ronda.',
     outcomeRequired: 'Selecciona Victoria, Derrota o Empate para cada jugador de la mesa.',
+    podsPending_one: 'Falta el resultado de la mesa {{tables}}.',
+    podsPending_other: 'Faltan resultados en las mesas {{tables}}.',
     required: 'Completa este campo.',
     playerNameMax: 'Cada nombre de jugador admite un máximo de 80 caracteres.',
     nameMax: 'El nombre admite un máximo de 80 caracteres.',

@@ -147,4 +147,84 @@ describe('TournamentProvider en modo demo', () => {
     save('combat');
     expect(results()[0].winMethod).toBeUndefined();
   });
+
+  it('al terminar la ronda nombra las mesas sin resultado, y la última ronda se puede reabrir', () => {
+    const players = ['a', 'b', 'c', 'd', 'e', 'f'].map((id) => ({
+      id,
+      name: id,
+      active: true,
+      tieBreaker: 0,
+    }));
+    const done = (playerIds: string[]) =>
+      playerIds.map((playerId, index) => ({
+        playerId,
+        points: index ? 0 : 3,
+        kills: 0,
+        outcome: index ? ('loss' as const) : ('win' as const),
+      }));
+    localStorage.setItem(
+      storageKey,
+      JSON.stringify([
+        {
+          id: 'liga',
+          ownerId: 'owner',
+          name: 'Liga',
+          format: 'Commander',
+          information: '',
+          plannedRounds: 3,
+          status: 'activo',
+          isPublic: true,
+          publicSlug: 'liga',
+          maxPlayers: 32,
+          maxTables: 8,
+          tracksKills: true,
+          players,
+          rounds: [
+            {
+              id: 'r1',
+              number: 1,
+              status: 'activa',
+              seed: 1,
+              startedAt: new Date().toISOString(),
+              pods: [
+                { id: 'p1', number: 1, playerIds: ['a', 'b', 'c'], results: done(['a', 'b', 'c']) },
+                { id: 'p2', number: 2, playerIds: ['d', 'e', 'f'] },
+              ],
+            },
+          ],
+          createdAt: '',
+        },
+      ]),
+    );
+    const store = setup();
+    const round = () => store().tournaments.find((item) => item.id === 'liga')!.rounds[0];
+
+    let error: string | undefined;
+    act(() => {
+      error = store().completeRound('liga', 'r1');
+    });
+    expect(error).toContain('2');
+    expect(round().status).toBe('activa');
+
+    act(() => {
+      store().savePod('liga', 'r1', 'p2', {
+        id: 'p2',
+        number: 2,
+        playerIds: ['d', 'e', 'f'],
+        results: done(['d', 'e', 'f']),
+      });
+    });
+    act(() => {
+      error = store().completeRound('liga', 'r1');
+    });
+    expect(error).toBeUndefined();
+    expect(round().status).toBe('completada');
+
+    act(() => {
+      error = store().reopenRound('liga', 'r1');
+    });
+    expect(error).toBeUndefined();
+    expect(round().status).toBe('activa');
+    expect(round().endedAt).toBeUndefined();
+  });
 });

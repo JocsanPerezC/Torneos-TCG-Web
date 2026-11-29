@@ -97,7 +97,8 @@
 .app-button--primary {
   border-color: var(--primary-strong);
   background: var(--primary);
-  color: #fff;
+  /* Texto oscuro: el blanco sobre este verde no llega al contraste mínimo (2,6:1). */
+  color: var(--foreground);
 }
 .app-button--primary:hover:not(:disabled) {
   background: var(--primary-hover);
@@ -144,6 +145,16 @@
 }
 .app-button--danger:hover:not(:disabled) {
   background: #ffe0db;
+}
+/* Peligro en segundo plano: una acción que existe pero no compite con la principal. */
+.app-button--danger-quiet {
+  border-color: transparent;
+  background: transparent;
+  color: var(--danger-text);
+}
+.app-button--danger-quiet:hover:not(:disabled) {
+  border-color: var(--danger-text);
+  background: #fff0ed;
 }
 .app-action-edit,
 .app-action-muted,

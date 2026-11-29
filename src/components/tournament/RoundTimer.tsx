@@ -21,10 +21,9 @@ export function RoundTimer({ round }: { round: Tournament['rounds'][number] }) {
   const seconds = Math.floor((elapsed % 60_000) / 1_000);
   const clock = [hours, minutes, seconds].map((value) => String(value).padStart(2, '0')).join(':');
   return (
-    <span
-      className="round-timer"
-      aria-label={i18n.t('app.tournament.round', { number: round.number })}
-    >
+    // role="timer" no se anuncia cada segundo; el texto oculto dice qué mide.
+    <span className="round-timer" role="timer">
+      <span className="sr-only">{i18n.t('app.tournament.roundTime')}: </span>
       {clock}
     </span>
   );

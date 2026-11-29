@@ -3,6 +3,7 @@ import { useTournament, useTournaments } from '@/state/TournamentContext';
 import { useAuth } from '@/state/AuthContext';
 import { Badge } from '@/components/ui/Badge';
 import { Notice } from '@/components/feedback/Notice';
+import { Button } from '@/components/ui/button';
 import { Standings } from '@/features/tournaments/components/Standings';
 import i18n from '@/i18n';
 
@@ -16,7 +17,7 @@ import { Settings } from '@/features/tournaments/Settings';
 export function TournamentLayout() {
   const { id } = useParams();
   const tournament = useTournament(id);
-  const { ready } = useTournaments();
+  const { ready, remoteError, refreshTournaments } = useTournaments();
   const { isAdmin, isSuperAdmin, isPlayer, loading } = useAuth();
   if (loading || !ready)
     return (
@@ -46,6 +47,20 @@ export function TournamentLayout() {
         </div>
         <Badge>{tournament.status}</Badge>
       </header>
+      {/* Fijo, no un aviso que se va: algo no llegó a Supabase y el organizador debe saberlo. */}
+      {remoteError && (
+        <div className="app-inline-error tournament-sync-error" role="alert">
+          <span>{i18n.t('app.tournament.syncError', { message: remoteError })}</span>
+          <Button
+            type="button"
+            variant="outline"
+            className="app-button app-button--secondary"
+            onClick={() => void refreshTournaments()}
+          >
+            {i18n.t('app.tournament.syncReload')}
+          </Button>
+        </div>
+      )}
       <Routes>
         <Route index element={<Overview />} />
         <Route path="players" element={<Players />} />

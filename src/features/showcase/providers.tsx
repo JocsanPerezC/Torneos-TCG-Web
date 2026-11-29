@@ -64,6 +64,8 @@ const tournamentStore: TournamentStore = {
   completeRound: () => undefined,
   movePlayer: () => undefined,
   savePod: () => undefined,
+  podSaveState: () => undefined,
+  reopenRound: () => undefined,
   deleteLastRound: () => undefined,
   standingsFor: () => showcaseStandings,
 };

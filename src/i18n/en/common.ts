@@ -10,6 +10,8 @@ export const common = {
     completeResults: 'Complete valid points and kills for every table before ending the round.',
     completeResultsWithoutKills: 'Complete valid points for every table before ending the round.',
     outcomeRequired: 'Select Win, Loss, or Draw for every player at the table.',
+    podsPending_one: 'Table {{tables}} still needs results.',
+    podsPending_other: 'Tables {{tables}} still need results.',
     required: 'Complete this field.',
     playerNameMax: 'Each player name can have a maximum of 80 characters.',
     nameMax: 'The name can have a maximum of 80 characters.',

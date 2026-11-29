@@ -1,16 +1,21 @@
 import { Link, useParams } from 'react-router-dom';
 import { enabledWinMethods } from '@/domain/winMethods';
+import { pendingPods } from '@/domain/podSave';
+import { reopenRoundError } from '@/domain/roundReopen';
 import { useEffect, useRef, useState } from 'react';
 import { useTournaments } from '@/state/TournamentContext';
 import type { Tournament } from '@/domain/types';
 import {
   Check,
+  ChevronLeft,
+  ChevronRight,
   Eye,
   ExternalLink,
   Info,
   LoaderCircle,
   Play,
   RefreshCw,
+  RotateCcw,
   Square,
   Trash2,
 } from 'lucide-react';
@@ -28,30 +33,43 @@ import { Current } from '@/features/tournaments/currentTournament';
 import { primary } from '@/components/ui/classes';
 
 type ActionFeedbackState = 'idle' | 'loading' | 'success';
+type Round = Tournament['rounds'][number];
+/** Aviso de la pantalla: el error lo dice quien lo produce, no se adivina por el texto. */
+type Message = { text: string; error: boolean };
 
 export function Rounds() {
   const tournament = Current();
   const { id } = useParams();
-  const { generateRound, deleteLastRound, startRound, completeRound, movePlayer } =
+  const { generateRound, deleteLastRound, startRound, completeRound, movePlayer, reopenRound } =
     useTournaments();
-  const [message, setMessage] = useState('');
+  const [message, setMessage] = useState<Message>();
   const [deletingLast, setDeletingLast] = useState(false);
-  const [roundToComplete, setRoundToComplete] = useState<Tournament['rounds'][number]>();
+  const [roundToComplete, setRoundToComplete] = useState<Round>();
+  const [roundToReopen, setRoundToReopen] = useState<Round>();
   const [selectedRoundId, setSelectedRoundId] = useState<string>();
   const [draggedPlayer, setDraggedPlayer] = useState<string>();
   const [dropTargetPod, setDropTargetPod] = useState<string>();
+  const [movingPlayer, setMovingPlayer] = useState<string>();
   const [showRoundGenerationInfo, setShowRoundGenerationInfo] = useState(false);
   const [roundGenerationState, setRoundGenerationState] = useState<ActionFeedbackState>('idle');
   const roundGenerationTimer = useRef<number | undefined>(undefined);
   const [roundStatusFeedback, setRoundStatusFeedback] = useState<string>();
   const roundStatusFeedbackTimer = useRef<number | undefined>(undefined);
   const last = tournament.rounds.at(-1);
+  const finished = tournament.status === 'finalizado';
   const hasOpenRound = tournament.rounds.some((round) => round.status !== 'completada');
+  const canGenerate =
+    !finished && !hasOpenRound && tournament.rounds.length < tournament.plannedRounds;
   const names = Object.fromEntries(tournament.players.map((player) => [player.id, player.name]));
   const selectedRound = tournament.rounds.find((round) => round.id === selectedRoundId) ?? last;
   const selectedIndex = selectedRound
     ? tournament.rounds.findIndex((round) => round.id === selectedRound.id)
     : -1;
+  const pending = selectedRound ? pendingPods(tournament, selectedRound.pods) : [];
+  const timeHelpId = selectedRound ? `round-time-help-${selectedRound.id}` : undefined;
+  const canReopen =
+    selectedRound !== undefined && reopenRoundError(tournament, selectedRound) === undefined;
+  const say = (text: string, error = false) => setMessage({ text, error });
 
   useEffect(() => {
     setSelectedRoundId(tournament.rounds.at(-1)?.id);
@@ -78,14 +96,27 @@ export function Rounds() {
     setRoundGenerationState('loading');
     const error = await generateRound(id!);
     if (error) {
-      setMessage(error);
+      say(error, true);
       setRoundGenerationState('idle');
       return;
     }
-    const result = i18n.t('app.tournament.roundGenerated');
-    setMessage(result);
+    say(i18n.t('app.tournament.roundGenerated'));
     setRoundGenerationState('success');
     roundGenerationTimer.current = window.setTimeout(() => setRoundGenerationState('idle'), 460);
+  };
+
+  const goToPod = (podId: string) => {
+    const element = document.getElementById(`pod-${podId}`);
+    element?.scrollIntoView({ block: 'start' });
+    element?.querySelector<HTMLElement>('input, button')?.focus({ preventScroll: true });
+  };
+
+  const move = (round: Round, playerId: string, targetPodId: string) => {
+    const error = movePlayer(id!, round.id, playerId, targetPodId);
+    if (error) say(error, true);
+    setMovingPlayer(undefined);
+    setDraggedPlayer(undefined);
+    setDropTargetPod(undefined);
   };
 
   return (
@@ -106,74 +137,62 @@ export function Rounds() {
             <Info aria-hidden />
           </Button>
         </h2>
-        <div className="flex flex-wrap justify-end gap-2">
-          <Button
-            disabled={selectedIndex <= 0}
-            variant="outline"
-            className="app-button app-button--secondary"
-            onClick={() => setSelectedRoundId(tournament.rounds[selectedIndex - 1].id)}
-          >
-            {i18n.t('app.common.previous')}
-          </Button>
-          <Button
-            disabled={selectedIndex >= tournament.rounds.length - 1}
-            variant="outline"
-            className="app-button app-button--secondary"
-            onClick={() => setSelectedRoundId(tournament.rounds[selectedIndex + 1].id)}
-          >
-            {i18n.t('app.common.next')}
-          </Button>
-          <Button
-            disabled={
-              tournament.status === 'finalizado' ||
-              hasOpenRound ||
-              tournament.rounds.length >= tournament.plannedRounds ||
-              roundGenerationState !== 'idle'
-            }
-            className={primary}
-            onClick={() => void generateNextRound()}
-            aria-busy={roundGenerationState === 'loading'}
-            aria-label={
-              roundGenerationState === 'loading'
-                ? i18n.t('app.tournament.generatingRound')
-                : undefined
-            }
-          >
-            {roundGenerationState === 'loading' ? (
-              <LoaderCircle size={16} className="action-feedback-button__loader" aria-hidden />
-            ) : (
-              <>
-                <RefreshCw size={16} aria-hidden />
-                {i18n.t('app.tournament.generateRound')}
-              </>
-            )}
-          </Button>
-          <Button
-            disabled={!last}
-            variant="outline"
-            className="app-button app-button--danger"
-            onClick={() => setDeletingLast(true)}
-          >
-            <Trash2 size={16} />
-            {i18n.t('app.tournament.deleteLast')}
-          </Button>
+        <div>
+          {selectedRound && (
+            <div className="round-switcher">
+              <Button
+                disabled={selectedIndex <= 0}
+                variant="outline"
+                className="app-button app-button--secondary"
+                aria-label={i18n.t('app.common.previous')}
+                title={i18n.t('app.common.previous')}
+                onClick={() => setSelectedRoundId(tournament.rounds[selectedIndex - 1].id)}
+              >
+                <ChevronLeft size={18} aria-hidden />
+              </Button>
+              <span aria-live="polite">
+                {i18n.t('app.tournament.roundOf', {
+                  number: selectedRound.number,
+                  total: tournament.plannedRounds,
+                })}
+              </span>
+              <Button
+                disabled={selectedIndex >= tournament.rounds.length - 1}
+                variant="outline"
+                className="app-button app-button--secondary"
+                aria-label={i18n.t('app.common.next')}
+                title={i18n.t('app.common.next')}
+                onClick={() => setSelectedRoundId(tournament.rounds[selectedIndex + 1].id)}
+              >
+                <ChevronRight size={18} aria-hidden />
+              </Button>
+            </div>
+          )}
+          {(canGenerate || roundGenerationState !== 'idle') && (
+            <Button
+              disabled={roundGenerationState !== 'idle'}
+              className={primary}
+              onClick={() => void generateNextRound()}
+              aria-busy={roundGenerationState === 'loading'}
+              aria-label={
+                roundGenerationState === 'loading'
+                  ? i18n.t('app.tournament.generatingRound')
+                  : undefined
+              }
+            >
+              {roundGenerationState === 'loading' ? (
+                <LoaderCircle size={16} className="action-feedback-button__loader" aria-hidden />
+              ) : (
+                <>
+                  <RefreshCw size={16} aria-hidden />
+                  {i18n.t('app.tournament.generateRound')}
+                </>
+              )}
+            </Button>
+          )}
         </div>
       </div>
-      {message && (
-        <Notice
-          error={
-            message.includes('requieren') ||
-            message.includes('Completa') ||
-            message.includes('finalizado') ||
-            message.includes('Primero') ||
-            message.includes('Espera') ||
-            message.includes('Renombra') ||
-            message.includes('Rename')
-          }
-        >
-          {message}
-        </Notice>
-      )}
+      {message && <Notice error={message.error}>{message.text}</Notice>}
       {selectedRound ? (
         <article
           className={`round-sheet ${
@@ -182,8 +201,8 @@ export function Rounds() {
               : ''
           } ${roundStatusFeedback === selectedRound.id ? 'round-sheet--status-feedback' : ''}`}
         >
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <div className="flex flex-wrap items-center gap-3">
+          <div className="round-sheet__head">
+            <div className="round-sheet__title">
               <h3 className="font-bold">
                 {i18n.t('app.common.round', { number: selectedRound.number })}{' '}
                 <span className="ml-2">
@@ -191,48 +210,80 @@ export function Rounds() {
                 </span>
               </h3>
               <RoundTimer round={selectedRound} />
+              {selectedRound.status === 'activa' && (
+                <span
+                  className={`round-progress${pending.length ? '' : ' is-complete'}`}
+                  aria-label={i18n.t('app.tournament.progressLabel', {
+                    done: selectedRound.pods.length - pending.length,
+                    total: selectedRound.pods.length,
+                  })}
+                >
+                  {!pending.length && <Check size={14} aria-hidden />}
+                  {i18n.t('app.tournament.progress', {
+                    done: selectedRound.pods.length - pending.length,
+                    total: selectedRound.pods.length,
+                  })}
+                </span>
+              )}
             </div>
-            <div className="flex flex-wrap gap-2">
+            <div className="round-sheet__actions">
               <Link
                 className="app-button app-button--secondary"
                 to={`/t/${tournament.publicSlug}?round=${selectedRound.id}`}
                 target="_blank"
                 rel="noreferrer"
               >
-                <Eye size={16} />
+                <Eye size={16} aria-hidden />
                 {i18n.t('app.tournament.publicView')}
-                <ExternalLink size={14} />
+                <ExternalLink size={14} aria-hidden />
               </Link>
-              <Button
-                disabled={selectedRound.status !== 'borrador' || tournament.status === 'finalizado'}
-                className={`${primary} inline-flex items-center gap-2`}
-                onClick={() => {
-                  const error = startRound(id!, selectedRound.id);
-                  setMessage(error ?? i18n.t('app.tournament.roundStarted'));
-                  if (!error) showRoundStatusFeedback(selectedRound.id);
-                }}
-              >
-                <Play size={16} fill="currentColor" />
-                {i18n.t('app.tournament.startRound')}
-              </Button>
-              <Button
-                disabled={selectedRound.status !== 'activa' || tournament.status === 'finalizado'}
-                variant="outline"
-                className="app-button app-button--danger"
-                onClick={() => setRoundToComplete(selectedRound)}
-              >
-                <Square size={15} fill="currentColor" />
-                {i18n.t('app.tournament.endRound')}
-              </Button>
+              {selectedRound.status === 'borrador' && !finished && (
+                <Button
+                  className={`${primary} inline-flex items-center gap-2`}
+                  onClick={() => {
+                    const error = startRound(id!, selectedRound.id);
+                    say(error ?? i18n.t('app.tournament.roundStarted'), Boolean(error));
+                    if (!error) showRoundStatusFeedback(selectedRound.id);
+                  }}
+                >
+                  <Play size={16} fill="currentColor" aria-hidden />
+                  {i18n.t('app.tournament.startRound')}
+                </Button>
+              )}
+              {selectedRound.status === 'activa' && !finished && (
+                <Button
+                  className={`${primary} inline-flex items-center gap-2`}
+                  onClick={() => setRoundToComplete(selectedRound)}
+                >
+                  <Square size={15} fill="currentColor" aria-hidden />
+                  {i18n.t('app.tournament.endRound')}
+                </Button>
+              )}
+              {canReopen && (
+                <Button
+                  variant="outline"
+                  className="app-button app-button--secondary"
+                  onClick={() => setRoundToReopen(selectedRound)}
+                >
+                  <RotateCcw size={15} aria-hidden />
+                  {i18n.t('app.tournament.reopenRound')}
+                </Button>
+              )}
               {roundStatusFeedback === selectedRound.id && (
                 <Check className="round-status-feedback__check" size={18} aria-hidden />
               )}
             </div>
           </div>
           {selectedRound.status === 'borrador' && (
-            <p className="mt-3 text-sm text-muted-foreground">
-              {i18n.t('app.tournament.dragHelp')}
-            </p>
+            <p className="round-sheet__help">{i18n.t('app.tournament.dragHelp')}</p>
+          )}
+          {selectedRound.status === 'activa' && (
+            <div className="round-sheet__help">
+              <p>{i18n.t('app.tournament.registerResults')}</p>
+              {selectedRound.startedAt && (
+                <p id={timeHelpId}>{i18n.t('app.tournament.tableTimeHelp')}</p>
+              )}
+            </div>
           )}
           <div className="rounds-deck__tables">
             {selectedRound.pods.map((pod) =>
@@ -240,11 +291,14 @@ export function Rounds() {
                 <DraftPodCard
                   key={pod.id}
                   pod={pod}
+                  pods={selectedRound.pods}
                   names={names}
                   draggedPlayer={draggedPlayer}
+                  movingPlayer={movingPlayer}
                   isDropTarget={dropTargetPod === pod.id}
                   onDragStart={(playerId) => {
                     setDraggedPlayer(playerId);
+                    setMovingPlayer(undefined);
                     setDropTargetPod(undefined);
                   }}
                   onDragEnter={() => {
@@ -255,12 +309,9 @@ export function Rounds() {
                     setDraggedPlayer(undefined);
                     setDropTargetPod(undefined);
                   }}
-                  onDrop={(playerId) => {
-                    const error = movePlayer(id!, selectedRound.id, playerId, pod.id);
-                    if (error) setMessage(error);
-                    setDraggedPlayer(undefined);
-                    setDropTargetPod(undefined);
-                  }}
+                  onDrop={(playerId) => move(selectedRound, playerId, pod.id)}
+                  onSelect={setMovingPlayer}
+                  onMove={(playerId, targetPodId) => move(selectedRound, playerId, targetPodId)}
                 />
               ) : (
                 <PodCard
@@ -268,7 +319,7 @@ export function Rounds() {
                   tournamentId={id!}
                   roundId={selectedRound.id}
                   pod={pod}
-                  readOnly={tournament.status === 'finalizado' || selectedRound.status !== 'activa'}
+                  readOnly={finished || selectedRound.status !== 'activa'}
                   names={names}
                   editable={selectedRound.status === 'activa'}
                   roundStartedAt={selectedRound.startedAt}
@@ -277,10 +328,25 @@ export function Rounds() {
                   winMethods={
                     tournament.tracksWinMethod ? enabledWinMethods(tournament.winMethods) : []
                   }
+                  timeHelpId={selectedRound.startedAt ? timeHelpId : undefined}
+                  onSaved={() => setMessage(undefined)}
                 />
               ),
             )}
           </div>
+          {selectedRound.id === last?.id && !finished && (
+            <div className="round-sheet__footer">
+              <Button
+                type="button"
+                variant="ghost"
+                className="app-button app-button--danger-quiet"
+                onClick={() => setDeletingLast(true)}
+              >
+                <Trash2 size={15} aria-hidden />
+                {i18n.t('app.tournament.deleteRoundNumber', { number: selectedRound.number })}
+              </Button>
+            </div>
+          )}
         </article>
       ) : (
         <div className="app-empty-state">{i18n.t('app.tournament.noRounds')}</div>
@@ -316,7 +382,8 @@ export function Rounds() {
           destructive
           onClose={() => setDeletingLast(false)}
           onConfirm={() => {
-            setMessage(deleteLastRound(id!) ?? i18n.t('app.tournament.lastRoundDeleted'));
+            const error = deleteLastRound(id!);
+            say(error ?? i18n.t('app.tournament.lastRoundDeleted'), Boolean(error));
             setDeletingLast(false);
           }}
         />
@@ -326,13 +393,29 @@ export function Rounds() {
           title={i18n.t('app.tournament.completeTitle', { number: roundToComplete.number })}
           description={i18n.t('app.tournament.completeDescription')}
           confirmLabel={i18n.t('app.tournament.endRound')}
-          destructive
           onClose={() => setRoundToComplete(undefined)}
           onConfirm={() => {
             const error = completeRound(id!, roundToComplete.id);
-            setMessage(error ?? i18n.t('app.tournament.roundCompleted'));
+            say(error ?? i18n.t('app.tournament.roundCompleted'), Boolean(error));
             if (!error) showRoundStatusFeedback(roundToComplete.id);
+            // Lleva a la primera mesa que falta para que se vea qué completar.
+            const firstPending = pendingPods(tournament, roundToComplete.pods)[0];
             setRoundToComplete(undefined);
+            if (error && firstPending) window.setTimeout(() => goToPod(firstPending.id));
+          }}
+        />
+      )}
+      {roundToReopen && (
+        <ConfirmModal
+          title={i18n.t('app.tournament.reopenTitle', { number: roundToReopen.number })}
+          description={i18n.t('app.tournament.reopenDescription')}
+          confirmLabel={i18n.t('app.tournament.reopenRound')}
+          onClose={() => setRoundToReopen(undefined)}
+          onConfirm={() => {
+            const error = reopenRound(id!, roundToReopen.id);
+            say(error ?? i18n.t('app.tournament.roundReopened'), Boolean(error));
+            if (!error) showRoundStatusFeedback(roundToReopen.id);
+            setRoundToReopen(undefined);
           }}
         />
       )}

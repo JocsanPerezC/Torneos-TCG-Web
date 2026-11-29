@@ -34,3 +34,6 @@
 - [ ] Título por pantalla: todas las pestañas se llaman igual; poner `document.title` por ruta (p. ej. «Rondas · Commander de sábado»).
 - [ ] Vista previa al compartir (Open Graph y Twitter): general en `index.html` (falta una imagen de 1200×630) y por torneo en `/t/:slug` con una función de Vercel.
 - [ ] Pruebas de `src/domain/pairing.ts`: tamaños de mesa, mesas máximas y rivales repetidos.
+- [x] Rondas más rápidas y seguras: «¿Quién ganó?» por mesa, errores junto a cada campo, estado de guardado por mesa con «Reintentar», progreso «3/6 mesas», mesas guardadas plegadas, reabrir la última ronda y mover jugadores del borrador sin arrastrar.
+- [ ] Rondas: avisar antes de cambiar de ronda si una mesa tiene cambios sin guardar.
+- [ ] Avisos emergentes: en celular tapan la cabecera; llevarlos abajo (sobre la barra del torneo) o acortar su duración.

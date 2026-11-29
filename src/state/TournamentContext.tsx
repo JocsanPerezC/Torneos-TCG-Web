@@ -9,7 +9,7 @@ import {
 } from 'react';
 import { errorMessage } from '@/lib/errorMessage';
 import { makePairings } from '@/domain/pairing';
-import { hasCompletePodOutcomes, isValidPodResult, standings } from '@/domain/scoring';
+import { standings } from '@/domain/scoring';
 import { normalizeName, uid, type Pod, type Tournament } from '@/domain/types';
 import { manualParticipantNameConflicts } from '@/domain/participantNameConflicts';
 import { maxTournamentsPerOrganizer, tournamentLimitMessage } from '@/domain/tournamentLimits';
@@ -33,7 +33,8 @@ import {
   removeRemotePlayer,
 } from '@/data/tournamentRepository';
 import { enabledWinMethods } from '@/domain/winMethods';
-import { podSaveError, preparePodForSave } from '@/domain/podSave';
+import { pendingPods, podSaveError, preparePodForSave } from '@/domain/podSave';
+import { reopenRoundError } from '@/domain/roundReopen';
 import { cleanRuleTags } from '@/domain/tournamentRules';
 
 type CreateInput = Pick<
@@ -54,6 +55,7 @@ type CreateInput = Pick<
     players?: string[];
   };
 export type TournamentStore = Store;
+export type PodSaveState = 'saving' | 'failed';
 type Store = {
   tournaments: Tournament[];
   ready: boolean;
@@ -80,7 +82,15 @@ type Store = {
     playerId: string,
     targetPodId: string,
   ): string | undefined;
+  /** Devuelve el mensaje del aviso: el error de validación o "Resultado guardado". */
   savePod(id: string, roundId: string, podId: string, pod: Pod): string | undefined;
+  /**
+   * Estado del envío de una mesa a Supabase: `saving` mientras se guarda, `failed` si no se
+   * pudo. Sin definir: guardada (o modo demo, que guarda al instante).
+   */
+  podSaveState(podId: string): PodSaveState | undefined;
+  /** Vuelve a abrir la última ronda terminada para corregir resultados. */
+  reopenRound(id: string, roundId: string): string | undefined;
   deleteLastRound(id: string): string | undefined;
   standingsFor(id: string): ReturnType<typeof standings>;
 };
@@ -136,6 +146,9 @@ export function TournamentProvider({ children }: { children: ReactNode }) {
   const [remoteError, setRemoteError] = useState<string>();
   const writeQueue = useRef(Promise.resolve());
   const pendingWrites = useRef(0);
+  const [podStatus, setPodStatus] = useState<Record<string, PodSaveState>>({});
+  // Mesas cuyo último envío falló: al reintentarlas con éxito se quita el aviso de error.
+  const failedPods = useRef(new Set<string>());
   const refresh = async (userId?: string, includeAll = false, showLoading = true) => {
     if (!supabaseConfigured || !userId) {
       setTournaments([]);
@@ -464,16 +477,12 @@ export function TournamentProvider({ children }: { children: ReactNode }) {
               error = 'Primero debes iniciar la ronda.';
               return;
             }
-            if (!round.pods.every((pod) => isValidPodResult(pod, t.tracksKills !== false))) {
-              error = i18n.t(
-                t.tracksKills !== false
-                  ? 'app.messages.completeResults'
-                  : 'app.messages.completeResultsWithoutKills',
-              );
-              return;
-            }
-            if (!round.pods.every((pod) => hasCompletePodOutcomes(pod, t.tracksKills !== false))) {
-              error = i18n.t('app.messages.outcomeRequired');
+            const pending = pendingPods(t, round.pods);
+            if (pending.length) {
+              error = i18n.t('app.messages.podsPending', {
+                count: pending.length,
+                tables: pending.map((pod) => pod.number).join(', '),
+              });
               return;
             }
             round.status = 'completada';
@@ -486,34 +495,64 @@ export function TournamentProvider({ children }: { children: ReactNode }) {
         return error;
       },
       savePod(id, roundId, podId, pod) {
-        const roundNumber = tournaments
-          .find((item) => item.id === id)
-          ?.rounds.find((round) => round.id === roundId)?.number;
-        let error: string | undefined;
+        const current = tournaments.find((item) => item.id === id);
+        const round = current?.rounds.find((item) => item.id === roundId);
+        if (!current || !round?.pods.some((item) => item.id === podId))
+          return i18n.t('app.messages.completeResults');
+        const reason = podSaveError(current, pod);
+        if (reason) return i18n.t(`app.messages.${reason}`);
+        const prepared = preparePodForSave(current, pod);
+        setTournaments((items) =>
+          items.map((item) => {
+            if (item.id !== id) return item;
+            const next = copy(item);
+            const target = next.rounds.find((r) => r.id === roundId);
+            const index = target?.pods.findIndex((p) => p.id === podId) ?? -1;
+            if (target && index >= 0) target.pods[index] = prepared;
+            return next;
+          }),
+        );
+        // El envío se sigue mesa por mesa: la mesa dice "guardando" hasta que Supabase confirma.
+        if (supabaseConfigured) {
+          setPodStatus((status) => ({ ...status, [podId]: 'saving' }));
+          run(async () => {
+            try {
+              await persistPod(prepared, current.tracksWinMethod !== undefined);
+            } catch (error) {
+              failedPods.current.add(podId);
+              setPodStatus((status) => ({ ...status, [podId]: 'failed' }));
+              throw error;
+            }
+            if (failedPods.current.delete(podId) && !failedPods.current.size)
+              setRemoteError(undefined);
+            setPodStatus(({ [podId]: _saved, ...rest }) => rest);
+          });
+        }
+        return i18n.t('app.tournament.resultSaved', { round: round.number, table: pod.number });
+      },
+      podSaveState(podId) {
+        return podStatus[podId];
+      },
+      reopenRound(id, roundId) {
+        const current = tournaments.find((item) => item.id === id);
+        const round = current?.rounds.find((item) => item.id === roundId);
+        if (!current || !round) return undefined;
+        const reason = reopenRoundError(current, round);
+        if (reason) return i18n.t(`app.tournament.reopenErrors.${reason}`);
         mutate(
           id,
           (t) => {
-            const round = t.rounds.find((r) => r.id === roundId);
-            if (!round) return;
-            const index = round.pods.findIndex((item) => item.id === podId);
-            const reason = index < 0 ? 'completeResults' : podSaveError(t, pod);
-            if (reason) {
-              error = i18n.t(`app.messages.${reason}`);
-              return;
-            }
-            round.pods[index] = preparePodForSave(t, pod);
+            const target = t.rounds.find((r) => r.id === roundId);
+            if (!target) return;
+            target.status = 'activa';
+            target.endedAt = undefined;
           },
-          (t) => {
-            const round = t.rounds.find((r) => r.id === roundId)!;
-            return persistPod(
-              round.pods.find((p) => p.id === podId)!,
-              t.tracksWinMethod !== undefined,
-            );
-          },
+          (t) => persistRound(t.rounds.find((r) => r.id === roundId)!),
         );
-        return (
-          error ?? i18n.t('app.tournament.resultSaved', { round: roundNumber, table: pod.number })
-        );
+        // Terminar la última ronda deja pendiente ir a la clasificación; reabierta, ya no.
+        if (sessionStorage.getItem('torneos-tcg.completed-tournament') === id)
+          sessionStorage.removeItem('torneos-tcg.completed-tournament');
+        return undefined;
       },
       deleteLastRound(id) {
         let deleted: Tournament['rounds'][number] | undefined;
@@ -533,7 +572,7 @@ export function TournamentProvider({ children }: { children: ReactNode }) {
         return t ? standings(t) : [];
       },
     }),
-    [tournaments, ownerId, ready, remoteError, isSuperAdmin],
+    [tournaments, ownerId, ready, remoteError, isSuperAdmin, podStatus],
   );
   return <Context.Provider value={value}>{children}</Context.Provider>;
 }

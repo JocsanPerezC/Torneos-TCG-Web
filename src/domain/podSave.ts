@@ -17,6 +17,11 @@ export function podSaveError(
   return undefined;
 }
 
+/** Mesas de la ronda a las que todavía les falta algún resultado válido. */
+export function pendingPods(tournament: Pick<Tournament, 'tracksKills'>, pods: Pod[]): Pod[] {
+  return pods.filter((pod) => podSaveError(tournament, pod) !== undefined);
+}
+
 /**
  * La mesa tal como se guarda: la primera vez que queda completa se anota la hora (si el
  * organizador ya la corrigió, se respeta) y la forma de victoria solo queda en el ganador y
