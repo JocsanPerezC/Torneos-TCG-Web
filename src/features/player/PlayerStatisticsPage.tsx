@@ -3,6 +3,9 @@ import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { BarChart3, ChevronRight } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
+import { useAuth } from '@/state/AuthContext';
+import { getUserProfile } from '@/lib/userProfile';
+import { PublicProfileShare } from '@/features/player/components/PublicProfileShare';
 import {
   loadPlayerStatistics,
   loadPlayerTournamentResults,
@@ -34,6 +37,7 @@ export type LedgerVoice = 'own' | 'public';
 
 export function PlayerStatisticsPage() {
   const { t } = useTranslation();
+  const { user, configured } = useAuth();
   const [loaded, setLoaded] = useState<PlayerStatisticsData>();
   const [error, setError] = useState<string>();
 
@@ -68,6 +72,10 @@ export function PlayerStatisticsPage() {
             {t('app.playerStatistics.title')}
           </h1>
         </div>
+        {/* Compartir el perfil público vive aquí: es lo mismo que muestra a otros. */}
+        {user && configured && (
+          <PublicProfileShare profileId={user.id} nickname={getUserProfile(user).nickname} />
+        )}
       </header>
       {!loaded && !error && <StatisticsSkeleton label={t('app.common.loading')} count={7} />}
       {error && (

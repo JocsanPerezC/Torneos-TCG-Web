@@ -316,14 +316,12 @@ export const auth = {
       'You sign in with Google. Your password is managed in your Google Account.',
     deleteTitle: 'Delete account',
     publicProfileTitle: 'Public profile',
-    publicProfileOffHelp: 'Private: only you see your stats.',
-    publicProfileOnHelp: 'Public: anyone with the link sees your stats.',
-    publicProfileNote:
-      'Shows your nickname, photo, results and commanders in public tournaments. Never your email or name.',
+    publicProfileOffHelp: 'Private: only you see your stats page.',
+    publicProfileOnHelp: 'Public: anyone with the link sees your stats page.',
+    publicProfileNote: 'It publishes your stats. Your email and password are never published.',
     publicProfileOn: 'Your profile is now public.',
     publicProfileOff: 'Your profile is now private.',
     publicProfileFailed: "Couldn't change your profile visibility. Please try again.",
-    viewPublicProfile: 'View my profile',
     deleteDescription:
       'This action cannot be undone. If you own tournaments, delete them first; transferring them is not available yet.',
     deleteAction: 'Delete account',

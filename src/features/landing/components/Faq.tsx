@@ -17,7 +17,7 @@ export function Faq() {
   useGSAP(
     () => {
       const mm = gsap.matchMedia();
-      mm.add(motionQuery, () => {
+      mm.add(motionQuery(), () => {
         gsap.from(['.faq-notebook header > *', '.faq-notebook__accordion details'], {
           autoAlpha: 0,
           y: 28,

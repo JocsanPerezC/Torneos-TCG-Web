@@ -6,7 +6,6 @@ import { LanguageSelector } from '@/components/ui/LanguageSelector';
 import { useAuth } from '@/state/AuthContext';
 import { reduceMotionSetting, setReduceMotionSetting } from '@/lib/motion';
 import { PublicProfileSetting } from '@/features/profile/components/PublicProfileSetting';
-import { getUserProfile } from '@/lib/userProfile';
 
 export function AppSettingsPage() {
   const { t } = useTranslation();
@@ -21,8 +20,6 @@ export function AppSettingsPage() {
         <span>{t('app.common.loading')}</span>
       </div>
     );
-
-  const { nickname } = getUserProfile(user);
 
   return (
     <section className="mx-auto max-w-2xl app-panel app-settings">
@@ -63,7 +60,7 @@ export function AppSettingsPage() {
       <section className="app-settings__group" aria-labelledby="settings-privacy">
         <h2 id="settings-privacy">{t('app.settings.privacy.title')}</h2>
         {/* El perfil público solo existe para jugadores. */}
-        {isPlayer && configured && <PublicProfileSetting profileId={user.id} nickname={nickname} />}
+        {isPlayer && configured && <PublicProfileSetting profileId={user.id} />}
         <div className="app-settings__export">
           <div>
             <strong>{t('app.settings.privacy.exportTitle')}</strong>

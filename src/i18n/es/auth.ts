@@ -320,14 +320,13 @@ export const auth = {
       'Inicias sesión con Google. Tu contraseña se administra desde tu Cuenta de Google.',
     deleteTitle: 'Eliminar cuenta',
     publicProfileTitle: 'Perfil público',
-    publicProfileOffHelp: 'Privado: solo tú ves tus estadísticas.',
-    publicProfileOnHelp: 'Público: cualquiera con el enlace ve tus estadísticas.',
+    publicProfileOffHelp: 'Privado: solo tú ves tu página de estadísticas.',
+    publicProfileOnHelp: 'Público: cualquiera con el enlace ve tu página de estadísticas.',
     publicProfileNote:
-      'Muestra tu apodo, tu foto, tus resultados y comandantes en torneos públicos. Nunca tu correo ni tu nombre.',
+      'Sirve para publicar tus estadísticas. Nunca se publica tu correo ni tu contraseña.',
     publicProfileOn: 'Tu perfil ahora es público.',
     publicProfileOff: 'Tu perfil ahora es privado.',
     publicProfileFailed: 'No se pudo cambiar la visibilidad del perfil. Inténtalo de nuevo.',
-    viewPublicProfile: 'Ver mi perfil',
     deleteDescription:
       'Esta acción no se puede deshacer. Si tienes torneos, primero debes eliminarlos; la transferencia aún no está disponible.',
     deleteAction: 'Eliminar cuenta',

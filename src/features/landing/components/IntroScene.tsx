@@ -52,7 +52,7 @@ export function IntroScene() {
   useGSAP(
     () => {
       const mm = gsap.matchMedia();
-      mm.add(motionQuery, () => {
+      mm.add(motionQuery(), () => {
         const masked = sectionRef.current?.querySelector<HTMLElement>('.intro__masked');
         if (!masked) return;
         const mask = { t: 0 };

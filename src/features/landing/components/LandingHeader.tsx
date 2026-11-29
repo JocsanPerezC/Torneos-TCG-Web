@@ -53,7 +53,7 @@ export function LandingHeader() {
   useGSAP(
     () => {
       const mm = gsap.matchMedia();
-      mm.add(motionQuery, () => {
+      mm.add(motionQuery(), () => {
         gsap.fromTo(
           '.landing-header__progress',
           { scaleX: 0 },

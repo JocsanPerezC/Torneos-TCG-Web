@@ -15,7 +15,7 @@ export function ScoreStory() {
   useGSAP(
     () => {
       const mm = gsap.matchMedia();
-      mm.add(motionQuery, () => {
+      mm.add(motionQuery(), () => {
         gsap.fromTo(
           '.story__word',
           { opacity: 0.16 },

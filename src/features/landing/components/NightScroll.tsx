@@ -36,7 +36,7 @@ export function NightScroll() {
   useGSAP(
     () => {
       const mm = gsap.matchMedia();
-      mm.add(motionQuery, () => {
+      mm.add(motionQuery(), () => {
         const q = gsap.utils.selector(sectionRef);
         const stepEls = q('.night-step');
         const rows = q('.night-standings__rows li') as HTMLElement[];

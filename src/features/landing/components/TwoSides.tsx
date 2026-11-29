@@ -38,7 +38,7 @@ export function TwoSides() {
   useGSAP(
     () => {
       const mm = gsap.matchMedia();
-      mm.add(motionQuery, () => {
+      mm.add(motionQuery(), () => {
         gsap.from('.sides-chat > *', {
           autoAlpha: 0,
           y: 18,

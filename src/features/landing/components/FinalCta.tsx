@@ -23,7 +23,7 @@ export function FinalCta() {
   useGSAP(
     () => {
       const mm = gsap.matchMedia();
-      mm.add(motionQuery, () => {
+      mm.add(motionQuery(), () => {
         gsap
           .timeline({
             scrollTrigger: { trigger: sectionRef.current, start: 'top 70%', once: true },
