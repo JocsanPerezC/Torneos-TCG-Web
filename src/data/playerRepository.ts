@@ -1,6 +1,6 @@
 import type { PlayerDeck } from '@/domain/types';
 import { WIN_METHODS, isWinMethod, type WinMethodCount } from '@/domain/winMethods';
-import { supabase } from '@/lib/supabase';
+import { loadSupabase } from '@/lib/supabase';
 
 export type PlayerTournament = {
   id: string;
@@ -41,13 +41,14 @@ export type PlayerStatistics = {
 
 type Row = Record<string, unknown>;
 
-function client() {
-  if (!supabase) throw new Error('Supabase no está configurado.');
-  return supabase;
+async function client() {
+  const db = await loadSupabase();
+  if (!db) throw new Error('Supabase no está configurado.');
+  return db;
 }
 
 export async function loadPlayerTournaments(): Promise<PlayerTournament[]> {
-  const { data, error } = await client().rpc('get_my_player_tournaments');
+  const { data, error } = await (await client()).rpc('get_my_player_tournaments');
   if (error) throw error;
   return ((data ?? []) as Row[]).map((row) => ({
     id: String(row.tournament_id),
@@ -75,7 +76,7 @@ export async function loadPlayerTournaments(): Promise<PlayerTournament[]> {
 }
 
 export async function loadPlayerStatistics(): Promise<PlayerStatistics> {
-  const { data, error } = await client().rpc('get_my_player_statistics');
+  const { data, error } = await (await client()).rpc('get_my_player_statistics');
   if (error) throw error;
   const row = ((data as Row[] | null) ?? [])[0] ?? {};
   return {
@@ -117,7 +118,7 @@ export type RecentResult = {
 };
 
 export async function loadPlayerTournamentResults(): Promise<PlayerTournamentResult[]> {
-  const { data, error } = await client().rpc('get_my_player_tournament_results');
+  const { data, error } = await (await client()).rpc('get_my_player_tournament_results');
   if (error) throw error;
   return ((data ?? []) as Row[]).map((row) => ({
     id: String(row.tournament_id),
@@ -138,7 +139,7 @@ export async function loadPlayerTournamentResults(): Promise<PlayerTournamentRes
 }
 
 export async function loadRecentResults(limit = 5): Promise<RecentResult[]> {
-  const { data, error } = await client().rpc('get_my_recent_results', { p_limit: limit });
+  const { data, error } = await (await client()).rpc('get_my_recent_results', { p_limit: limit });
   if (error) throw error;
   return ((data ?? []) as Row[]).map((row) => ({
     tournamentName: String(row.tournament_name),
@@ -157,7 +158,7 @@ export type PlayerWinTimes = {
 };
 
 export async function loadPlayerWinTimes(): Promise<PlayerWinTimes> {
-  const { data, error } = await client().rpc('get_my_player_win_times');
+  const { data, error } = await (await client()).rpc('get_my_player_win_times');
   if (error) throw error;
   const row = ((data as Row[] | null) ?? [])[0] ?? {};
   const seconds = (value: unknown) =>
@@ -171,7 +172,7 @@ export async function loadPlayerWinTimes(): Promise<PlayerWinTimes> {
 
 /** Victorias del jugador por forma; vacío si el torneo no la registra o falta la migración. */
 export async function loadPlayerWinMethods(): Promise<WinMethodCount[]> {
-  const { data, error } = await client().rpc('get_my_player_win_methods');
+  const { data, error } = await (await client()).rpc('get_my_player_win_methods');
   if (error) throw error;
   return countsFromRows((data as Row[] | null) ?? []);
 }
@@ -201,7 +202,7 @@ function countsFromRows(rows: Row[]): WinMethodCount[] {
 export async function loadJoinableTournament(
   token: string,
 ): Promise<JoinableTournament | undefined> {
-  const { data, error } = await client().rpc('get_joinable_tournament', { p_token: token });
+  const { data, error } = await (await client()).rpc('get_joinable_tournament', { p_token: token });
   if (error) throw error;
   const row = (data as Row[] | null)?.[0];
   return row
@@ -216,7 +217,9 @@ export async function loadJoinableTournament(
 
 /** Inscribe a la cuenta y devuelve el id del torneo. */
 export async function joinTournament(token: string, name: string) {
-  const { data, error } = await client().rpc('join_tournament', { p_token: token, p_name: name });
+  const { data, error } = await (
+    await client()
+  ).rpc('join_tournament', { p_token: token, p_name: name });
   if (error) throw error;
   const result = (data ?? {}) as { tournamentId?: string };
   return result.tournamentId ? String(result.tournamentId) : undefined;
@@ -224,7 +227,9 @@ export async function joinTournament(token: string, name: string) {
 
 /** Elige (o quita, con null) el mazo de la propia inscripción, antes de la primera ronda. */
 export async function setMyTournamentDeck(tournamentId: string, deckId: string | null) {
-  const { error } = await client().rpc('set_my_tournament_deck', {
+  const { error } = await (
+    await client()
+  ).rpc('set_my_tournament_deck', {
     p_tournament_id: tournamentId,
     p_deck_id: deckId,
   });
@@ -232,7 +237,9 @@ export async function setMyTournamentDeck(tournamentId: string, deckId: string |
 }
 
 export async function loadTournamentJoinLink(tournamentId: string) {
-  const { data, error } = await client().rpc('get_tournament_join_link', {
+  const { data, error } = await (
+    await client()
+  ).rpc('get_tournament_join_link', {
     p_tournament_id: tournamentId,
   });
   if (error) throw error;
@@ -240,7 +247,9 @@ export async function loadTournamentJoinLink(tournamentId: string) {
 }
 
 export async function loadTournamentJoinCode(tournamentId: string) {
-  const { data, error } = await client().rpc('get_tournament_join_code', {
+  const { data, error } = await (
+    await client()
+  ).rpc('get_tournament_join_code', {
     p_tournament_id: tournamentId,
   });
   if (error) throw error;
@@ -248,7 +257,9 @@ export async function loadTournamentJoinCode(tournamentId: string) {
 }
 
 export async function createTournamentJoinLink(tournamentId: string) {
-  const { data, error } = await client().rpc('create_or_rotate_tournament_join_link', {
+  const { data, error } = await (
+    await client()
+  ).rpc('create_or_rotate_tournament_join_link', {
     p_tournament_id: tournamentId,
   });
   if (error) throw error;
@@ -256,7 +267,9 @@ export async function createTournamentJoinLink(tournamentId: string) {
 }
 
 export async function revokeTournamentJoinLink(tournamentId: string) {
-  const { error } = await client().rpc('revoke_tournament_join_link', {
+  const { error } = await (
+    await client()
+  ).rpc('revoke_tournament_join_link', {
     p_tournament_id: tournamentId,
   });
   if (error) throw error;

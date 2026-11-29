@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { supabase } from '@/lib/supabase';
+import { loadSupabase } from '@/lib/supabase';
 import { Button } from '@/components/ui/button';
 import { showToast } from '@/components/ui/toast';
 import { currentLegalConsent, legalConsentStorageKey } from '@/lib/legal';
@@ -48,6 +48,7 @@ export function GoogleAuthButton({
       onConsentRequired?.();
       return;
     }
+    const supabase = await loadSupabase().catch(() => null);
     if (!supabase) {
       showToast(t('app.auth.googleUnavailable'), true);
       return;

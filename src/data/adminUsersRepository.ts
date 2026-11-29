@@ -1,4 +1,4 @@
-import { supabase } from '@/lib/supabase';
+import { loadSupabase } from '@/lib/supabase';
 import type { AssignableRole } from '@/data/adminRepository';
 
 export type ManagedUser = {
@@ -29,6 +29,7 @@ type UserUpdate = UserInput & {
 };
 
 async function invoke<T>(body: Record<string, unknown>): Promise<T> {
+  const supabase = await loadSupabase();
   if (!supabase) throw new Error('Supabase no está configurado.');
   const { data, error } = await supabase.functions.invoke('admin-users', { body });
   if (error) {

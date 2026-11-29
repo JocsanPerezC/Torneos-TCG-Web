@@ -1,4 +1,4 @@
-import { supabase } from '@/lib/supabase';
+import { loadSupabase } from '@/lib/supabase';
 import type { Pod, ResultOutcome, Tournament } from '@/domain/types';
 import { enabledWinMethods, isWinMethod } from '@/domain/winMethods';
 import { cleanRuleTags, isBracket } from '@/domain/tournamentRules';
@@ -96,12 +96,15 @@ const tournamentRuleColumns = (t: Tournament) => ({
   ...(t.ruleTags === undefined ? {} : { rule_tags: cleanRuleTags(t.ruleTags) }),
 });
 
-function client() {
-  if (!supabase) throw new Error('Supabase no está configurado.');
-  return supabase;
+async function client() {
+  const db = await loadSupabase();
+  if (!db) throw new Error('Supabase no está configurado.');
+  return db;
 }
 export async function loadOwnerTournaments(userId: string) {
-  const { data, error } = await client()
+  const { data, error } = await (
+    await client()
+  )
     .from('tournaments')
     .select('*, players(*), rounds(*, pods(*, pod_players(*), pod_results(*)))')
     .eq('owner_id', userId)
@@ -110,7 +113,9 @@ export async function loadOwnerTournaments(userId: string) {
   return asArray(data).map(mapTournament);
 }
 export async function loadAllTournaments() {
-  const { data, error } = await client()
+  const { data, error } = await (
+    await client()
+  )
     .from('tournaments')
     .select('*, players(*), rounds(*, pods(*, pod_players(*), pod_results(*)))')
     .order('created_at');
@@ -118,34 +123,34 @@ export async function loadAllTournaments() {
   return asArray(data).map(mapTournament);
 }
 export async function loadPublicTournament(slug: string) {
-  const { data, error } = await client().rpc('get_public_tournament', { slug });
+  const { data, error } = await (await client()).rpc('get_public_tournament', { slug });
   if (error) throw error;
   return data ? (data as Tournament) : undefined;
 }
 export async function insertTournament(t: Tournament) {
-  const { error } = await client()
-    .from('tournaments')
-    .insert({
-      id: t.id,
-      owner_id: t.ownerId,
-      name: t.name,
-      format: t.format,
-      information: t.information,
-      planned_rounds: t.plannedRounds,
-      status: t.status,
-      is_public: t.isPublic,
-      public_slug: t.publicSlug,
-      max_players: t.maxPlayers,
-      max_tables: t.maxTables,
-      tracks_kills: t.tracksKills ?? true,
-      tracks_first_blood: t.tracksFirstBlood ?? false,
-      ...winMethodColumns(t),
-      ...tournamentRuleColumns(t),
-    });
+  const { error } = await (await client()).from('tournaments').insert({
+    id: t.id,
+    owner_id: t.ownerId,
+    name: t.name,
+    format: t.format,
+    information: t.information,
+    planned_rounds: t.plannedRounds,
+    status: t.status,
+    is_public: t.isPublic,
+    public_slug: t.publicSlug,
+    max_players: t.maxPlayers,
+    max_tables: t.maxTables,
+    tracks_kills: t.tracksKills ?? true,
+    tracks_first_blood: t.tracksFirstBlood ?? false,
+    ...winMethodColumns(t),
+    ...tournamentRuleColumns(t),
+  });
   if (error) throw error;
 }
 export async function persistTournament(t: Tournament) {
-  const { error } = await client()
+  const { error } = await (
+    await client()
+  )
     .from('tournaments')
     .update({
       name: t.name,
@@ -165,37 +170,37 @@ export async function persistTournament(t: Tournament) {
   if (error) throw error;
 }
 export async function persistTournamentSnapshot(t: Tournament) {
-  const { error } = await client().rpc('save_tournament_snapshot', { snapshot: t });
+  const { error } = await (await client()).rpc('save_tournament_snapshot', { snapshot: t });
   if (error) throw error;
 }
 export async function insertPlayers(tournamentId: string, players: Tournament['players']) {
   if (!players.length) return;
-  const { error } = await client()
-    .from('players')
-    .insert(
-      players.map((p) => ({
-        id: p.id,
-        tournament_id: tournamentId,
-        name: p.name,
-        is_active: p.active,
-        tie_breaker: p.tieBreaker,
-      })),
-    );
+  const { error } = await (await client()).from('players').insert(
+    players.map((p) => ({
+      id: p.id,
+      tournament_id: tournamentId,
+      name: p.name,
+      is_active: p.active,
+      tie_breaker: p.tieBreaker,
+    })),
+  );
   if (error) throw error;
 }
 export async function persistPlayer(player: Tournament['players'][number]) {
-  const { error } = await client()
+  const { error } = await (
+    await client()
+  )
     .from('players')
     .update({ name: player.name, is_active: player.active })
     .eq('id', player.id);
   if (error) throw error;
 }
 export async function removeRemotePlayer(id: string) {
-  const { error } = await client().from('players').delete().eq('id', id);
+  const { error } = await (await client()).from('players').delete().eq('id', id);
   if (error) throw error;
 }
 export async function insertRound(tournamentId: string, round: Tournament['rounds'][number]) {
-  const db = client();
+  const db = await client();
   const { error } = await db.from('rounds').insert({
     id: round.id,
     tournament_id: tournamentId,
@@ -218,7 +223,9 @@ export async function insertRound(tournamentId: string, round: Tournament['round
   }
 }
 export async function persistRound(round: Tournament['rounds'][number]) {
-  const { error } = await client()
+  const { error } = await (
+    await client()
+  )
     .from('rounds')
     .update({
       status: round.status,
@@ -236,7 +243,7 @@ export async function persistPod(
   pod: Pod,
   withWinMethod = pod.results?.some((r) => r.winMethod) ?? false,
 ) {
-  const db = client();
+  const db = await client();
   const { error } = await db
     .from('pods')
     .update({ notes: pod.notes ?? null, finished_at: pod.finishedAt ?? null })
@@ -259,7 +266,7 @@ export async function persistPod(
   }
 }
 export async function persistRoundMembers(pods: Pod[]) {
-  const db = client();
+  const db = await client();
   const ids = pods.map((p) => p.id);
   const { error } = await db.from('pod_players').delete().in('pod_id', ids);
   if (error) throw error;
@@ -270,10 +277,10 @@ export async function persistRoundMembers(pods: Pod[]) {
   if (insertError) throw insertError;
 }
 export async function deleteRemoteRound(id: string) {
-  const { error } = await client().from('rounds').delete().eq('id', id);
+  const { error } = await (await client()).from('rounds').delete().eq('id', id);
   if (error) throw error;
 }
 export async function deleteRemoteTournament(id: string) {
-  const { error } = await client().rpc('delete_tournament', { tournament_id: id });
+  const { error } = await (await client()).rpc('delete_tournament', { tournament_id: id });
   if (error) throw error;
 }

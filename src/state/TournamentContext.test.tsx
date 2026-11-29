@@ -5,7 +5,11 @@ import { AuthContext, type AuthStore } from '@/state/AuthContext';
 import { TournamentProvider, useTournaments } from '@/state/TournamentContext';
 
 // Modo demo: sin Supabase, los torneos viven en localStorage.
-vi.mock('@/lib/supabase', () => ({ supabase: null }));
+vi.mock('@/lib/supabase', () => ({
+  supabaseConfigured: false,
+  loadSupabase: async () => null,
+  hasStoredSession: () => false,
+}));
 
 const storageKey = 'torneos-tcg.tournaments.v1';
 const auth = { user: null, isSuperAdmin: false } as unknown as AuthStore;

@@ -13,7 +13,7 @@ import { hasCompletePodOutcomes, isValidPodResult, standings } from '@/domain/sc
 import { normalizeName, uid, type Pod, type Tournament } from '@/domain/types';
 import { manualParticipantNameConflicts } from '@/domain/participantNameConflicts';
 import { maxTournamentsPerOrganizer, tournamentLimitMessage } from '@/domain/tournamentLimits';
-import { supabase } from '@/lib/supabase';
+import { supabaseConfigured } from '@/lib/supabase';
 import { useAuth } from '@/state/AuthContext';
 import i18n from '@/i18n';
 import {
@@ -129,7 +129,7 @@ function localInitial(): Tournament[] {
 
 export function TournamentProvider({ children }: { children: ReactNode }) {
   const { user, isSuperAdmin } = useAuth();
-  const remote = Boolean(supabase);
+  const remote = Boolean(supabaseConfigured);
   const [tournaments, setTournaments] = useState<Tournament[]>(remote ? [] : localInitial);
   const [ownerId, setOwnerId] = useState<string>();
   const [ready, setReady] = useState(!remote);
@@ -137,7 +137,7 @@ export function TournamentProvider({ children }: { children: ReactNode }) {
   const writeQueue = useRef(Promise.resolve());
   const pendingWrites = useRef(0);
   const refresh = async (userId?: string, includeAll = false, showLoading = true) => {
-    if (!supabase || !userId) {
+    if (!supabaseConfigured || !userId) {
       setTournaments([]);
       setReady(true);
       return;
@@ -154,7 +154,7 @@ export function TournamentProvider({ children }: { children: ReactNode }) {
   };
   // Modo demo (sin Supabase): cada cambio se guarda en el navegador para sobrevivir a recargas.
   useEffect(() => {
-    if (supabase) return;
+    if (supabaseConfigured) return;
     try {
       localStorage.setItem(storageKey, JSON.stringify(tournaments));
     } catch {
@@ -163,12 +163,12 @@ export function TournamentProvider({ children }: { children: ReactNode }) {
   }, [tournaments]);
   // Con Supabase: se recargan los torneos cuando cambia la cuenta o su rol.
   useEffect(() => {
-    if (!supabase) return;
+    if (!supabaseConfigured) return;
     setOwnerId(user?.id);
     void refresh(user?.id, isSuperAdmin);
   }, [user?.id, isSuperAdmin]);
   const run = (work: () => Promise<void>) => {
-    if (!supabase) return;
+    if (!supabaseConfigured) return;
     pendingWrites.current++;
     writeQueue.current = writeQueue.current
       .then(work)
@@ -238,7 +238,7 @@ export function TournamentProvider({ children }: { children: ReactNode }) {
           active: true,
           tieBreaker: index + 1,
         }));
-        if (supabase) {
+        if (supabaseConfigured) {
           await insertTournament(t);
           // Si los jugadores fallan, el torneo ya existe: se conserva sin ellos y se avisa.
           try {
@@ -255,7 +255,7 @@ export function TournamentProvider({ children }: { children: ReactNode }) {
         mutate(id, (t) => Object.assign(t, patch), persistTournament);
       },
       removeTournament(id) {
-        if (!supabase) {
+        if (!supabaseConfigured) {
           setTournaments((items) => items.filter((t) => t.id !== id));
           return Promise.resolve(true);
         }
@@ -386,7 +386,7 @@ export function TournamentProvider({ children }: { children: ReactNode }) {
             ? reason.message
             : 'No se pudo distribuir a los jugadores.';
         }
-        if (supabase)
+        if (supabaseConfigured)
           try {
             await insertRound(next.id, created);
           } catch (reason) {

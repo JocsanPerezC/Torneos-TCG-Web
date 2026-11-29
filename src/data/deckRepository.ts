@@ -1,4 +1,4 @@
-import { supabase } from '@/lib/supabase';
+import { loadSupabase } from '@/lib/supabase';
 
 export type Deck = {
   id: string;
@@ -15,9 +15,10 @@ export type DeckInput = Omit<Deck, 'id' | 'createdAt'>;
 
 type Row = Record<string, unknown>;
 
-function client() {
-  if (!supabase) throw new Error('Supabase no está configurado.');
-  return supabase;
+async function client() {
+  const db = await loadSupabase();
+  if (!db) throw new Error('Supabase no está configurado.');
+  return db;
 }
 
 const toDeck = (row: Row): Deck => ({
@@ -39,7 +40,9 @@ const toRow = (input: DeckInput) => ({
 });
 
 export async function listDecks(): Promise<Deck[]> {
-  const { data, error } = await client()
+  const { data, error } = await (
+    await client()
+  )
     .from('decks')
     .select('*')
     .order('created_at', { ascending: false });
@@ -48,18 +51,20 @@ export async function listDecks(): Promise<Deck[]> {
 }
 
 export async function createDeck(profileId: string, input: DeckInput) {
-  const { error } = await client()
+  const { error } = await (
+    await client()
+  )
     .from('decks')
     .insert({ ...toRow(input), profile_id: profileId });
   if (error) throw error;
 }
 
 export async function updateDeck(id: string, input: DeckInput) {
-  const { error } = await client().from('decks').update(toRow(input)).eq('id', id);
+  const { error } = await (await client()).from('decks').update(toRow(input)).eq('id', id);
   if (error) throw error;
 }
 
 export async function deleteDeck(id: string) {
-  const { error } = await client().from('decks').delete().eq('id', id);
+  const { error } = await (await client()).from('decks').delete().eq('id', id);
   if (error) throw error;
 }

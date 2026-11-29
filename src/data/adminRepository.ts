@@ -1,4 +1,4 @@
-import { supabase } from '@/lib/supabase';
+import { loadSupabase } from '@/lib/supabase';
 
 export type AppRole = 'player' | 'organizer' | 'admin' | 'super_admin';
 export type AssignableRole = Exclude<AppRole, 'super_admin'>;
@@ -39,13 +39,14 @@ type Row = Record<string, unknown>;
 const rows = (value: unknown): Row[] => (Array.isArray(value) ? (value as Row[]) : []);
 const relatedCount = (value: unknown) => Number(rows(value)[0]?.count ?? 0);
 
-function client() {
-  if (!supabase) throw new Error('Supabase no está configurado.');
-  return supabase;
+async function client() {
+  const db = await loadSupabase();
+  if (!db) throw new Error('Supabase no está configurado.');
+  return db;
 }
 
 export async function loadAdminOverview(): Promise<AdminOverview> {
-  const db = client();
+  const db = await client();
   const [profilesResponse, tournamentsResponse, activePlayersResponse] = await Promise.all([
     db
       .from('profiles')
@@ -100,7 +101,9 @@ export async function loadAdminOverview(): Promise<AdminOverview> {
 }
 
 export async function updateProfileRole(profileId: string, role: AssignableRole) {
-  const { error } = await client().rpc('set_profile_role', {
+  const { error } = await (
+    await client()
+  ).rpc('set_profile_role', {
     target_profile_id: profileId,
     next_role: role,
   });
@@ -129,7 +132,7 @@ export type AuditEntry = {
 
 /** Registro de acciones administrativas, del más reciente al más antiguo. */
 export async function loadAuditLog(options: { targetId?: string; limit?: number } = {}) {
-  let query = client()
+  let query = (await client())
     .from('admin_audit_log')
     .select(
       'id, created_at, actor_id, actor_label, action, target_type, target_id, target_label, details',
@@ -166,7 +169,9 @@ export type AccountRegistration = {
 
 /** Inscripciones vinculadas a una cuenta, en cualquier torneo. */
 export async function loadAccountRegistrations(profileId: string) {
-  const { data, error } = await client()
+  const { data, error } = await (
+    await client()
+  )
     .from('players')
     .select('id, name, is_active, tournament_id, tournaments(name, status)')
     .eq('profile_id', profileId);
@@ -206,7 +211,7 @@ const dayCounts = (value: unknown): DayCount[] =>
 
 /** Accesos agregados de los últimos `daysBack` días. Solo superadministración. */
 export async function loadAccessStats(daysBack: number): Promise<AccessStats> {
-  const { data, error } = await client().rpc('admin_access_stats', { p_days: daysBack });
+  const { data, error } = await (await client()).rpc('admin_access_stats', { p_days: daysBack });
   if (error) throw error;
   const stats = (data ?? {}) as Row;
   return {
@@ -236,7 +241,9 @@ export type FailedLogin = {
 
 /** Intentos de inicio de sesión fallidos recientes, en general o de una cuenta. */
 export async function loadFailedLogins(accountId?: string, limit = 50) {
-  const { data, error } = await client().rpc('admin_failed_logins', {
+  const { data, error } = await (
+    await client()
+  ).rpc('admin_failed_logins', {
     p_account: accountId ?? null,
     p_limit: limit,
   });

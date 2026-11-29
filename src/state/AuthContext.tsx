@@ -1,6 +1,7 @@
 import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 import type { User } from '@supabase/supabase-js';
-import { supabase } from '@/lib/supabase';
+import { useLocation } from 'react-router-dom';
+import { hasStoredSession, loadSupabase, supabaseConfigured } from '@/lib/supabase';
 import type { AppRole } from '@/data/adminRepository';
 import { recordLoginAccess, recordLoginFailure } from '@/data/adminUsersRepository';
 import { legalConsentStorageKey, type LegalConsent } from '@/lib/legal';
@@ -41,10 +42,34 @@ export type AuthStore = {
   signOut(): Promise<void>;
 };
 async function nicknameAvailable(nickname: string) {
+  const supabase = await loadSupabase();
   if (!supabase) return true;
   const { data, error } = await supabase.rpc('is_nickname_available', { candidate: nickname });
   if (error) throw error;
   return Boolean(data);
+}
+
+/** Páginas que se ven igual con o sin sesión: ahí Supabase no se carga si no hay sesión guardada. */
+const PUBLIC_PATHS = ['/', '/trial', '/privacy', '/terms', '/muestrario'];
+
+/**
+ * Si hace falta el cliente de Supabase para la sesión: hay una guardada, la ruta no es pública
+ * o la URL trae el retorno de Google o de un correo de confirmación.
+ */
+function needsAuthClient({
+  pathname,
+  search,
+  hash,
+}: {
+  pathname: string;
+  search: string;
+  hash: string;
+}) {
+  if (!supabaseConfigured) return false;
+  if (hasStoredSession()) return true;
+  if (/[?&](code|error_description)=/.test(search) || /access_token|error_description/.test(hash))
+    return true;
+  return !(PUBLIC_PATHS.includes(pathname) || pathname.startsWith('/t/'));
 }
 
 const Context = createContext<AuthStore | null>(null);
@@ -55,75 +80,98 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [role, setRole] = useState<AppRole | null>(null);
   const [requiresRoleSelection, setRequiresRoleSelection] = useState(false);
   const [requiresLegalConsent, setRequiresLegalConsent] = useState(false);
-  const [loading, setLoading] = useState(Boolean(supabase));
+  const location = useLocation();
+  // Supabase se descarga solo cuando hace falta (ver needsAuthClient); una vez cargado, queda.
+  const [wanted, setWanted] = useState(() => needsAuthClient(location));
+  const [loading, setLoading] = useState(wanted);
+  if (!wanted && needsAuthClient(location)) {
+    setWanted(true);
+    setLoading(true);
+  }
   useEffect(() => {
-    const client = supabase;
-    if (!client) return;
+    if (!wanted) return;
     let active = true;
-    const applySession = async (nextUser: User | null) => {
-      if (!active) return;
-      setUser(nextUser);
-      if (!nextUser) {
-        setRole(null);
-        setRequiresRoleSelection(false);
-        setRequiresLegalConsent(false);
-        setLoading(false);
-        return;
-      }
-      const pendingConsent = sessionStorage.getItem(legalConsentStorageKey);
-      if (pendingConsent) {
-        try {
-          const consent = JSON.parse(pendingConsent) as LegalConsent;
-          const { error } = await client.rpc('record_legal_consent', {
-            accepted_terms_version: consent.termsVersion,
-            accepted_privacy_version: consent.privacyVersion,
-          });
-          if (!error) sessionStorage.removeItem(legalConsentStorageKey);
-        } catch {
-          // Authentication remains available if the optional post-OAuth write cannot run.
+    let unsubscribe = () => {};
+    void loadSupabase()
+      .then((client) => {
+        if (!active) return;
+        if (!client) {
+          setLoading(false);
+          return;
         }
-      }
-      setLoading(true);
-      const { data, error } = await client
-        .from('profiles')
-        .select('role, role_locked, legal_consent_required, avatar_url, nickname')
-        .eq('id', nextUser.id)
-        .maybeSingle();
-      if (!active) return;
-      if (!error && data)
-        setUser({
-          ...nextUser,
-          user_metadata: {
-            ...nextUser.user_metadata,
-            avatar_url: data.avatar_url,
-            nickname: data.nickname,
-          },
+        const applySession = async (nextUser: User | null) => {
+          if (!active) return;
+          setUser(nextUser);
+          if (!nextUser) {
+            setRole(null);
+            setRequiresRoleSelection(false);
+            setRequiresLegalConsent(false);
+            setLoading(false);
+            return;
+          }
+          const pendingConsent = sessionStorage.getItem(legalConsentStorageKey);
+          if (pendingConsent) {
+            try {
+              const consent = JSON.parse(pendingConsent) as LegalConsent;
+              const { error } = await client.rpc('record_legal_consent', {
+                accepted_terms_version: consent.termsVersion,
+                accepted_privacy_version: consent.privacyVersion,
+              });
+              if (!error) sessionStorage.removeItem(legalConsentStorageKey);
+            } catch {
+              // Authentication remains available if the optional post-OAuth write cannot run.
+            }
+          }
+          setLoading(true);
+          const { data, error } = await client
+            .from('profiles')
+            .select('role, role_locked, legal_consent_required, avatar_url, nickname')
+            .eq('id', nextUser.id)
+            .maybeSingle();
+          if (!active) return;
+          if (!error && data)
+            setUser({
+              ...nextUser,
+              user_metadata: {
+                ...nextUser.user_metadata,
+                avatar_url: data.avatar_url,
+                nickname: data.nickname,
+              },
+            });
+          const roleSelectionNeeded = !error && data?.role_locked === false;
+          setRequiresRoleSelection(roleSelectionNeeded);
+          setRole(
+            roleSelectionNeeded
+              ? null
+              : !error &&
+                  (data?.role === 'player' ||
+                    data?.role === 'admin' ||
+                    data?.role === 'super_admin')
+                ? data.role
+                : 'organizer',
+          );
+          setRequiresLegalConsent(Boolean(data?.legal_consent_required));
+          setLoading(false);
+        };
+        void client.auth
+          .getSession()
+          .then(({ data }) => void applySession(data.session?.user ?? null));
+        const {
+          data: { subscription },
+        } = client.auth.onAuthStateChange((event, session) => {
+          if (event === 'SIGNED_IN') void recordLoginAccess().catch(() => undefined);
+          void applySession(session?.user ?? null);
         });
-      const roleSelectionNeeded = !error && data?.role_locked === false;
-      setRequiresRoleSelection(roleSelectionNeeded);
-      setRole(
-        roleSelectionNeeded
-          ? null
-          : !error &&
-              (data?.role === 'player' || data?.role === 'admin' || data?.role === 'super_admin')
-            ? data.role
-            : 'organizer',
-      );
-      setRequiresLegalConsent(Boolean(data?.legal_consent_required));
-      setLoading(false);
-    };
-    void client.auth.getSession().then(({ data }) => void applySession(data.session?.user ?? null));
-    const {
-      data: { subscription },
-    } = client.auth.onAuthStateChange((event, session) => {
-      if (event === 'SIGNED_IN') void recordLoginAccess().catch(() => undefined);
-      void applySession(session?.user ?? null);
-    });
+        unsubscribe = () => subscription.unsubscribe();
+      })
+      .catch(() => {
+        if (active) setLoading(false);
+      });
     return () => {
       active = false;
-      subscription.unsubscribe();
+      unsubscribe();
     };
-  }, []);
+  }, [wanted]);
   const value = useMemo<AuthStore>(
     () => ({
       user,
@@ -134,8 +182,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       requiresRoleSelection,
       requiresLegalConsent,
       loading,
-      configured: Boolean(supabase),
+      configured: supabaseConfigured,
       async signIn(email, password, captchaToken) {
+        const supabase = await loadSupabase();
         if (!supabase) return;
         const { error } = await supabase.auth.signInWithPassword({
           email,
@@ -150,6 +199,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       async saveNickname(value) {
         const nickname = normalizeNickname(value);
         if (!nickname) throw new Error(i18n.t('app.auth.nicknameInvalid'));
+        const supabase = await loadSupabase();
         if (!supabase || !user) return nickname;
         if (!(await nicknameAvailable(nickname))) throw new Error(i18n.t('app.auth.nicknameTaken'));
         const { error } = await supabase.from('profiles').update({ nickname }).eq('id', user.id);
@@ -162,6 +212,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         return nickname;
       },
       async signUp(name, nickname, email, password, consent, captchaToken) {
+        const supabase = await loadSupabase();
         if (!supabase) return;
         const { error } = await supabase.auth.signUp({
           email,
@@ -181,6 +232,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         if (error) throw error;
       },
       async completeRegistrationRole(nextRole) {
+        const supabase = await loadSupabase();
         if (!supabase) return;
         const { error } = await supabase.rpc('complete_signup_role', { next_role: nextRole });
         if (error) throw error;
@@ -188,6 +240,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         setRequiresRoleSelection(false);
       },
       async resetPassword(email, captchaToken) {
+        const supabase = await loadSupabase();
         if (!supabase) return;
         const { error } = await supabase.auth.resetPasswordForEmail(email, {
           redirectTo: `${window.location.origin}/reset-password`,
@@ -196,11 +249,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         if (error) throw error;
       },
       async updatePassword(password) {
+        const supabase = await loadSupabase();
         if (!supabase) return;
         const { error } = await supabase.auth.updateUser({ password });
         if (error) throw error;
       },
       async acceptLegalConsent() {
+        const supabase = await loadSupabase();
         if (!supabase) return;
         const { error } = await supabase.rpc('record_legal_consent', {
           accepted_terms_version: '2026-09-22',
@@ -210,6 +265,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         setRequiresLegalConsent(false);
       },
       async signOut() {
+        const supabase = await loadSupabase();
         if (!supabase) return;
         const { error } = await supabase.auth.signOut();
         if (error) throw error;

@@ -10,7 +10,7 @@ import {
 import { Navigate, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { BadgeCheck, Camera, KeyRound, Trash2 } from 'lucide-react';
-import { supabase } from '@/lib/supabase';
+import { loadSupabase } from '@/lib/supabase';
 import { PASSWORD_MIN_LENGTH } from '@/lib/authValidation';
 import { getUserProfile, NICKNAME_MAX_LENGTH } from '@/lib/userProfile';
 import { useAuth } from '@/state/AuthContext';
@@ -147,6 +147,7 @@ export function ProfilePage() {
     const form = new FormData(event.currentTarget);
     const displayName = String(form.get('displayName')).trim();
     const nextNickname = String(form.get('nickname'));
+    const supabase = await loadSupabase();
     if (!displayName || !supabase) return;
     setBusy(true);
     setMessage(undefined);
@@ -202,6 +203,7 @@ export function ProfilePage() {
   };
 
   const persistAvatar = async (file: File) => {
+    const supabase = await loadSupabase();
     if (!supabase) return;
     const { error: uploadError } = await supabase.storage
       .from('profile-avatars')
@@ -269,6 +271,7 @@ export function ProfilePage() {
     }
     // Se sale del perfil antes de cerrar sesión; si no, su guarda manda a /login.
     navigate('/', { replace: true });
+    const supabase = await loadSupabase().catch(() => null);
     await supabase?.auth.signOut().catch(() => undefined);
   };
 
@@ -284,6 +287,7 @@ export function ProfilePage() {
   const isGoogleOnly = providers.includes('google') && !providers.includes('email');
 
   const changePassword = async () => {
+    const supabase = await loadSupabase();
     if (!supabase) return;
     if (newPassword.length < PASSWORD_MIN_LENGTH) {
       setPasswordFeedback({ text: t('app.profile.passwordTooShort'), error: true });
