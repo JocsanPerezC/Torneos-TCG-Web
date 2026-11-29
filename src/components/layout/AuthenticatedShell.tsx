@@ -215,8 +215,7 @@ export function AuthenticatedShell({
         },
         {
           to: `/tournaments/${tournament.id}/settings`,
-          label: t('app.shell.settingsAndInvitations'),
-          compactLabel: t('app.shell.settingsShort'),
+          label: t('app.shell.settingsShort'),
           icon: Settings,
         },
       ]

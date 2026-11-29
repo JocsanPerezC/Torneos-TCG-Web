@@ -26,9 +26,14 @@ function invitationUrl(token: string) {
 export function TournamentJoinLink({
   tournamentId,
   preview,
+  id,
+  className = 'mt-6',
 }: {
   tournamentId: string;
   preview?: { token: string; code: string };
+  /** Para que un botón lo despliegue (`aria-controls`). */
+  id?: string;
+  className?: string;
 }) {
   const { t } = useTranslation();
   const [token, setToken] = useState<string | undefined>(preview?.token);
@@ -154,7 +159,8 @@ export function TournamentJoinLink({
 
   return (
     <section
-      className={`app-panel mt-6 ${inviteFeedback ? `join-link--${inviteFeedback}` : ''}`}
+      id={id}
+      className={`app-panel ${className} ${inviteFeedback ? `join-link--${inviteFeedback}` : ''}`}
       aria-labelledby="join-link-title"
     >
       <div className="flex flex-wrap items-start justify-between gap-4">

@@ -112,7 +112,6 @@ export const common = {
     standingsShort: 'Posiciones',
     statistics: 'Estadísticas',
     statisticsShort: 'Estadísticas',
-    settingsAndInvitations: 'Ajustes e invitaciones',
     settingsShort: 'Ajustes',
   },
   toast: {

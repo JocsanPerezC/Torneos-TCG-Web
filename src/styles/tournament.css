@@ -1919,3 +1919,7 @@
   padding: 0.7rem 0.85rem;
   font-size: var(--app-text-sm);
 }
+/* Invitación desplegada desde "Invitar jugadores", entre el encabezado y la lista. */
+.players-ledger__invitation {
+  margin-bottom: 1rem;
+}

@@ -1,9 +1,9 @@
 import { PlayerDeckTag } from '@/components/decks/PlayerDeckTag';
-import { useParams } from 'react-router-dom';
+import { useParams, useSearchParams } from 'react-router-dom';
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { useTournaments } from '@/state/TournamentContext';
 import type { Tournament } from '@/domain/types';
-import { BadgeCheck, Plus, RefreshCw, Users } from 'lucide-react';
+import { BadgeCheck, Plus, RefreshCw, Ticket, Users } from 'lucide-react';
 import { Modal } from '@/components/ui/modal';
 import { Button } from '@/components/ui/button';
 import { Notice } from '@/components/feedback/Notice';
@@ -12,6 +12,7 @@ import { Avatar } from '@/components/ui/Avatar';
 import i18n from '@/i18n';
 
 import { Current } from '@/features/tournaments/currentTournament';
+import { TournamentJoinLink } from '@/features/tournaments/components/TournamentJoinLink';
 import { field, primary } from '@/components/ui/classes';
 
 export function Players() {
@@ -23,6 +24,9 @@ export function Players() {
   const [message, setMessageState] = useState({ text: '', id: 0 });
   const setMessage = (text: string) => setMessageState((current) => ({ text, id: current.id + 1 }));
   const [adding, setAdding] = useState(false);
+  // "Invitar jugadores" despliega la invitación arriba de la lista; el panel llega con ?invitar.
+  const [searchParams] = useSearchParams();
+  const [inviting, setInviting] = useState(searchParams.has('invitar'));
   const [search, setSearch] = useState('');
   const [editing, setEditing] = useState<Tournament['players'][number]>();
   const [playerToToggle, setPlayerToToggle] = useState<Tournament['players'][number]>();
@@ -100,6 +104,17 @@ export function Players() {
               : i18n.t('app.tournament.refreshPlayers')}
           </Button>
           <Button
+            type="button"
+            variant="outline"
+            className="app-button app-button--secondary"
+            aria-expanded={inviting}
+            aria-controls="tournament-invitation"
+            onClick={() => setInviting((open) => !open)}
+          >
+            <Ticket size={16} aria-hidden />
+            {i18n.t('app.joinLink.title')}
+          </Button>
+          <Button
             disabled={tournament.status === 'finalizado'}
             className={primary}
             onClick={() => setAdding(true)}
@@ -109,6 +124,13 @@ export function Players() {
           </Button>
         </div>
       </header>
+      {inviting && (
+        <TournamentJoinLink
+          id="tournament-invitation"
+          tournamentId={tournament.id}
+          className="players-ledger__invitation"
+        />
+      )}
       <div className="players-ledger__sheet">
         {message.text && <Notice key={message.id}>{message.text}</Notice>}
         <label className="players-ledger__search">

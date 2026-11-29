@@ -4,7 +4,6 @@ import { CircleAlert, Minus, Plus } from 'lucide-react';
 import { useTournaments } from '@/state/TournamentContext';
 import { Button } from '@/components/ui/button';
 import { showToast } from '@/components/ui/toast';
-import { TournamentJoinLink } from '@/features/tournaments/components/TournamentJoinLink';
 import { Notice } from '@/components/feedback/Notice';
 import { ConfirmModal } from '@/components/feedback/ConfirmModal';
 import i18n from '@/i18n';
@@ -176,7 +175,6 @@ export function Settings() {
             </Button>
           </div>
         </form>
-        <TournamentJoinLink tournamentId={tournament.id} />
       </div>
       <aside className="settings-desk__finish">
         <CircleAlert aria-hidden />

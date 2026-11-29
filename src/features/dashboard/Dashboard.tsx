@@ -74,7 +74,7 @@ function TournamentDate({ tournament }: { tournament: Tournament }) {
 
 /** Sección del torneo donde se hace el siguiente paso. */
 const stepTarget = (step: NextStep) =>
-  step.kind === 'players' || step.kind === 'close' ? 'settings' : 'rounds';
+  step.kind === 'players' ? 'players?invitar' : step.kind === 'close' ? 'settings' : 'rounds';
 
 function stepDescription(step: NextStep) {
   switch (step.kind) {
@@ -228,10 +228,10 @@ function OrganizerDashboard({ view }: { view: 'home' | 'tournaments' }) {
           </div>
           {step && (
             <div className="organizer-dashboard__focus-actions">
-              {/* "Invitaciones y QR" sobra cuando el paso ya lleva a Ajustes e invitaciones. */}
-              {stepTarget(step) !== 'settings' && (
+              {/* "Invitaciones y QR" sobra cuando el paso ya lleva a Jugadores, donde están. */}
+              {step.kind !== 'players' && (
                 <Button asChild variant="outline" className="app-button app-button--secondary">
-                  <Link to={`/tournaments/${featuredTournament.id}/settings`}>
+                  <Link to={`/tournaments/${featuredTournament.id}/players?invitar`}>
                     {i18n.t('app.organizerDashboard.invitations')}
                   </Link>
                 </Button>
