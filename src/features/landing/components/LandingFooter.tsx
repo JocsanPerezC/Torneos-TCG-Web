@@ -12,8 +12,8 @@ export function LandingFooter() {
             <p>{t('landing.footer.tagline')}</p>
           </div>
           <nav>
-            <a href="/#como-funciona">{t('landing.navigation.howItWorks')}</a>
-            <a href="/#preguntas">{t('landing.navigation.faq')}</a>
+            <Link to="/#como-funciona">{t('landing.navigation.howItWorks')}</Link>
+            <Link to="/#preguntas">{t('landing.navigation.faq')}</Link>
             <Link to="/about">{t('landing.footer.about')}</Link>
             <Link to="/privacy" target="_blank" rel="noreferrer">
               {t('landing.footer.privacy')}

@@ -163,16 +163,14 @@ export function TournamentJoinLink({
       className={`app-panel ${className} ${inviteFeedback ? `join-link--${inviteFeedback}` : ''}`}
       aria-labelledby="join-link-title"
     >
-      <div className="flex flex-wrap items-start justify-between gap-4">
-        <div>
-          <h2 id="join-link-title" className="m-0 text-xl">
-            {t('app.joinLink.title')}
-          </h2>
-          <p className="mb-0 mt-2 text-sm leading-6 text-muted-foreground">
-            {t('app.joinLink.description')}
-          </p>
-        </div>
-        <Ticket className="text-accent" aria-hidden="true" />
+      <div>
+        <h2 id="join-link-title" className="m-0 flex items-center gap-2 text-xl">
+          <Ticket className="shrink-0 text-accent" aria-hidden="true" />
+          {t('app.joinLink.title')}
+        </h2>
+        <p className="mb-0 mt-2 text-sm leading-6 text-muted-foreground">
+          {t('app.joinLink.description')}
+        </p>
       </div>
 
       {loading ? (
@@ -187,9 +185,11 @@ export function TournamentJoinLink({
             <input readOnly value={code ?? ''} className="app-field font-mono text-xs" />
           </label>
           <div className="mt-4 flex flex-wrap gap-3">
+            {/* Secundarios: en Jugadores, la acción principal es "Agregar jugadores". */}
             <Button
               type="button"
-              className="app-button app-button--primary"
+              variant="outline"
+              className="app-button app-button--secondary"
               disabled={!code}
               onClick={() => {
                 if (code) void copy(code, t('app.joinLink.codeCopied'));
@@ -232,7 +232,8 @@ export function TournamentJoinLink({
       ) : (
         <Button
           type="button"
-          className="app-button app-button--primary mt-5"
+          variant="outline"
+          className="app-button app-button--secondary mt-5"
           disabled={busy}
           onClick={() => void create()}
         >

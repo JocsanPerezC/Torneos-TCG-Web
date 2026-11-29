@@ -202,6 +202,12 @@ export const tournaments = {
     moveToTable: 'Table {{number}} ({{count}}/5)',
     moveMinimum: 'This table already has the minimum of 3 players: nobody can leave it.',
     cancelMove: 'Cancel',
+    unsavedTitle: 'Some tables are not saved',
+    unsavedDescription_one:
+      'Table {{tables}} has unsaved changes. If you switch rounds, they will be lost.',
+    unsavedDescription_other:
+      'Tables {{tables}} have unsaved changes. If you switch rounds, they will be lost.',
+    unsavedLeave: 'Switch round',
     syncError: "Some changes weren't saved to the server: {{message}}",
     syncReload: 'Reload data',
     standingsInfo: {

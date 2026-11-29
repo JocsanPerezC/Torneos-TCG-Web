@@ -23,6 +23,10 @@ function dismissToast(id: number) {
 
 export function showToast(message: ReactNode, error = false) {
   const id = nextToastId++;
+  // Un aviso de éxito nuevo reemplaza a los anteriores ("Ronda generada" → "Ronda iniciada"):
+  // no se apilan. Los errores se quedan hasta que vencen.
+  if (!error)
+    for (const toast of toasts) if (!toast.error && !toast.exiting) dismissToast(toast.id);
   toasts = [...toasts, { id, message, error }];
   notify();
   window.setTimeout(() => {

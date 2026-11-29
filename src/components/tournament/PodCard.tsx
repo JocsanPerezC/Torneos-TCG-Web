@@ -36,6 +36,7 @@ export function PodCard({
   timeHelpId,
   onSave,
   onSaved,
+  onDirtyChange,
 }: {
   tournamentId: string;
   roundId: string;
@@ -61,6 +62,8 @@ export function PodCard({
   onSave?: (pod: Pod) => string | undefined;
   /** Avisa que la mesa se guardó (p. ej. para quitar un error viejo de la pantalla). */
   onSaved?: () => void;
+  /** Avisa si la mesa tiene cambios sin guardar (p. ej. para confirmar antes de cambiar de ronda). */
+  onDirtyChange?: (dirty: boolean) => void;
 }) {
   const store = useContext(TournamentContext);
   const savePod = (next: Pod) =>
@@ -91,6 +94,10 @@ export function PodCard({
   const [collapsed, setCollapsed] = useState(editable && done);
   const [awaitingConfirm, setAwaitingConfirm] = useState(false);
   const [savedFeedback, setSavedFeedback] = useState(false);
+  // Se tocó algo de la mesa desde la última vez que se guardó.
+  const [dirty, setDirty] = useState(false);
+  const dirtyListener = useRef(onDirtyChange);
+  dirtyListener.current = onDirtyChange;
   const successMessage = useRef('');
   const formRef = useRef<HTMLFormElement>(null);
   const savedFeedbackTimer = useRef<number | undefined>(undefined);
@@ -112,7 +119,11 @@ export function PodCard({
     [],
   );
 
+  useEffect(() => dirtyListener.current?.(dirty), [dirty]);
+  useEffect(() => () => dirtyListener.current?.(false), []);
+
   const confirmSaved = () => {
+    setDirty(false);
     showToast(successMessage.current);
     onSaved?.();
     setCollapsed(true);
@@ -129,6 +140,7 @@ export function PodCard({
   }, [awaitingConfirm, remoteState]);
 
   const setEntry = (playerId: string, patch: Partial<PodEntryDraft>) => {
+    setDirty(true);
     setEntries((current) => ({ ...current, [playerId]: { ...current[playerId], ...patch } }));
     setErrors(({ [playerId]: playerErrors, ...rest }) => {
       if (!playerErrors) return rest;
@@ -286,7 +298,13 @@ export function PodCard({
         </>
       )}
       {editable && !collapsed && (
-        <form ref={formRef} onSubmit={save} noValidate className="pod-form">
+        <form
+          ref={formRef}
+          onSubmit={save}
+          onChange={() => setDirty(true)}
+          noValidate
+          className="pod-form"
+        >
           <fieldset className="pod-quick">
             <legend>{i18n.t('app.tournament.quickWinner')}</legend>
             <div className="pod-quick__options">

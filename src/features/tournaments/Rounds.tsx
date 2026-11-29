@@ -70,6 +70,32 @@ export function Rounds() {
   const canReopen =
     selectedRound !== undefined && reopenRoundError(tournament, selectedRound) === undefined;
   const say = (text: string, error = false) => setMessage({ text, error });
+  // Mesas con cambios sin guardar: se confirma antes de cambiar de ronda, porque se pierden.
+  const [dirtyPods, setDirtyPods] = useState<Record<string, boolean>>({});
+  const [roundToOpen, setRoundToOpen] = useState<string>();
+  const unsavedTables = (selectedRound?.pods ?? [])
+    .filter((pod) => dirtyPods[pod.id])
+    .map((pod) => pod.number);
+  const markDirty = (podId: string, dirty: boolean) =>
+    setDirtyPods((current) => {
+      if (Boolean(current[podId]) === dirty) return current;
+      const next = { ...current };
+      if (dirty) next[podId] = true;
+      else delete next[podId];
+      return next;
+    });
+  const openRound = (roundId: string) => {
+    if (unsavedTables.length) setRoundToOpen(roundId);
+    else setSelectedRoundId(roundId);
+  };
+
+  // Recargar o cerrar la pestaña también los perdería: el navegador pregunta antes.
+  useEffect(() => {
+    if (!unsavedTables.length) return;
+    const warn = (event: BeforeUnloadEvent) => event.preventDefault();
+    window.addEventListener('beforeunload', warn);
+    return () => window.removeEventListener('beforeunload', warn);
+  }, [unsavedTables.length]);
 
   useEffect(() => {
     setSelectedRoundId(tournament.rounds.at(-1)?.id);
@@ -146,7 +172,7 @@ export function Rounds() {
                 className="app-button app-button--secondary"
                 aria-label={i18n.t('app.common.previous')}
                 title={i18n.t('app.common.previous')}
-                onClick={() => setSelectedRoundId(tournament.rounds[selectedIndex - 1].id)}
+                onClick={() => openRound(tournament.rounds[selectedIndex - 1].id)}
               >
                 <ChevronLeft size={18} aria-hidden />
               </Button>
@@ -162,7 +188,7 @@ export function Rounds() {
                 className="app-button app-button--secondary"
                 aria-label={i18n.t('app.common.next')}
                 title={i18n.t('app.common.next')}
-                onClick={() => setSelectedRoundId(tournament.rounds[selectedIndex + 1].id)}
+                onClick={() => openRound(tournament.rounds[selectedIndex + 1].id)}
               >
                 <ChevronRight size={18} aria-hidden />
               </Button>
@@ -330,6 +356,7 @@ export function Rounds() {
                   }
                   timeHelpId={selectedRound.startedAt ? timeHelpId : undefined}
                   onSaved={() => setMessage(undefined)}
+                  onDirtyChange={(dirty) => markDirty(pod.id, dirty)}
                 />
               ),
             )}
@@ -402,6 +429,23 @@ export function Rounds() {
             const firstPending = pendingPods(tournament, roundToComplete.pods)[0];
             setRoundToComplete(undefined);
             if (error && firstPending) window.setTimeout(() => goToPod(firstPending.id));
+          }}
+        />
+      )}
+      {roundToOpen && (
+        <ConfirmModal
+          title={i18n.t('app.tournament.unsavedTitle')}
+          description={i18n.t('app.tournament.unsavedDescription', {
+            count: unsavedTables.length,
+            tables: unsavedTables.join(', '),
+          })}
+          confirmLabel={i18n.t('app.tournament.unsavedLeave')}
+          destructive
+          onClose={() => setRoundToOpen(undefined)}
+          onConfirm={() => {
+            setSelectedRoundId(roundToOpen);
+            setDirtyPods({});
+            setRoundToOpen(undefined);
           }}
         />
       )}

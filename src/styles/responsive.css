@@ -103,12 +103,48 @@
     padding: 0.45rem;
   }
 }
+/* En celular, los avisos van abajo: arriba tapaban la cabecera y el título de la pantalla. */
 @media (max-width: 640px) {
   .toast-viewport {
-    top: 0.85rem;
+    top: auto;
     right: 1rem;
+    bottom: calc(1rem + env(safe-area-inset-bottom));
     left: 1rem;
     width: auto;
+  }
+  /* Con la barra inferior de la app (o del torneo), quedan justo encima de ella. */
+  body:has(.app-mobile-nav) .toast-viewport {
+    bottom: calc(5.25rem + env(safe-area-inset-bottom));
+  }
+  .toast-enter {
+    animation-name: toast-enter-up;
+  }
+  .toast-exit {
+    animation-name: toast-exit-down;
+  }
+}
+@keyframes toast-enter-up {
+  from {
+    opacity: 0;
+    transform: translateY(0.85rem) scale(0.98);
+  }
+  72% {
+    opacity: 1;
+    transform: translateY(-0.08rem) scale(1.006);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+@keyframes toast-exit-down {
+  from {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: translateY(0.5rem) scale(0.98);
   }
 }
 @media (prefers-reduced-motion: reduce) {

@@ -211,6 +211,12 @@ export const tournaments = {
     moveToTable: 'Mesa {{number}} ({{count}}/5)',
     moveMinimum: 'Esta mesa ya tiene el mínimo de 3 jugadores: no se puede sacar a nadie.',
     cancelMove: 'Cancelar',
+    unsavedTitle: 'Hay mesas sin guardar',
+    unsavedDescription_one:
+      'La mesa {{tables}} tiene cambios sin guardar. Si cambias de ronda, se pierden.',
+    unsavedDescription_other:
+      'Las mesas {{tables}} tienen cambios sin guardar. Si cambias de ronda, se pierden.',
+    unsavedLeave: 'Cambiar de ronda',
     syncError: 'Hay cambios que no se guardaron en el servidor: {{message}}',
     syncReload: 'Recargar datos',
     standingsInfo: {

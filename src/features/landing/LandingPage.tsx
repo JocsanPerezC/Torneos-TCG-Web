@@ -1,3 +1,5 @@
+import { useEffect } from 'react';
+import { useLocation } from 'react-router-dom';
 import { Faq } from '@/features/landing/components/Faq';
 import { FinalCta } from '@/features/landing/components/FinalCta';
 import { IntroScene } from '@/features/landing/components/IntroScene';
@@ -10,6 +12,16 @@ import { ScoreStory } from '@/features/landing/components/ScoreStory';
 import { TwoSides } from '@/features/landing/components/TwoSides';
 
 export function LandingPage() {
+  // Al llegar con "/#preguntas" (desde el pie de otra página), baja a esa sección cuando ya está
+  // dibujada; el navegador no puede hacerlo solo porque el landing se carga después.
+  const { hash } = useLocation();
+  useEffect(() => {
+    if (!hash) return;
+    const frame = window.requestAnimationFrame(() =>
+      document.getElementById(decodeURIComponent(hash.slice(1)))?.scrollIntoView(),
+    );
+    return () => window.cancelAnimationFrame(frame);
+  }, [hash]);
   return (
     <div className="landing-theme landing-scroll min-h-screen">
       <LandingHeader />

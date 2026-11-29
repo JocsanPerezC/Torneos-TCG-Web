@@ -525,7 +525,9 @@
 .game-table h4 {
   margin: 0;
   color: var(--primary-strong);
-  font-size: 1rem;
+  /* Título de la mesa: tiene que pesar más que los nombres de los jugadores. */
+  font-size: 1.1rem;
+  font-weight: 700;
 }
 .game-table h4 span {
   color: var(--ink-soft);
