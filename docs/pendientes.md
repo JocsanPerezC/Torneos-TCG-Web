@@ -12,6 +12,8 @@
 - [ ] Contador avanzado: daño de comandante, veneno, impuesto, monarca/iniciativa y cargar la mesa actual del torneo.
 - [x] Buscador y filtros: "Mis torneos" del organizador busca por nombre o formato y filtra por estado y formato (en la URL); la lista de jugadores de cada torneo ya tenía buscador.
 - [ ] Modo oscuro y selector de tema.
+- [x] Configuración: reducir animaciones (por dispositivo), perfil público, «Mis datos» (página para guardar como PDF) y enlaces a Acerca de, Privacidad, Términos y Contacto.
+- [ ] Configuración: vida inicial y jugadores por defecto del contador, mantener la pantalla encendida en el contador y valores por defecto de un torneo nuevo para organizadores.
 - [x] Mis mazos: enlace de Moxfield o Archidekt, nombre y comandante de Scryfall (`/mazos`).
 - [x] Mazo por torneo (opcional): se elige al inscribirse o desde "Mis torneos" hasta la primera ronda, y se muestra en clasificación y lista de jugadores.
 - [x] Estadísticas por mazo (organizador): comandantes más jugados y win rate por comandante en todos sus torneos, en `/estadisticas`.

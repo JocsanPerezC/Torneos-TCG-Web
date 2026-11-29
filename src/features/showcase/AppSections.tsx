@@ -32,6 +32,8 @@ import { QrScannerModal } from '@/components/tournament/QrScannerModal';
 import { BattleLedger } from '@/components/tournament/BattleLedger';
 import { StatisticsLedger } from '@/features/player/PlayerStatisticsPage';
 import { PublicProfileView } from '@/features/public/PublicProfilePage';
+import { AppSettingsPage } from '@/features/profile/AppSettingsPage';
+import { MyDataDocument } from '@/features/profile/MyDataPage';
 import { CounterPage } from '@/features/counter/CounterPage';
 import type { AdminTab } from '@/features/admin/adminCache';
 import {
@@ -61,6 +63,7 @@ import { LandingFooter } from '@/features/landing/components/LandingFooter';
 import { ScaledFrame, ShowcaseSection, Variant } from '@/features/showcase/ShowcaseSection';
 import { ShowcaseAuthProvider, ShowcaseTournamentProvider } from '@/features/showcase/providers';
 import {
+  showcaseMyData,
   showcasePublicProfile,
   podComplete,
   showcasePlayers,
@@ -156,6 +159,14 @@ export function NavigationSection() {
           </Variant>
         ))}
       </div>
+      <Variant label="AppSettingsPage">
+        <ShowcaseAuthProvider>
+          <AppSettingsPage />
+        </ShowcaseAuthProvider>
+      </Variant>
+      <Variant label="MyDataDocument">
+        <MyDataDocument data={showcaseMyData} />
+      </Variant>
       <Variant label="NewTournamentForm · repetir">
         <ScaledFrame height={1300} scale={0.55}>
           <ShowcaseAuthProvider>

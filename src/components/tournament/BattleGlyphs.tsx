@@ -3,13 +3,14 @@ import { useTranslation } from 'react-i18next';
 import type { Player } from '@/domain/types';
 import { playerNames } from '@/components/tournament/battleText';
 import { nameInitial } from '@/lib/utils';
+import { prefersReducedMotion } from '@/lib/motion';
 
 export function CountUp({ value }: { value: number }) {
   const { i18n } = useTranslation();
   const [display, setDisplay] = useState(0);
 
   useEffect(() => {
-    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const reducedMotion = prefersReducedMotion();
     if (reducedMotion) {
       setDisplay(value);
       return;

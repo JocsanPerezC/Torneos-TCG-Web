@@ -1,6 +1,6 @@
 import { useRef } from 'react';
 import { useTranslation } from 'react-i18next';
-import { gsap, MOTION_QUERY, useGSAP } from '@/lib/gsap';
+import { gsap, motionQuery, useGSAP } from '@/lib/gsap';
 
 /**
  * La anécdota que la app resuelve. Es el único texto que se enciende con el scroll: palabra
@@ -15,7 +15,7 @@ export function ScoreStory() {
   useGSAP(
     () => {
       const mm = gsap.matchMedia();
-      mm.add(MOTION_QUERY, () => {
+      mm.add(motionQuery, () => {
         gsap.fromTo(
           '.story__word',
           { opacity: 0.16 },

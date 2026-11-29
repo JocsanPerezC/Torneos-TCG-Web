@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { ArrowLeft, Check, Copy, ExternalLink, Store, Swords, Users } from 'lucide-react';
 import { LanguageSelector } from '@/components/ui/LanguageSelector';
@@ -19,6 +19,16 @@ export function AboutPage() {
   const features = t('landing.about.features', { returnObjects: true }) as unknown as string[];
   const audienceIcons = [Swords, Users, Store];
   // Copiar es más útil que mailto: muchos no tienen un programa de correo configurado.
+  const { hash, state } = useLocation();
+  // Desde Configuración, "Volver" regresa ahí; si no, al inicio.
+  const fromSettings = (state as { from?: string } | null)?.from === 'settings';
+  useEffect(() => {
+    if (!hash) return;
+    const frame = window.requestAnimationFrame(() =>
+      document.getElementById(decodeURIComponent(hash.slice(1)))?.scrollIntoView(),
+    );
+    return () => window.cancelAnimationFrame(frame);
+  }, [hash]);
   const [copied, setCopied] = useState(false);
   const copiedTimer = useRef<number | undefined>(undefined);
   useEffect(() => () => window.clearTimeout(copiedTimer.current), []);
@@ -46,9 +56,9 @@ export function AboutPage() {
         <LanguageSelector />
       </header>
       <main className="about-page">
-        <Link to="/" className="about-page__back">
+        <Link to={fromSettings ? '/configuracion' : '/'} className="about-page__back">
           <ArrowLeft size={16} aria-hidden />
-          {t('landing.about.back')}
+          {t(fromSettings ? 'landing.about.backToSettings' : 'landing.about.back')}
         </Link>
         <section className="about-page__intro" aria-labelledby="about-title">
           <h1 id="about-title">{t('landing.about.title')}</h1>

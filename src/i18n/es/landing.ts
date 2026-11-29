@@ -186,6 +186,7 @@ export const landing = {
   },
   about: {
     back: 'Volver al inicio',
+    backToSettings: 'Volver a Configuración',
     title: 'Acerca de EDH Tournaments',
     lead: 'Una app web gratuita para organizar torneos de Commander: arma mesas de 3 a 5 jugadores, registra cada resultado y lleva la clasificación sin hojas de cálculo.',
     tryIt: 'Probar sin cuenta',

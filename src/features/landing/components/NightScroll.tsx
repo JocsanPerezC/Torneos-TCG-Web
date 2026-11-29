@@ -2,7 +2,7 @@ import { useRef, type CSSProperties } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Skull } from 'lucide-react';
 import { LandingActions } from '@/features/landing/components/LandingActions';
-import { gsap, MOTION_QUERY, useGSAP } from '@/lib/gsap';
+import { gsap, motionQuery, useGSAP } from '@/lib/gsap';
 
 type Player = { name: string; color: string; points: number; kills: number };
 
@@ -36,7 +36,7 @@ export function NightScroll() {
   useGSAP(
     () => {
       const mm = gsap.matchMedia();
-      mm.add(MOTION_QUERY, () => {
+      mm.add(motionQuery, () => {
         const q = gsap.utils.selector(sectionRef);
         const stepEls = q('.night-step');
         const rows = q('.night-standings__rows li') as HTMLElement[];

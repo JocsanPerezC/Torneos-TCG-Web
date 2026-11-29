@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
 import { LanguageSelector } from '@/components/ui/LanguageSelector';
 import { useAuth } from '@/state/AuthContext';
-import { gsap, MOTION_QUERY, prefersReducedMotion, useGSAP } from '@/lib/gsap';
+import { gsap, motionQuery, prefersReducedMotion, useGSAP } from '@/lib/gsap';
 
 export function LandingHeader() {
   const { user, loading } = useAuth();
@@ -53,7 +53,7 @@ export function LandingHeader() {
   useGSAP(
     () => {
       const mm = gsap.matchMedia();
-      mm.add(MOTION_QUERY, () => {
+      mm.add(motionQuery, () => {
         gsap.fromTo(
           '.landing-header__progress',
           { scaleX: 0 },

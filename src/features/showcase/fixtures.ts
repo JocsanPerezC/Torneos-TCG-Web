@@ -5,6 +5,7 @@ import { tournamentStatistics, winMethodStatistics } from '@/domain/statistics';
 import type { WinMethod } from '@/domain/winMethods';
 import type { AdminOverview, AdminProfile } from '@/data/adminRepository';
 import type { PublicProfile } from '@/data/publicProfileRepository';
+import type { MyData } from '@/data/accountExportRepository';
 
 // Datos estáticos del muestrario: no se guardan ni salen de esta página.
 
@@ -339,6 +340,41 @@ export const showcasePublicProfile: PublicProfile = {
   recent: showcasePlayerStatistics.recent,
   winTimes: showcasePlayerStatistics.winTimes ?? { timedWins: 0 },
   winMethods: showcasePlayerStatistics.winMethods ?? [],
+};
+
+/** Mis datos (/mis-datos) de una cuenta de jugador de ejemplo. */
+export const showcaseMyData: MyData = {
+  generatedAt: new Date(2026, 10, 29, 18, 30).toISOString(),
+  account: {
+    email: 'ana@example.com',
+    nickname: 'ana-commander',
+    displayName: 'Ana',
+    role: 'player',
+    authProvider: 'google',
+    createdAt: new Date(2026, 7, 2).toISOString(),
+    termsAcceptedAt: new Date(2026, 7, 2).toISOString(),
+    privacyAcceptedAt: new Date(2026, 7, 2).toISOString(),
+    profileVisibility: 'public',
+  },
+  decks: [
+    {
+      id: 'deck-1',
+      name: 'Superfriends',
+      url: 'https://moxfield.com/decks/ejemplo',
+      commanderName: "Atraxa, Praetors' Voice",
+      colorIdentity: 'WUBG',
+      createdAt: new Date(2026, 7, 10).toISOString(),
+    },
+  ],
+  playedTournaments: showcasePublicProfile.history.map((entry) => ({
+    id: entry.id,
+    name: entry.name,
+    format: entry.format,
+    createdAt: entry.createdAt,
+    participantName: 'Ana',
+    deck: entry.deck,
+    result: entry,
+  })),
 };
 
 const adminProfile = (

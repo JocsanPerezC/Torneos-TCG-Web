@@ -2,7 +2,7 @@ import { useLayoutEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Skull } from 'lucide-react';
 import { LandingActions } from '@/features/landing/components/LandingActions';
-import { Flip, gsap, MOTION_QUERY, prefersReducedMotion, useGSAP } from '@/lib/gsap';
+import { Flip, gsap, motionQuery, prefersReducedMotion, useGSAP } from '@/lib/gsap';
 
 type Seat = { name: string; kills: number; points: number; seat: string; color: string };
 
@@ -52,7 +52,7 @@ export function IntroScene() {
   useGSAP(
     () => {
       const mm = gsap.matchMedia();
-      mm.add(MOTION_QUERY, () => {
+      mm.add(motionQuery, () => {
         const masked = sectionRef.current?.querySelector<HTMLElement>('.intro__masked');
         if (!masked) return;
         const mask = { t: 0 };

@@ -124,5 +124,24 @@ export const common = {
     language: {
       title: 'Idioma',
     },
+    appearance: {
+      title: 'Apariencia',
+      reduceMotion: 'Reducir animaciones',
+      reduceMotionHelp:
+        'Quita los movimientos de la app en este dispositivo. Si tu sistema ya pide menos movimiento, se respeta igual.',
+    },
+    privacy: {
+      title: 'Privacidad',
+      exportTitle: 'Tus datos',
+      exportHelp: 'Una página con tu cuenta, tus mazos y tus torneos, lista para guardar como PDF.',
+      export: 'Ver mis datos',
+    },
+    more: {
+      title: 'Más',
+      about: 'Acerca de EDH Tournaments',
+      privacy: 'Política de privacidad',
+      terms: 'Términos y condiciones',
+      contact: 'Contacto',
+    },
   },
 };

@@ -27,7 +27,9 @@ Torneos TCG administra torneos multijugador de Commander y otros TCG. El organiz
 
 Los imports dentro de `src/` usan el alias `@/` (por ejemplo, `@/components/ui/button`); los `@import` de CSS siguen siendo relativos. Las variables de entorno públicas están documentadas en `.env.example`.
 
-`/u/:apodo` es el perfil público de un jugador, opcional y privado por defecto (`profiles.profile_visibility`, que cada cuenta cambia en Perfil). Lo arma la RPC `get_public_profile` solo con torneos públicos; la página reutiliza `StatisticsLedger` con textos en tercera persona (`voice="public"`) y calcula el resumen y los comandantes con `src/domain/publicProfile.ts`. Ver `docs/decisions/0007-perfil-publico.md` (migración `20261129130000_perfil_publico.sql`).
+Configuración (`/configuracion`, `AppSettingsPage`) reúne el idioma, «Reducir animaciones» (`src/lib/motion.ts`: se guarda en el navegador, pone `html.reduce-motion` para el CSS y lo consultan GSAP y los avisos con `prefersReducedMotion()` y `motionQuery()`), el perfil público, «Mis datos» (`/mis-datos`, `MyDataPage`: lo que la cuenta ya puede leer, armado por `src/data/accountExportRepository.ts`, en una página para guardar como PDF con la impresión del navegador) y enlaces a Acerca de, Privacidad, Términos y Contacto.
+
+`/u/:apodo` es el perfil público de un jugador, opcional y privado por defecto (`profiles.profile_visibility`, que cada cuenta cambia en Configuración). Lo arma la RPC `get_public_profile` solo con torneos públicos; la página reutiliza `StatisticsLedger` con textos en tercera persona (`voice="public"`) y calcula el resumen y los comandantes con `src/domain/publicProfile.ts`. Ver `docs/decisions/0007-perfil-publico.md` (migración `20261129130000_perfil_publico.sql`).
 
 `/estadisticas` es una ruta autenticada que depende del rol: a un `player` le muestra el historial global de sus inscripciones vinculadas; a un `organizer`, las estadísticas de sus torneos (totales, últimos campeones, jugadores frecuentes y comandantes más jugados), calculadas en el navegador con `src/domain/organizerStatistics.ts` sobre los torneos que ya carga la app. Los admins van a `/admin`.
 

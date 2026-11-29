@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
 import { useAuth } from '@/state/AuthContext';
-import { gsap, MOTION_QUERY, useGSAP } from '@/lib/gsap';
+import { gsap, motionQuery, useGSAP } from '@/lib/gsap';
 
 const SEATS = [
   { name: 'Lina', color: 'blue' },
@@ -23,7 +23,7 @@ export function FinalCta() {
   useGSAP(
     () => {
       const mm = gsap.matchMedia();
-      mm.add(MOTION_QUERY, () => {
+      mm.add(motionQuery, () => {
         gsap
           .timeline({
             scrollTrigger: { trigger: sectionRef.current, start: 'top 70%', once: true },

@@ -1,7 +1,7 @@
 import { useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Accordion, AccordionItem } from '@/components/ui/accordion';
-import { gsap, MOTION_QUERY, useGSAP } from '@/lib/gsap';
+import { gsap, motionQuery, useGSAP } from '@/lib/gsap';
 
 export function Faq() {
   const { t } = useTranslation();
@@ -17,7 +17,7 @@ export function Faq() {
   useGSAP(
     () => {
       const mm = gsap.matchMedia();
-      mm.add(MOTION_QUERY, () => {
+      mm.add(motionQuery, () => {
         gsap.from(['.faq-notebook header > *', '.faq-notebook__accordion details'], {
           autoAlpha: 0,
           y: 28,

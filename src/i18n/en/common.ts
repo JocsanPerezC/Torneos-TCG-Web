@@ -122,5 +122,25 @@ export const common = {
     language: {
       title: 'Language',
     },
+    appearance: {
+      title: 'Appearance',
+      reduceMotion: 'Reduce motion',
+      reduceMotionHelp:
+        'Turns off the app animations on this device. If your system already asks for less motion, that is respected too.',
+    },
+    privacy: {
+      title: 'Privacy',
+      exportTitle: 'Your data',
+      exportHelp:
+        'A page with your account, your decks and your tournaments, ready to save as PDF.',
+      export: 'View my data',
+    },
+    more: {
+      title: 'More',
+      about: 'About EDH Tournaments',
+      privacy: 'Privacy policy',
+      terms: 'Terms and conditions',
+      contact: 'Contact',
+    },
   },
 };

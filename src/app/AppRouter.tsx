@@ -46,6 +46,7 @@ const JoinTournamentPage = lazyNamed(
   'JoinTournamentPage',
 );
 const ProfilePage = lazyNamed(() => import('@/features/profile/ProfilePage'), 'ProfilePage');
+const MyDataPage = lazyNamed(() => import('@/features/profile/MyDataPage'), 'MyDataPage');
 const AppSettingsPage = lazyNamed(
   () => import('@/features/profile/AppSettingsPage'),
   'AppSettingsPage',
@@ -125,6 +126,14 @@ export function AppRouter() {
                 <Layout>
                   <ProfilePage />
                 </Layout>
+              </ConsentGuard>
+            }
+          />
+          <Route
+            path="/mis-datos"
+            element={
+              <ConsentGuard>
+                <MyDataPage />
               </ConsentGuard>
             }
           />

@@ -159,3 +159,234 @@
   gap: 0.5rem;
   margin-top: 0.75rem;
 }
+
+/* Configuración: grupos separados por una línea; cada uno con su título. */
+.app-settings__group {
+  margin-top: 1.5rem;
+  border-top: 1px dashed var(--border-strong);
+  padding-top: 1.25rem;
+}
+.app-settings__group > h2 {
+  margin: 0 0 0.75rem;
+  font-size: var(--app-text-md);
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+.app-settings__group--row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+.app-settings__group--row > h2 {
+  margin: 0;
+}
+.tournament-rule--settings .tournament-rule__copy small {
+  white-space: normal;
+}
+.tournament-rule--settings:has(input:checked) {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+.tournament-rule--settings:has(input:checked) .tournament-rule__copy > svg {
+  color: var(--accent);
+}
+.app-settings__export {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-top: 1rem;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--app-radius-md);
+  padding: 0.75rem 0.85rem;
+  background: var(--card);
+}
+.app-settings__export strong {
+  font-size: var(--app-text-sm);
+}
+.app-settings__export p {
+  margin: 0.15rem 0 0;
+  color: var(--muted-foreground);
+  font-size: var(--app-text-xs);
+}
+.app-settings__links {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.app-settings__links li + li {
+  border-top: 1px solid var(--border);
+}
+.app-settings__links a {
+  display: flex;
+  min-height: 2.75rem;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  color: var(--foreground);
+  font-size: var(--app-text-md);
+  font-weight: 600;
+  text-decoration: none;
+}
+.app-settings__links a:hover {
+  color: var(--accent);
+}
+.app-settings__links a:focus-visible {
+  outline: 3px solid rgba(61, 90, 251, 0.28);
+  outline-offset: 2px;
+}
+.app-settings__links svg {
+  width: 1rem;
+  height: 1rem;
+  flex: none;
+  color: var(--muted-foreground);
+}
+
+/* Mis datos (/mis-datos): un documento para leer y guardar como PDF. */
+.my-data {
+  width: min(100%, 56rem);
+  min-height: 100vh;
+  margin: 0 auto;
+  padding: 1.25rem;
+}
+.my-data__toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+}
+.my-data__toolbar .public-scoreboard__back {
+  margin-bottom: 0;
+}
+.my-data__document {
+  border: 2px solid var(--foreground);
+  border-radius: var(--app-radius-lg);
+  padding: clamp(1.25rem, 4vw, 2.25rem);
+  background: var(--paper);
+  box-shadow: var(--app-shadow-md);
+}
+.my-data__document > header h1 {
+  margin: 0;
+  font-size: clamp(1.6rem, 4vw, 2.2rem);
+  font-weight: 700;
+  line-height: 1.1;
+}
+.my-data__document > header p {
+  margin: 0.4rem 0 0;
+  color: var(--ink-soft);
+  font-size: var(--app-text-sm);
+}
+.my-data__document section {
+  margin-top: 1.75rem;
+  break-inside: avoid-page;
+}
+.my-data__document h2 {
+  margin: 0 0 0.75rem;
+  border-bottom: 2px solid var(--foreground);
+  padding-bottom: 0.35rem;
+  font-size: 1.15rem;
+  font-weight: 700;
+}
+.my-data__facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+  gap: 0;
+  margin: 0;
+}
+.my-data__facts > div {
+  border-bottom: 1px solid var(--border);
+  padding: 0.55rem 0;
+}
+.my-data__facts dt {
+  color: var(--ink-soft);
+  font-size: var(--app-text-xs);
+  font-weight: 700;
+}
+.my-data__facts dd {
+  margin: 0.15rem 0 0;
+  overflow-wrap: anywhere;
+  font-size: var(--app-text-md);
+}
+.my-data__table {
+  overflow-x: auto;
+}
+.my-data__table table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--app-text-sm);
+}
+.my-data__table th {
+  border-bottom: 1.5px solid var(--foreground);
+  padding: 0.45rem 0.6rem 0.45rem 0;
+  color: var(--ink-soft);
+  font-size: var(--app-text-xs);
+  font-weight: 700;
+  text-align: left;
+  white-space: nowrap;
+}
+.my-data__table td {
+  border-bottom: 1px solid var(--border);
+  padding: 0.55rem 0.6rem 0.55rem 0;
+  vertical-align: top;
+  font-variant-numeric: tabular-nums;
+}
+.my-data__table tr {
+  break-inside: avoid;
+}
+.my-data__table td small {
+  display: block;
+  margin-top: 0.1rem;
+  color: var(--muted-foreground);
+  font-size: var(--app-text-xs);
+}
+.my-data__commander {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+.my-data__url {
+  max-width: 14rem;
+  overflow-wrap: anywhere;
+  color: var(--ink-soft);
+  font-size: var(--app-text-xs);
+}
+.my-data__empty {
+  margin: 0;
+  color: var(--muted-foreground);
+  font-size: var(--app-text-sm);
+}
+.my-data__document > footer {
+  margin-top: 2rem;
+  border-top: 1px dashed var(--border-strong);
+  padding-top: 0.9rem;
+  color: var(--muted-foreground);
+  font-size: var(--app-text-xs);
+}
+/* Al imprimir o guardar como PDF: solo el documento, en blanco y sin sombras. */
+@media print {
+  html,
+  body {
+    background: #fff !important;
+  }
+  .my-data {
+    width: 100%;
+    min-height: 0;
+    padding: 0;
+  }
+  .my-data__toolbar,
+  .toast-viewport {
+    display: none !important;
+  }
+  .my-data__document {
+    border: 0;
+    padding: 0;
+    background: #fff;
+    box-shadow: none;
+  }
+}

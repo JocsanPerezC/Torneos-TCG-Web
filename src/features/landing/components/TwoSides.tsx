@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { Minus, Plus } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useAuth } from '@/state/AuthContext';
-import { gsap, MOTION_QUERY, useGSAP } from '@/lib/gsap';
+import { gsap, motionQuery, useGSAP } from '@/lib/gsap';
 
 /** Módulos de un QR de ejemplo (decorativo): 11 × 11 con las tres esquinas de posición. */
 const QR = [
@@ -38,7 +38,7 @@ export function TwoSides() {
   useGSAP(
     () => {
       const mm = gsap.matchMedia();
-      mm.add(MOTION_QUERY, () => {
+      mm.add(motionQuery, () => {
         gsap.from('.sides-chat > *', {
           autoAlpha: 0,
           y: 18,

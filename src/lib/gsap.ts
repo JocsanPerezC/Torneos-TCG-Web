@@ -7,13 +7,8 @@ import { useGSAP } from '@gsap/react';
 gsap.registerPlugin(Flip, ScrollTrigger, useGSAP);
 ScrollTrigger.config({ ignoreMobileResize: true });
 
-/** Las animaciones solo se crean bajo esta consulta; con movimiento reducido todo queda en su estado final. */
-export const MOTION_QUERY = '(prefers-reduced-motion: no-preference)';
-
-export function prefersReducedMotion() {
-  return (
-    typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches
-  );
-}
+// Las animaciones solo se crean bajo `motionQuery()`; con movimiento reducido (del sistema o de
+// Configuración) todo queda en su estado final.
+export { motionQuery, prefersReducedMotion } from '@/lib/motion';
 
 export { Flip, gsap, ScrollTrigger, useGSAP };

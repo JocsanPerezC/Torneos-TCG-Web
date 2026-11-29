@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { ArrowLeft, Coins, Crown, Dices, RotateCcw, Settings2, Skull } from 'lucide-react';
 import { Modal } from '@/components/ui/modal';
+import { prefersReducedMotion } from '@/lib/motion';
 
 const STORAGE_KEY = 'torneos-tcg.counter';
 const PLAYER_OPTIONS = [2, 3, 4, 5, 6] as const;
@@ -50,8 +51,6 @@ function random(max: number) {
   crypto.getRandomValues(values);
   return (values[0] % max) + 1;
 }
-
-const prefersReducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 const SPIN_DURATION = 1000;
 

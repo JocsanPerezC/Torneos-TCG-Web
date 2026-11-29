@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { X } from 'lucide-react';
 import i18n from '@/i18n';
+import { prefersReducedMotion } from '@/lib/motion';
 
 type Toast = { id: number; message: ReactNode; error: boolean; exiting?: boolean };
 
@@ -59,11 +60,7 @@ export function ToastViewport() {
       if (!node) continue;
       const top = node.getBoundingClientRect().top;
       const previousTop = positions.current.get(toast.id);
-      if (
-        previousTop !== undefined &&
-        previousTop !== top &&
-        !window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
-      ) {
+      if (previousTop !== undefined && previousTop !== top && !prefersReducedMotion()) {
         node.animate(
           [{ transform: `translateY(${previousTop - top}px)` }, { transform: 'translateY(0)' }],
           { duration: 280, easing: 'ease-out' },

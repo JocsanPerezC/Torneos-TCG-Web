@@ -183,6 +183,7 @@ export const landing = {
   },
   about: {
     back: 'Back to home',
+    backToSettings: 'Back to Settings',
     title: 'About EDH Tournaments',
     lead: 'A free web app for running Commander tournaments: build pods of 3 to 5 players, record every result and keep the standings without spreadsheets.',
     tryIt: 'Try it without an account',
