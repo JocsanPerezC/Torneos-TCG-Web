@@ -183,8 +183,51 @@ export const landing = {
     createAccountShort: 'Cuenta',
     exitShort: 'Salir',
   },
+  about: {
+    back: 'Volver al inicio',
+    title: 'Acerca de EDH Tournaments',
+    lead: 'Una app web gratuita para organizar torneos de Commander: arma mesas de 3 a 5 jugadores, registra cada resultado y lleva la clasificación sin hojas de cálculo.',
+    tryIt: 'Probar sin cuenta',
+    whoTitle: '¿Para quién es?',
+    audiences: [
+      {
+        title: 'Organizadores',
+        text: 'Inscribe jugadores con o sin cuenta, genera rondas sin repetir rivales y carga cada mesa con un toque.',
+      },
+      {
+        title: 'Jugadores',
+        text: 'Únete con un código o un QR, sigue tu mesa en la vista pública y revisa tus estadísticas, mazos y formas de ganar.',
+      },
+      {
+        title: 'Tiendas y comunidades',
+        text: 'Corre tu noche de Commander con reglas de la casa y una página pública para proyectar las mesas y la clasificación.',
+      },
+    ],
+    featuresTitle: 'Qué incluye',
+    features: [
+      'Mesas de 3 a 5 jugadores que evitan repetir rivales y acercan puntajes.',
+      'Reglas de la casa: kills, primera sangre, forma de victoria, bracket y etiquetas.',
+      'Vista pública con las mesas y la clasificación de cada ronda.',
+      'Invitaciones con enlace, código y QR.',
+      'Estadísticas del torneo, del organizador y de cada jugador.',
+      'Contador de vidas para la mesa.',
+      'Modo prueba sin cuenta, en español o inglés.',
+    ],
+    contactTitle: 'Contacto',
+    adoptText:
+      '¿Quieres usarla en tu tienda o comunidad? Es gratis: pruébala sin cuenta y, cuando estés listo, crea una cuenta de organizador.',
+    contactText:
+      'Para dudas, ideas, errores o ayuda para empezar, escríbeme (toca el correo para copiarlo).',
+    github: 'Ver en GitHub',
+    copyEmail: 'Copiar el correo {{email}}',
+    emailCopied: 'Correo copiado.',
+    emailCopyFailed: 'No se pudo copiar. El correo es {{email}}.',
+    maker:
+      'EDH Tournaments es un proyecto independiente de Jocsan Pérez Coto, hecho en Costa Rica para mesas reales de Commander.',
+  },
   footer: {
     tagline: 'Para mesas donde el único problema debería ser el maná.',
+    about: 'Acerca de',
     privacy: 'Privacidad',
     terms: 'Términos',
     copyright: 'Copyright © 2026 Jocsan Pérez Coto',

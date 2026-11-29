@@ -28,7 +28,7 @@
 - [ ] Sistema de rankings: puntos acumulados entre torneos, temporada, top de jugadores y badges.
 - [ ] Validación por campo en Perfil y Completar perfil, con el mismo patrón del registro.
 - [ ] Publicar en Play Store (Capacitor o TWA) y modo sin conexión para el contador.
-- [ ] Página “Acerca de” y contacto: explica qué hace la app y facilita que tiendas o comunidades la adopten.
+- [x] Página “Acerca de” y contacto (`/about`): qué hace la app, para quién es y cómo escribir; enlazada desde el pie del landing.
 - [ ] Vista pública en vivo: `/t/:slug` carga el torneo una sola vez; que se actualice sola (cada 30–60 s y al volver a la pestaña, o con Supabase Realtime).
 - [ ] Idioma del documento: `<html lang>` se queda en `es` aunque se elija inglés; actualizarlo al cambiar de idioma.
 - [ ] Título por pantalla: todas las pestañas se llaman igual; poner `document.title` por ruta (p. ej. «Rondas · Commander de sábado»).
@@ -37,3 +37,6 @@
 - [x] Rondas más rápidas y seguras: «¿Quién ganó?» por mesa, errores junto a cada campo, estado de guardado por mesa con «Reintentar», progreso «3/6 mesas», mesas guardadas plegadas, reabrir la última ronda y mover jugadores del borrador sin arrastrar.
 - [ ] Rondas: avisar antes de cambiar de ronda si una mesa tiene cambios sin guardar.
 - [ ] Avisos emergentes: en celular tapan la cabecera; llevarlos abajo (sobre la barra del torneo) o acortar su duración.
+- [ ] Invitar jugadores: «Crear código» es un segundo botón verde en Jugadores; pasarlo a secundario.
+- [ ] Críticas de diseño (como la de Rondas) de la clasificación, la vista pública y el panel del jugador.
+- [ ] Siguiente tanda sugerida: las tres cortas (avisos en celular, cambios sin guardar en Rondas y «Crear código») juntas; después la cuenta regresiva de la ronda o la vista previa al compartir.

@@ -50,7 +50,7 @@ async function nicknameAvailable(nickname: string) {
 }
 
 /** Páginas que se ven igual con o sin sesión: ahí Supabase no se carga si no hay sesión guardada. */
-const PUBLIC_PATHS = ['/', '/trial', '/privacy', '/terms', '/muestrario'];
+const PUBLIC_PATHS = ['/', '/trial', '/privacy', '/terms', '/about', '/muestrario'];
 
 /**
  * Si hace falta el cliente de Supabase para la sesión: hay una guardada, la ruta no es pública

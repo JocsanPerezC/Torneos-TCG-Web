@@ -29,6 +29,7 @@ const auth = () => import('@/features/auth/AuthPage');
 const tournaments = () => import('@/features/tournaments/routes');
 const PrivacyPolicyPage = lazyNamed(legal, 'PrivacyPolicyPage');
 const TermsPage = lazyNamed(legal, 'TermsPage');
+const AboutPage = lazyNamed(() => import('@/features/about/AboutPage'), 'AboutPage');
 const LandingPage = lazyNamed(landing, 'LandingPage');
 const Layout = lazyNamed(() => import('@/components/layout/Layout'), 'Layout');
 const TrialPage = lazyNamed(() => import('@/features/trial/TrialPage'), 'TrialPage');
@@ -84,6 +85,7 @@ export function AppRouter() {
           <Route path="/trial" element={<TrialPage />} />
           <Route path="/privacy" element={<PrivacyPolicyPage />} />
           <Route path="/terms" element={<TermsPage />} />
+          <Route path="/about" element={<AboutPage />} />
           <Route
             path="/muestrario"
             element={

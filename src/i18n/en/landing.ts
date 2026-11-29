@@ -180,8 +180,51 @@ export const landing = {
     createAccountShort: 'Account',
     exitShort: 'Exit',
   },
+  about: {
+    back: 'Back to home',
+    title: 'About EDH Tournaments',
+    lead: 'A free web app for running Commander tournaments: build pods of 3 to 5 players, record every result and keep the standings without spreadsheets.',
+    tryIt: 'Try it without an account',
+    whoTitle: 'Who is it for?',
+    audiences: [
+      {
+        title: 'Organizers',
+        text: 'Register players with or without an account, generate rounds that avoid repeat opponents and record each table in one tap.',
+      },
+      {
+        title: 'Players',
+        text: 'Join with a code or QR, follow your table on the public view and check your stats, decks and ways to win.',
+      },
+      {
+        title: 'Stores and communities',
+        text: 'Run your Commander night with house rules and a public page to put the tables and standings on screen.',
+      },
+    ],
+    featuresTitle: "What's included",
+    features: [
+      'Pods of 3 to 5 players that avoid repeat opponents and keep scores close.',
+      'House rules: kills, first blood, win method, bracket and tags.',
+      'Public view with the tables and standings for each round.',
+      'Invitations with a link, code and QR.',
+      'Stats for the tournament, the organizer and each player.',
+      'Life counter for the table.',
+      'Trial mode with no account, in Spanish or English.',
+    ],
+    contactTitle: 'Contact',
+    adoptText:
+      'Want to use it at your store or community? It is free: try it without an account and, when you are ready, create an organizer account.',
+    contactText:
+      'For questions, ideas, bugs or help getting started, send me a message (tap the email to copy it).',
+    github: 'View on GitHub',
+    copyEmail: 'Copy the email {{email}}',
+    emailCopied: 'Email copied.',
+    emailCopyFailed: 'Could not copy it. The email is {{email}}.',
+    maker:
+      'EDH Tournaments is an independent project by Jocsan Pérez Coto, made in Costa Rica for real Commander tables.',
+  },
   footer: {
     tagline: 'For tables where mana should be the only problem.',
+    about: 'About',
     privacy: 'Privacy',
     terms: 'Terms',
     copyright: 'Copyright © 2026 Jocsan Pérez Coto',

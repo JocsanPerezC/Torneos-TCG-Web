@@ -451,3 +451,135 @@
     align-items: flex-start;
   }
 }
+
+/* Acerca de: una página de lectura con el mismo papel del landing. */
+.about-page__bar {
+  display: flex;
+  height: 4.5rem;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  max-width: 64rem;
+  margin: 0 auto;
+  padding: 0 1.25rem;
+}
+.about-page__bar .landing-header__brand span {
+  color: var(--foreground);
+}
+.about-page__bar .landing-header__brand b {
+  color: var(--accent);
+}
+.about-page {
+  display: grid;
+  gap: 1.25rem;
+  max-width: 64rem;
+  margin: 0 auto;
+  padding: 0.5rem 1.25rem 3.5rem;
+}
+.about-page__intro,
+.about-page__section {
+  border: 2px solid var(--foreground);
+  border-radius: var(--app-radius-lg);
+  padding: clamp(1.25rem, 4vw, 2.25rem);
+  background: var(--paper);
+  box-shadow: var(--app-shadow-md);
+}
+.about-page__back {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  color: var(--accent);
+  font-size: var(--app-text-sm);
+  font-weight: 700;
+  text-decoration: none;
+}
+.about-page__back:hover {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+.about-page h1 {
+  margin: 0.9rem 0 0;
+  font-weight: 700;
+  font-size: clamp(2rem, 5vw, 3.2rem);
+  line-height: 1.05;
+  letter-spacing: -0.03em;
+  text-wrap: balance;
+}
+.about-page__lead {
+  max-width: 60ch;
+  margin: 1rem 0 0;
+  color: var(--ink-soft);
+  font-size: 1.1rem;
+  line-height: 1.6;
+}
+.about-page__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  margin-top: 1.4rem;
+}
+.about-page h2 {
+  margin: 0;
+  font-weight: 700;
+  font-size: 1.55rem;
+  letter-spacing: -0.02em;
+}
+.about-page__audiences {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  gap: 1.25rem 1.75rem;
+  margin: 1.1rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+.about-page__audiences li {
+  border-top: 2px dashed var(--border-strong);
+  padding-top: 0.9rem;
+}
+.about-page__audiences svg {
+  width: 1.4rem;
+  height: 1.4rem;
+  color: var(--accent);
+}
+.about-page__audiences h3 {
+  margin: 0.45rem 0 0;
+  font-weight: 700;
+  font-size: 1.1rem;
+}
+.about-page__audiences p,
+.about-page__contact p {
+  max-width: 65ch;
+  margin: 0.4rem 0 0;
+  color: var(--ink-soft);
+  line-height: 1.6;
+}
+.about-page__features {
+  display: grid;
+  gap: 0.55rem;
+  margin: 1rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+.about-page__features li {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.55rem;
+  color: var(--foreground);
+  line-height: 1.5;
+}
+.about-page__features svg {
+  width: 1.15rem;
+  height: 1.15rem;
+  flex: none;
+  margin-top: 0.15rem;
+  color: var(--primary-strong);
+}
+.about-page__contact p + p {
+  margin-top: 0.6rem;
+}
+.about-page__contact .about-page__maker {
+  margin-top: 1.4rem;
+  border-top: 1px dashed var(--border-strong);
+  padding-top: 1rem;
+  font-size: var(--app-text-md);
+}
