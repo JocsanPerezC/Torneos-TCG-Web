@@ -26,3 +26,6 @@ dist-ssr
 # Caché local de la CLI de Supabase
 supabase/.temp
 supabase/.branches
+
+# Informes locales de la skill de diseño (impeccable): no van al repositorio.
+.impeccable/
