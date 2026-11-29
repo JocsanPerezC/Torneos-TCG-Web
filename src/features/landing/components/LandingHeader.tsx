@@ -84,6 +84,7 @@ export function LandingHeader() {
               {label}
             </a>
           ))}
+          <Link to="/about">{t('landing.navigation.about')}</Link>
         </nav>
         <div className="landing-header__actions">
           <LanguageSelector compact />
@@ -112,6 +113,7 @@ export function LandingHeader() {
                   {label}
                 </a>
               ))}
+              <Link to="/about">{t('landing.navigation.about')}</Link>
               {!signedIn && <Link to="/login">{t('landing.navigation.login')}</Link>}
               {!signedIn && <Link to="/register">{t('landing.navigation.createAccount')}</Link>}
             </div>

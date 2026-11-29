@@ -3,6 +3,7 @@ import { Analytics } from '@vercel/analytics/react';
 import { TournamentProvider } from '@/state/TournamentContext';
 import { AuthProvider } from '@/state/AuthContext';
 import { FormLimits } from '@/app/FormLimits';
+import { ScrollToTop } from '@/app/ScrollToTop';
 import { AppRouter } from '@/app/AppRouter';
 
 export default function App() {
@@ -11,6 +12,7 @@ export default function App() {
       <AuthProvider>
         <TournamentProvider>
           <FormLimits />
+          <ScrollToTop />
           <AppRouter />
         </TournamentProvider>
       </AuthProvider>

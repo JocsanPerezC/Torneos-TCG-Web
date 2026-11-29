@@ -40,6 +40,9 @@
   margin-left: 1.4rem;
   margin-right: auto;
 }
+.landing-header__links a {
+  white-space: nowrap;
+}
 .landing-header__links a,
 .landing-menu a {
   color: var(--ink-soft);
@@ -384,13 +387,18 @@
     box-shadow: 0 0 0 0.38rem rgba(33, 184, 118, 0);
   }
 }
-@media (max-width: 820px) {
-  .landing-header__links,
-  .landing-header .landing-login {
+/* Con cuatro enlaces ya no caben junto a las acciones: pasan al menú, que también los tiene. */
+@media (max-width: 1080px) {
+  .landing-header__links {
     display: none;
   }
   .landing-menu {
     display: block;
+  }
+}
+@media (max-width: 820px) {
+  .landing-header .landing-login {
+    display: none;
   }
   .last-call__table {
     grid-template-columns: repeat(2, auto);

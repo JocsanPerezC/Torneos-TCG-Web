@@ -9,6 +9,7 @@ export const landing = {
     dashboard: 'My tournaments',
     login: 'Sign in',
     createAccount: 'Create account',
+    about: 'About',
     organize: 'Run a tournament',
     organizeShort: 'Run one',
     join: 'Join a tournament',

@@ -10,6 +10,7 @@ export const landing = {
     login: 'Iniciar sesión',
     createAccount: 'Crear cuenta',
     organize: 'Organizar un torneo',
+    about: 'Acerca de',
     organizeShort: 'Organizar',
     join: 'Unirme a un torneo',
   },
