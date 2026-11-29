@@ -69,7 +69,11 @@ function needsAuthClient({
   if (hasStoredSession()) return true;
   if (/[?&](code|error_description)=/.test(search) || /access_token|error_description/.test(hash))
     return true;
-  return !(PUBLIC_PATHS.includes(pathname) || pathname.startsWith('/t/'));
+  return !(
+    PUBLIC_PATHS.includes(pathname) ||
+    pathname.startsWith('/t/') ||
+    pathname.startsWith('/u/')
+  );
 }
 
 const Context = createContext<AuthStore | null>(null);

@@ -18,6 +18,7 @@ import { Button } from '@/components/ui/button';
 import { Avatar } from '@/components/ui/Avatar';
 import { Modal } from '@/components/ui/modal';
 import { deleteCurrentUser } from '@/data/adminUsersRepository';
+import { PublicProfileSetting } from '@/features/profile/components/PublicProfileSetting';
 
 const SERVER_DELETE_CONFIRMATION = 'ELIMINAR';
 
@@ -82,7 +83,7 @@ async function cropAvatar(file: File, selection: CropSelection) {
 export function ProfilePage() {
   const { t } = useTranslation();
   const navigate = useNavigate();
-  const { configured, loading, user, saveNickname } = useAuth();
+  const { configured, loading, user, saveNickname, isPlayer } = useAuth();
   const [message, setMessage] = useState<string>();
   const [busy, setBusy] = useState(false);
   const [avatarFile, setAvatarFile] = useState<File>();
@@ -473,6 +474,7 @@ export function ProfilePage() {
             {busy ? t('app.profile.saving') : t('app.common.save')}
           </Button>
         </div>
+        {isPlayer && configured && <PublicProfileSetting profileId={user.id} nickname={nickname} />}
         <section className="profile-danger-zone" aria-labelledby="delete-account-title">
           <div>
             <h2 id="delete-account-title">{t('app.profile.deleteTitle')}</h2>

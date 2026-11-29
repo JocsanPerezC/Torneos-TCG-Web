@@ -180,4 +180,30 @@ export const statistics = {
     noWinTime: 'Tus victorias con tiempo registrado aparecerán aquí.',
     loadFailed: 'No se pudieron cargar tus estadísticas.',
   },
+  publicProfile: {
+    missing: 'Este perfil no existe o es privado.',
+    eyebrow: 'Perfil de jugador',
+    since: 'Juega desde {{date}}',
+    copyLink: 'Copiar enlace',
+    linkCopied: 'Enlace del perfil copiado.',
+    copyFailed: 'No se pudo copiar. El enlace es {{link}}',
+    commanders: 'Comandantes',
+    tournamentsUnit_one: '{{count}} torneo',
+    tournamentsUnit_other: '{{count}} torneos',
+    ledger: {
+      title: 'Estadísticas',
+      winMethods: 'Su forma de ganar',
+      winMethodsFavorite_one: 'Su favorita: {{method}}, {{wins}} de {{count}} victoria anotada.',
+      winMethodsFavorite_other:
+        'Su favorita: {{method}}, {{wins}} de {{count}} victorias anotadas.',
+      empty: 'Todavía no juega torneos públicos.',
+      noRecent: 'Sus últimas rondas aparecerán aquí.',
+      noBestResult: 'Su mejor posición aparecerá al terminar su primer torneo.',
+      noRounds: 'Todavía no hay resultados en sus torneos públicos.',
+      winTimeCopy_one: 'Promedio de su victoria con tiempo. La más rápida: {{fastest}}.',
+      winTimeCopy_other:
+        'Promedio de sus {{count}} victorias con tiempo. La más rápida: {{fastest}}.',
+      noWinTime: 'Sus victorias con tiempo registrado aparecerán aquí.',
+    },
+  },
 };

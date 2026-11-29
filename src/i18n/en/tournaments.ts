@@ -284,6 +284,7 @@ export const tournaments = {
     eyebrow: 'TOURNAMENT INFORMATION',
     firstRound: 'Tables will appear when the organizer generates the first round.',
     back: 'Back to my tournaments',
+    goHome: 'Go to homepage',
     sections: 'Public view sections',
     currentRound: 'Rounds',
     rounds: 'All rounds',

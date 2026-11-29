@@ -29,6 +29,9 @@ export type PlayerStatisticsData = {
   winMethods?: WinMethodCount[];
 };
 
+/** "own": "Mis estadísticas" (tú); "public": el perfil público de otra persona (tercera persona). */
+export type LedgerVoice = 'own' | 'public';
+
 export function PlayerStatisticsPage() {
   const { t } = useTranslation();
   const [loaded, setLoaded] = useState<PlayerStatisticsData>();
@@ -84,8 +87,15 @@ export function StatisticsLedger({
   recent,
   winTimes,
   winMethods = [],
-}: PlayerStatisticsData) {
+  voice = 'own',
+}: PlayerStatisticsData & { voice?: LedgerVoice }) {
   const { t, i18n } = useTranslation();
+  // Los textos que hablan de la persona cambian según de quién son las estadísticas.
+  const said = (key: string, options?: Record<string, unknown>) =>
+    t(
+      voice === 'public' ? `app.publicProfile.ledger.${key}` : `app.playerStatistics.${key}`,
+      options,
+    );
   const decimal = new Intl.NumberFormat(i18n.language, { maximumFractionDigits: 1 });
   const date = new Intl.DateTimeFormat(i18n.language, {
     day: 'numeric',
@@ -95,12 +105,11 @@ export function StatisticsLedger({
   const formatDecimal = (value: number) => decimal.format(value);
   const formatDate = (value: string) => date.format(new Date(value));
 
-  if (statistics.tournamentsPlayed === 0)
-    return <LedgerEmpty message={t('app.playerStatistics.empty')} />;
+  if (statistics.tournamentsPlayed === 0) return <LedgerEmpty message={said('empty')} />;
 
   const decided = statistics.wins + statistics.losses + statistics.draws;
   if (decided === 0 && statistics.roundsPlayed === 0)
-    return <LedgerEmpty message={t('app.playerStatistics.noRounds')} />;
+    return <LedgerEmpty message={said('noRounds')} />;
 
   const winRate = decided
     ? Math.round(((statistics.wins + statistics.draws * 0.5) / decided) * 100)
@@ -121,7 +130,7 @@ export function StatisticsLedger({
   ] as const;
 
   return (
-    <section className="battle-ledger player-ledger" aria-label={t('app.playerStatistics.title')}>
+    <section className="battle-ledger player-ledger" aria-label={said('title')}>
       <div className="battle-ledger__grid">
         <article className="battle-note player-note--winrate">
           <div className="battle-note__stamp">01 / {t('app.common.winRate')}</div>
@@ -152,7 +161,7 @@ export function StatisticsLedger({
               </ul>
             </>
           ) : (
-            <EmptyMark message={t('app.playerStatistics.noRecent')} />
+            <EmptyMark message={said('noRecent')} />
           )}
         </article>
 
@@ -185,7 +194,7 @@ export function StatisticsLedger({
               </p>
             </>
           ) : (
-            <EmptyMark message={t('app.playerStatistics.noRecent')} />
+            <EmptyMark message={said('noRecent')} />
           )}
         </article>
 
@@ -237,7 +246,7 @@ export function StatisticsLedger({
               </div>
             </div>
           ) : (
-            <EmptyMark message={t('app.playerStatistics.noBestResult')} />
+            <EmptyMark message={said('noBestResult')} />
           )}
         </article>
 
@@ -249,23 +258,23 @@ export function StatisticsLedger({
                 {formatDuration(winTimes.averageSeconds * 1000)}
               </strong>
               <p>
-                {t('app.playerStatistics.winTimeCopy', {
+                {said('winTimeCopy', {
                   fastest: formatDuration((winTimes.fastestSeconds ?? 0) * 1000),
                   count: winTimes.timedWins,
                 })}
               </p>
             </>
           ) : (
-            <EmptyMark message={t('app.playerStatistics.noWinTime')} />
+            <EmptyMark message={said('noWinTime')} />
           )}
         </article>
 
         {/* Solo si algún organizador registró la forma de victoria en sus torneos. */}
         {winMethods.length > 0 && (
           <article className="battle-note player-note--methods">
-            <div className="battle-note__stamp">08 / {t('app.playerStatistics.winMethods')}</div>
+            <div className="battle-note__stamp">08 / {said('winMethods')}</div>
             <p>
-              {t('app.playerStatistics.winMethodsFavorite', {
+              {said('winMethodsFavorite', {
                 method: t(`app.winMethods.${winMethods[0].method}`).toLocaleLowerCase(),
                 wins: winMethods[0].wins,
                 count: winMethods.reduce((total, entry) => total + entry.wins, 0),

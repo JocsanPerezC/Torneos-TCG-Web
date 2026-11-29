@@ -68,11 +68,12 @@ export function PublicView() {
   return (
     <main className="public-scoreboard">
       <div className="public-scoreboard__wrap">
+        {/* Navegación de la página, fuera de la tarjeta del torneo. */}
+        <Link to={user ? '/dashboard' : '/'} className="public-scoreboard__back">
+          <ArrowLeft size={16} aria-hidden />
+          {i18n.t(user ? 'app.public.back' : 'app.public.goHome')}
+        </Link>
         <header className="public-scoreboard__masthead">
-          <Link to={user ? '/dashboard' : '/'} className="public-scoreboard__back">
-            <ArrowLeft size={16} aria-hidden />
-            {i18n.t('app.public.back')}
-          </Link>
           <p>{i18n.t('app.public.eyebrow')}</p>
           <h1>{tournament.name}</h1>
           <span>{tournament.format}</span>

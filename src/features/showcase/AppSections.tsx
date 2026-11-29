@@ -31,6 +31,7 @@ import { TournamentJoinLink } from '@/features/tournaments/components/Tournament
 import { QrScannerModal } from '@/components/tournament/QrScannerModal';
 import { BattleLedger } from '@/components/tournament/BattleLedger';
 import { StatisticsLedger } from '@/features/player/PlayerStatisticsPage';
+import { PublicProfileView } from '@/features/public/PublicProfilePage';
 import { CounterPage } from '@/features/counter/CounterPage';
 import type { AdminTab } from '@/features/admin/adminCache';
 import {
@@ -60,6 +61,7 @@ import { LandingFooter } from '@/features/landing/components/LandingFooter';
 import { ScaledFrame, ShowcaseSection, Variant } from '@/features/showcase/ShowcaseSection';
 import { ShowcaseAuthProvider, ShowcaseTournamentProvider } from '@/features/showcase/providers';
 import {
+  showcasePublicProfile,
   podComplete,
   showcasePlayers,
   showcaseAdminOverview,
@@ -408,6 +410,7 @@ export function StatisticsSection() {
         'BattleGlyphs · src/features/tournaments/components/BattleGlyphs.tsx',
         'StatisticsLedger · src/features/player/PlayerStatisticsPage.tsx',
         'OrganizerStatisticsLedger · src/features/dashboard/OrganizerStatisticsPage.tsx',
+        'PublicProfileView · src/features/public/PublicProfilePage.tsx',
       ]}
     >
       <Variant label="BattleGlyphs">
@@ -438,6 +441,9 @@ export function StatisticsSection() {
       </Variant>
       <Variant label="StatisticsLedger">
         <StatisticsLedger {...showcasePlayerStatistics} />
+      </Variant>
+      <Variant label="PublicProfileView">
+        <PublicProfileView profile={showcasePublicProfile} />
       </Variant>
     </ShowcaseSection>
   );

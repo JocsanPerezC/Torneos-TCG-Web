@@ -132,3 +132,30 @@
   color: var(--muted-foreground);
   font-size: var(--app-text-sm);
 }
+
+/* Perfil público: interruptor de visibilidad en Perfil. */
+.profile-public .new-tournament-form__switches {
+  margin-top: 0;
+}
+.tournament-rule--public-profile .tournament-rule__copy small {
+  white-space: normal;
+}
+.tournament-rule--public-profile:has(input:checked) {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+.tournament-rule--public-profile:has(input:checked) .tournament-rule__copy > svg {
+  color: var(--accent);
+}
+.profile-public__note {
+  margin: 0.5rem 0 0;
+  color: var(--muted-foreground);
+  font-size: var(--app-text-xs);
+  line-height: 1.5;
+}
+.profile-public__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 0.75rem;
+}

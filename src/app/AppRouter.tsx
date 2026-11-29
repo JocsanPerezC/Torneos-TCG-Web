@@ -71,6 +71,10 @@ const Rounds = lazyNamed(tournaments, 'Rounds');
 const Standings = lazyNamed(tournaments, 'Standings');
 const Settings = lazyNamed(tournaments, 'Settings');
 const PublicView = lazyNamed(() => import('@/features/public/PublicView'), 'PublicView');
+const PublicProfilePage = lazyNamed(
+  () => import('@/features/public/PublicProfilePage'),
+  'PublicProfilePage',
+);
 const AdminRoute = lazyNamed(() => import('@/features/admin/AdminRoute'), 'AdminRoute');
 
 export function AppRouter() {
@@ -219,6 +223,7 @@ export function AppRouter() {
             <Route path="settings" element={<Settings />} />
           </Route>
           <Route path="/t/:slug" element={<PublicView />} />
+          <Route path="/u/:nickname" element={<PublicProfilePage />} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </Suspense>

@@ -93,7 +93,7 @@ export const auth = {
     closeTab: 'Close tab',
     privacy: {
       title: 'Privacy Policy',
-      updated: 'Effective date and last updated: September 22, 2026',
+      updated: 'Effective date: September 22, 2026. Last updated: November 29, 2026',
       intro:
         'This Privacy Policy explains how EDH Tournaments handles personal information when you use the platform. It is an operational description of the current application and is not legal advice.',
       sections: [
@@ -109,6 +109,7 @@ export const auth = {
             'Account information. When you register with email, EDH Tournaments processes your email address and display name. Password authentication is handled by Supabase Auth; the application does not receive or store password hashes.',
             'Google Sign-In information. When you choose Google Sign-In, authentication is provided through Supabase Auth using Google’s basic OpenID Connect identity information. This may include the name and email address supplied by Google. EDH Tournaments uses the information to create or identify your account and display your name. We do not request access to Gmail, Google Drive, contacts, calendars, or other Google data.',
             'Tournament content. Organizers may provide tournament names, formats, player names, rounds, table assignments, scores, kills, standings, and optional tournament information. Public tournaments can make the relevant tournament content available through their public link.',
+            'Public profile. If you have a player account and turn on “Public profile” in your profile, anyone with the /u/your-nickname link can see your nickname, photo, the date you created your account, and your results, decks, and commanders in public tournaments. It is off by default, you can turn it off at any time, and it never shows your email or name.',
             'Technical storage and analytics. The application uses browser local storage for the selected language, local demo data when the hosted backend is not configured, and authentication or session data required by Supabase Auth. In production, Vercel Web Analytics records aggregated, third-party-cookie-free visits, page views, and technical navigation data to understand how the site is used.',
           ],
         },
@@ -255,6 +256,15 @@ export const auth = {
     googlePasswordDescription:
       'You sign in with Google. Your password is managed in your Google Account.',
     deleteTitle: 'Delete account',
+    publicProfileTitle: 'Public profile',
+    publicProfileOffHelp: 'Private: only you see your stats.',
+    publicProfileOnHelp: 'Public: anyone with the link sees your stats.',
+    publicProfileNote:
+      'Shows your nickname, photo, results and commanders in public tournaments. Never your email or name.',
+    publicProfileOn: 'Your profile is now public.',
+    publicProfileOff: 'Your profile is now private.',
+    publicProfileFailed: "Couldn't change your profile visibility. Please try again.",
+    viewPublicProfile: 'View my profile',
     deleteDescription:
       'This action cannot be undone. If you own tournaments, delete them first; transferring them is not available yet.',
     deleteAction: 'Delete account',

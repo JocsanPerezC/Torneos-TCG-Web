@@ -4,6 +4,7 @@ import { standings } from '@/domain/scoring';
 import { tournamentStatistics, winMethodStatistics } from '@/domain/statistics';
 import type { WinMethod } from '@/domain/winMethods';
 import type { AdminOverview, AdminProfile } from '@/data/adminRepository';
+import type { PublicProfile } from '@/data/publicProfileRepository';
 
 // Datos estáticos del muestrario: no se guardan ni salen de esta página.
 
@@ -320,6 +321,24 @@ export const showcasePlayerStatistics: PlayerStatisticsData = {
       kills: 3,
     }),
   ),
+};
+
+/** Perfil público (/u/:apodo) con el mismo historial y el mazo de cada inscripción. */
+const showcaseProfileDecks = [
+  { name: 'Superfriends', url: '', commander: "Atraxa, Praetors' Voice", colors: 'WUBG' },
+  { name: 'Goblins', url: '', commander: 'Krenko, Mob Boss', colors: 'R' },
+  { name: 'Superfriends', url: '', commander: "Atraxa, Praetors' Voice", colors: 'WUBG' },
+];
+export const showcasePublicProfile: PublicProfile = {
+  nickname: 'ana-commander',
+  memberSince: new Date(2026, 7, 2).toISOString(),
+  history: showcasePlayerStatistics.history.map((entry, index) => ({
+    ...entry,
+    deck: showcaseProfileDecks[index],
+  })),
+  recent: showcasePlayerStatistics.recent,
+  winTimes: showcasePlayerStatistics.winTimes ?? { timedWins: 0 },
+  winMethods: showcasePlayerStatistics.winMethods ?? [],
 };
 
 const adminProfile = (

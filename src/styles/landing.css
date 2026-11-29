@@ -494,6 +494,7 @@
 }
 .about-page__back {
   display: inline-flex;
+  justify-self: start;
   align-items: center;
   gap: 0.35rem;
   color: var(--accent);
@@ -506,7 +507,7 @@
   text-underline-offset: 0.2em;
 }
 .about-page h1 {
-  margin: 0.9rem 0 0;
+  margin: 0;
   font-weight: 700;
   font-size: clamp(2rem, 5vw, 3.2rem);
   line-height: 1.05;

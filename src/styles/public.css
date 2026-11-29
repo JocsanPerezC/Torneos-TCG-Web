@@ -27,6 +27,7 @@
   position: relative;
   z-index: 1;
   display: inline-flex;
+  margin-bottom: 0.75rem;
   align-items: center;
   gap: 0.35rem;
   color: var(--foreground);
@@ -50,7 +51,7 @@
 .public-scoreboard__masthead > p {
   position: relative;
   z-index: 1;
-  margin: 1rem 0 0.2rem;
+  margin: 0 0 0.2rem;
   color: var(--accent);
   font-size: var(--app-text-2xs);
   font-weight: 700;
@@ -333,4 +334,52 @@
 .public-scoreboard__skeleton-nav {
   justify-content: flex-start;
   margin-top: 1rem;
+}
+
+/* Perfil público (/u/:apodo): la misma página que la vista pública del torneo. */
+.public-profile__identity {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.9rem 1rem;
+}
+.public-profile__identity > div {
+  min-width: 0;
+  /* Con poco ancho, el botón baja a su propia línea en vez de aplastar el apodo. */
+  flex: 1 1 9rem;
+}
+.public-profile__identity h1 {
+  overflow-wrap: anywhere;
+}
+.public-profile__identity > div > span {
+  display: block;
+  margin-top: 0.45rem;
+  color: var(--ink-soft);
+  font-size: 0.9rem;
+}
+.public-profile__avatar {
+  display: grid;
+  width: 4.5rem;
+  height: 4.5rem;
+  flex: none;
+  place-items: center;
+  overflow: hidden;
+  border: 2px solid var(--foreground);
+  border-radius: 50%;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-size: 1.6rem;
+  font-weight: 700;
+  box-shadow: var(--app-shadow-sm);
+}
+.public-profile__avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.public-profile .battle-ledger,
+.public-profile .player-history {
+  margin-top: 1.25rem;
 }

@@ -285,6 +285,7 @@ export const tournaments = {
     eyebrow: 'INFORMACIÓN DEL TORNEO',
     firstRound: 'Las mesas aparecerán cuando el organizador genere la primera ronda.',
     back: 'Volver a mis torneos',
+    goHome: 'Ir al inicio',
     sections: 'Secciones de la vista pública',
     currentRound: 'Rondas',
     rounds: 'Todas las rondas',

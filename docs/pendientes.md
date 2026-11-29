@@ -24,7 +24,10 @@
 - [x] Reglas informativas del torneo (dentro de «Reglas de la casa»): bracket máximo, proxies, banlist y mulligan, como etiquetas en la página pública.
 - [ ] Tiempo por ronda como regla informativa y aviso del bracket al inscribirse.
 - [ ] Perfil: comandante favorito (prellena la inscripción) y formatos favoritos.
-- [ ] Perfil público compartible por apodo (`/u/:apodo`).
+- [x] Perfil público por apodo (`/u/:apodo`), fase 1: opcional y privado por defecto; estadísticas, historial y comandantes de torneos públicos (ver `docs/decisions/0007-perfil-publico.md`).
+- [ ] Amigos (fase 2): solicitudes por apodo, aceptar o rechazar, lista de amigos, aviso de solicitudes pendientes y visibilidad «solo amigos».
+- [ ] Amigos (fase 3): cara a cara entre amigos, «tus amigos juegan en…» e invitar amigos a un torneo; después, bloquear o reportar.
+- [ ] Perfil público: enlazar el nombre del jugador en la clasificación y la vista pública a su perfil, si es público.
 - [ ] Sistema de rankings: puntos acumulados entre torneos, temporada, top de jugadores y badges.
 - [ ] Validación por campo en Perfil y Completar perfil, con el mismo patrón del registro.
 - [ ] Publicar en Play Store (Capacitor o TWA) y modo sin conexión para el contador.

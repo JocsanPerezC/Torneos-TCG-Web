@@ -46,11 +46,11 @@ export function AboutPage() {
         <LanguageSelector />
       </header>
       <main className="about-page">
+        <Link to="/" className="about-page__back">
+          <ArrowLeft size={16} aria-hidden />
+          {t('landing.about.back')}
+        </Link>
         <section className="about-page__intro" aria-labelledby="about-title">
-          <Link to="/" className="about-page__back">
-            <ArrowLeft size={16} aria-hidden />
-            {t('landing.about.back')}
-          </Link>
           <h1 id="about-title">{t('landing.about.title')}</h1>
           <p className="about-page__lead">{t('landing.about.lead')}</p>
           <div className="about-page__actions">

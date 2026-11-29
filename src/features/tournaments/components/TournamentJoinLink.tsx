@@ -11,16 +11,9 @@ import {
 import { Button } from '@/components/ui/button';
 import { Modal } from '@/components/ui/modal';
 import { errorMessage } from '@/lib/errorMessage';
+import { publicAppUrl } from '@/lib/publicUrl';
 
-function invitationUrl(token: string) {
-  try {
-    const configuredOrigin = import.meta.env.VITE_PUBLIC_APP_URL?.trim();
-    const origin = configuredOrigin ? new URL(configuredOrigin).origin : window.location.origin;
-    return new URL(`/unirse/${token}`, origin).toString();
-  } catch {
-    return new URL(`/unirse/${token}`, window.location.origin).toString();
-  }
-}
+const invitationUrl = (token: string) => publicAppUrl(`/unirse/${token}`);
 
 /** `preview` solo se usa en el muestrario: muestra un enlace de ejemplo sin consultar Supabase. */
 export function TournamentJoinLink({

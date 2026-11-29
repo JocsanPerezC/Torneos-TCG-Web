@@ -96,7 +96,8 @@ export const auth = {
     closeTab: 'Cerrar pestaña',
     privacy: {
       title: 'Política de privacidad',
-      updated: 'Fecha de vigencia y última actualización: 22 de septiembre de 2026',
+      updated:
+        'Fecha de vigencia: 22 de septiembre de 2026. Última actualización: 29 de noviembre de 2026',
       intro:
         'Esta Política de privacidad explica cómo EDH Tournaments maneja la información personal cuando utilizas la plataforma. Es una descripción operativa de la aplicación actual y no constituye asesoría legal.',
       sections: [
@@ -112,6 +113,7 @@ export const auth = {
             'Información de la cuenta. Cuando te registras con correo electrónico, EDH Tournaments procesa tu dirección de correo y nombre para mostrar. Supabase Auth gestiona la autenticación de contraseñas; la aplicación no recibe ni almacena hashes de contraseñas.',
             'Información de inicio de sesión con Google. Si eliges iniciar sesión con Google, Supabase Auth proporciona la autenticación mediante la información básica de identidad de OpenID Connect de Google. Puede incluir el nombre y correo facilitados por Google. EDH Tournaments utiliza esta información para crear o identificar tu cuenta y mostrar tu nombre. No solicitamos acceso a Gmail, Google Drive, contactos, calendarios ni otros datos de Google.',
             'Contenido de torneos. Los organizadores pueden proporcionar nombres de torneos, formatos, nombres de jugadores, rondas, asignaciones de mesa, puntuaciones, eliminaciones, clasificaciones e información opcional. Los torneos públicos pueden mostrar el contenido relevante mediante su enlace público.',
+            'Perfil público. Si tienes una cuenta de jugador y activas «Perfil público» en tu perfil, cualquier persona con el enlace /u/tu-apodo puede ver tu apodo, tu foto, la fecha en que creaste la cuenta y tus resultados, mazos y comandantes en torneos públicos. Está desactivado por defecto, puedes desactivarlo en cualquier momento y nunca muestra tu correo ni tu nombre.',
             'Almacenamiento técnico y analítica. La aplicación utiliza el almacenamiento local del navegador para el idioma elegido, datos locales de demostración cuando el backend alojado no está configurado, y datos de autenticación o sesión necesarios para Supabase Auth. En producción, Vercel Web Analytics registra de forma agregada y sin cookies de terceros las visitas, páginas vistas y datos técnicos de navegación para entender el uso del sitio.',
           ],
         },
@@ -258,6 +260,15 @@ export const auth = {
     googlePasswordDescription:
       'Inicias sesión con Google. Tu contraseña se administra desde tu Cuenta de Google.',
     deleteTitle: 'Eliminar cuenta',
+    publicProfileTitle: 'Perfil público',
+    publicProfileOffHelp: 'Privado: solo tú ves tus estadísticas.',
+    publicProfileOnHelp: 'Público: cualquiera con el enlace ve tus estadísticas.',
+    publicProfileNote:
+      'Muestra tu apodo, tu foto, tus resultados y comandantes en torneos públicos. Nunca tu correo ni tu nombre.',
+    publicProfileOn: 'Tu perfil ahora es público.',
+    publicProfileOff: 'Tu perfil ahora es privado.',
+    publicProfileFailed: 'No se pudo cambiar la visibilidad del perfil. Inténtalo de nuevo.',
+    viewPublicProfile: 'Ver mi perfil',
     deleteDescription:
       'Esta acción no se puede deshacer. Si tienes torneos, primero debes eliminarlos; la transferencia aún no está disponible.',
     deleteAction: 'Eliminar cuenta',
