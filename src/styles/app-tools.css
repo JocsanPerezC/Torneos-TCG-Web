@@ -1145,3 +1145,10 @@
   outline: 2px solid var(--accent);
   outline-offset: 2px;
 }
+
+/* Botón oficial de Google: lo dibuja Google dentro de este contenedor. */
+.google-identity-button {
+  display: flex;
+  min-height: 2.75rem;
+  justify-content: center;
+}

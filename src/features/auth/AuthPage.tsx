@@ -480,6 +480,16 @@ export function Auth({ screen }: { screen: 'login' | 'register' | 'recovery' | '
             <GoogleAuthButton
               requiresConsent={register}
               consentAccepted={legalAccepted}
+              captchaToken={captchaToken}
+              onCaptchaRequired={
+                turnstileSiteKey
+                  ? () => showErrors({ ...errors, form: 'app.auth.errors.captchaRequired' })
+                  : undefined
+              }
+              onCaptchaUsed={() => {
+                setCaptchaToken('');
+                captchaRef.current?.reset();
+              }}
               redirectPath={returnPath}
               onConsentRequired={() =>
                 showErrors({ ...errors, legalConsent: 'app.auth.legalConsentRequired' })

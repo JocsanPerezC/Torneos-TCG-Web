@@ -12,6 +12,7 @@ Están en [.env.example](../.env.example). Todas son públicas y terminan en el 
 | `VITE_SUPABASE_ANON_KEY`  | Clave anónima pública.                                                 |
 | `VITE_PUBLIC_APP_URL`     | Base de los enlaces compartidos: invitaciones, QR y perfiles públicos. |
 | `VITE_TURNSTILE_SITE_KEY` | Clave pública opcional de Cloudflare Turnstile.                        |
+| `VITE_GOOGLE_CLIENT_ID`   | Client ID web de Google para el botón oficial (opcional, ver abajo).   |
 
 En producción, `VITE_PUBLIC_APP_URL` debe tener el dominio (por ejemplo `https://edh-tournaments.vercel.app`) o quedar vacía, para usar la dirección desde la que se abre la app. Si dice `http://localhost:5173`, las invitaciones y los perfiles compartidos apuntan a localhost. Para probar invitaciones desde un celular en la misma red, usa la dirección `Network` que muestra Vite.
 
@@ -45,6 +46,17 @@ Sin las variables de Supabase, la app arranca en modo demo con `localStorage` y 
    set role = 'super_admin'
    where id = 'UUID-DEL-USUARIO';
    ```
+
+### Inicio de sesión con Google sin el dominio de Supabase
+
+Con `VITE_GOOGLE_CLIENT_ID`, «Continuar con Google» usa el botón oficial de Google: la sesión se abre en la propia página con `signInWithIdToken` y Google no muestra `TU-PROYECTO.supabase.co`. Sin la variable, se usa la redirección por Supabase de siempre. Ver [ADR 0008](decisions/0008-google-sin-dominio-de-supabase.md).
+
+1. En **Google Cloud > APIs y servicios > Credenciales**, abrir el cliente OAuth web que ya usa Supabase y, en **Orígenes autorizados de JavaScript**, agregar `http://localhost`, `http://localhost:5173` y el dominio de producción (por ejemplo `https://edh-tournaments.vercel.app`).
+2. En **Google Cloud > Pantalla de consentimiento de OAuth (Branding)**, poner el nombre «EDH Tournaments» y, si se quiere, el logo.
+3. En Supabase, **Authentication > Sign In / Providers > Google**, agregar el mismo Client ID en **Client IDs** (autorizados) si no está.
+4. Poner el Client ID en `VITE_GOOGLE_CLIENT_ID` (en `.env.local` y en Vercel) y volver a desplegar.
+
+`vercel.json` ya permite los scripts y marcos de `accounts.google.com/gsi` y envía el origen como referrer (`strict-origin-when-cross-origin`), que el botón necesita.
 
 ### Seguridad en producción
 

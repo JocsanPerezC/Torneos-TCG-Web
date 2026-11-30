@@ -1,10 +1,12 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { loadSupabase } from '@/lib/supabase';
 import { Button } from '@/components/ui/button';
 import { showToast } from '@/components/ui/toast';
 import { currentLegalConsent, legalConsentStorageKey } from '@/lib/legal';
 import { saveInvitationReturnPath } from '@/lib/invitationReturnPath';
+import { createNonce, googleClientId, loadGoogleIdentity } from '@/lib/googleIdentity';
 
 function GoogleIcon() {
   return (
@@ -29,23 +31,101 @@ function GoogleIcon() {
   );
 }
 
+/**
+ * Botón oficial de Google: el inicio de sesión ocurre en esta página y Supabase recibe el token,
+ * así que Google no muestra el dominio del proyecto de Supabase.
+ */
+function GoogleIdentityButton({
+  text,
+  onCredential,
+  onUnavailable,
+}: {
+  text: 'signin_with' | 'continue_with';
+  onCredential: (token: string, nonce: string) => void;
+  /** Si el script de Google no carga, el padre vuelve al botón de redirección. */
+  onUnavailable: () => void;
+}) {
+  const container = useRef<HTMLDivElement>(null);
+  const { i18n } = useTranslation();
+  const callback = useRef(onCredential);
+  const unavailable = useRef(onUnavailable);
+  useEffect(() => {
+    callback.current = onCredential;
+    unavailable.current = onUnavailable;
+  });
+  // Cada nonce sirve para un solo intento: después de usarlo se vuelve a preparar el botón.
+  const [attempt, setAttempt] = useState(0);
+
+  useEffect(() => {
+    let active = true;
+    void Promise.all([loadGoogleIdentity(), createNonce()])
+      .then(([google, nonce]) => {
+        const parent = container.current;
+        if (!active || !parent || !googleClientId) return;
+        google.initialize({
+          client_id: googleClientId,
+          nonce: nonce.hashed,
+          use_fedcm_for_button: true,
+          callback: ({ credential }) => {
+            callback.current(credential, nonce.raw);
+            setAttempt((value) => value + 1);
+          },
+        });
+        parent.replaceChildren();
+        google.renderButton(parent, {
+          theme: 'outline',
+          size: 'large',
+          shape: 'pill',
+          text,
+          width: Math.min(400, Math.max(200, Math.round(parent.clientWidth))),
+          locale: i18n.language,
+        });
+      })
+      .catch(() => {
+        if (active) unavailable.current();
+      });
+    return () => {
+      active = false;
+    };
+  }, [attempt, text, i18n.language]);
+
+  return <div ref={container} className="google-identity-button" />;
+}
+
 export function GoogleAuthButton({
   requiresConsent = false,
   consentAccepted = false,
   onConsentRequired,
+  captchaToken,
+  onCaptchaRequired,
+  onCaptchaUsed,
   redirectPath = '/dashboard',
 }: {
   requiresConsent?: boolean;
   consentAccepted?: boolean;
   onConsentRequired?: () => void;
+  /** Con Turnstile activo en Supabase, el inicio con token también exige el captcha. */
+  captchaToken?: string;
+  onCaptchaRequired?: () => void;
+  onCaptchaUsed?: () => void;
   redirectPath?: string;
 }) {
   const [busy, setBusy] = useState(false);
+  const [identityFailed, setIdentityFailed] = useState(false);
   const { t } = useTranslation();
+  const navigate = useNavigate();
+  const captchaRequired = onCaptchaRequired !== undefined;
+  // El botón de Google abre su ventana al tocarlo: solo aparece cuando ya no falta nada.
+  const ready =
+    (!requiresConsent || consentAccepted) && (!captchaRequired || Boolean(captchaToken));
 
   async function signInWithGoogle() {
     if (requiresConsent && !consentAccepted) {
       onConsentRequired?.();
+      return;
+    }
+    if (googleClientId && !identityFailed && captchaRequired && !captchaToken) {
+      onCaptchaRequired?.();
       return;
     }
     const supabase = await loadSupabase().catch(() => null);
@@ -73,6 +153,33 @@ export function GoogleAuthButton({
     }
   }
 
+  async function signInWithToken(token: string, nonce: string) {
+    const supabase = await loadSupabase().catch(() => null);
+    if (!supabase) {
+      showToast(t('app.auth.googleUnavailable'), true);
+      return;
+    }
+    setBusy(true);
+    try {
+      // La sesión se abre aquí mismo; AuthContext anota el consentimiento al recibirla.
+      if (requiresConsent)
+        sessionStorage.setItem(legalConsentStorageKey, JSON.stringify(currentLegalConsent));
+      const { error } = await supabase.auth.signInWithIdToken({
+        provider: 'google',
+        token,
+        nonce,
+        options: captchaToken ? { captchaToken } : undefined,
+      });
+      if (error) throw error;
+      navigate(redirectPath, { replace: true });
+    } catch (error) {
+      showToast(error instanceof Error ? error.message : t('app.auth.googleFailed'), true);
+      onCaptchaUsed?.();
+      setBusy(false);
+    }
+  }
+
+  const useGoogleButton = Boolean(googleClientId) && !identityFailed && ready;
   return (
     <div className="mt-5">
       <div className="relative my-5">
@@ -85,20 +192,35 @@ export function GoogleAuthButton({
           </span>
         </div>
       </div>
-      <Button
-        type="button"
-        variant="outline"
-        className="w-full gap-2"
-        disabled={busy}
-        onClick={() => void signInWithGoogle()}
-      >
-        <GoogleIcon />
-        {busy
-          ? t('app.auth.redirectingGoogle')
-          : requiresConsent
-            ? t('app.auth.continueGoogle')
-            : t('app.auth.signInGoogle')}
-      </Button>
+      {useGoogleButton ? (
+        <>
+          <GoogleIdentityButton
+            text={requiresConsent ? 'continue_with' : 'signin_with'}
+            onCredential={(token, nonce) => void signInWithToken(token, nonce)}
+            onUnavailable={() => setIdentityFailed(true)}
+          />
+          {busy && (
+            <p className="mt-2 text-center text-xs text-muted-foreground" role="status">
+              {t('app.auth.processing')}
+            </p>
+          )}
+        </>
+      ) : (
+        <Button
+          type="button"
+          variant="outline"
+          className="w-full gap-2"
+          disabled={busy}
+          onClick={() => void signInWithGoogle()}
+        >
+          <GoogleIcon />
+          {busy
+            ? t('app.auth.redirectingGoogle')
+            : requiresConsent
+              ? t('app.auth.continueGoogle')
+              : t('app.auth.signInGoogle')}
+        </Button>
+      )}
     </div>
   );
 }
