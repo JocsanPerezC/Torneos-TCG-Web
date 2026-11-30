@@ -104,6 +104,11 @@ export function PodCard({
   const savedFeedbackTimer = useRef<number | undefined>(undefined);
   const duration = podDuration({ startedAt: roundStartedAt }, pod);
   const savedTime = duration !== undefined ? formatDuration(duration) : '';
+  const winnersWithoutPoints = pod.playerIds
+    .filter(
+      (playerId) => entries[playerId]?.outcome === 'win' && !Number(entries[playerId]?.points || 0),
+    )
+    .map((playerId) => names[playerId]);
   const outcomes = Object.fromEntries(
     pod.playerIds.map((playerId) => [playerId, entries[playerId]?.outcome]),
   );
@@ -449,6 +454,14 @@ export function PodCard({
           )}
           {winMethods.length > 0 && winners.length > 1 && (
             <p className="pod-form__note">{i18n.t('app.winMethods.oneWinnerOnly')}</p>
+          )}
+          {/* Los puntos se escriben a mano: un aviso, sin bloquear, si alguien ganó con 0. */}
+          {winnersWithoutPoints.length > 0 && (
+            <p className="pod-form__note" role="status">
+              {i18n.t('app.tournament.winWithoutPoints', {
+                names: winnersWithoutPoints.join(', '),
+              })}
+            </p>
           )}
           {remoteState === 'failed' && (
             <div className="app-inline-error pod-form__failed" role="alert">

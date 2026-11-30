@@ -32,8 +32,13 @@ export function StandingsPodium({
             {row.points} <small>{i18n.t('app.common.points')}</small>
           </b>
           <em>
-            {tracksKills && `${row.kills} ☠ · `}
-            {row.winRate.toFixed(1)}%
+            {tracksKills && (
+              <>
+                {i18n.t('app.tournament.podiumKills', { count: row.kills })}
+                {' · '}
+              </>
+            )}
+            {i18n.t('app.tournament.podiumWinRate', { rate: Math.round(row.winRate) })}
           </em>
         </li>
       ))}

@@ -97,7 +97,7 @@ export const common = {
     joinTournament: 'Unirse a torneo',
     joinTournamentShort: 'Unirse',
     myStatistics: 'Mis estadísticas',
-    myStatisticsShort: 'Stats',
+    myStatisticsShort: 'Estadísticas',
     counter: 'Contador',
     decks: 'Mis mazos',
     profile: 'Perfil',

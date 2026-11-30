@@ -968,3 +968,46 @@
 .tournament-ticket::after {
   pointer-events: none;
 }
+
+/* Panel del jugador: un torneo en curso por tarjeta, con su mesa y su posición. */
+.player-dashboard .dashboard-focus + .dashboard-focus {
+  margin-top: 1rem;
+}
+.player-dashboard .dashboard-focus__status {
+  margin-top: 0.8rem;
+}
+.dashboard-focus__spot {
+  display: grid;
+  gap: 0.5rem;
+  margin-top: 0.9rem;
+}
+.dashboard-focus .dashboard-focus__spot p {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+  margin: 0;
+  color: var(--foreground);
+  font-size: var(--app-text-md);
+  font-weight: 500;
+  letter-spacing: 0;
+  text-transform: none;
+}
+.dashboard-focus__spot svg {
+  flex: none;
+  width: 1.05rem;
+  height: 1.05rem;
+  margin-top: 0.15rem;
+  color: var(--accent);
+}
+.dashboard-focus__spot small {
+  display: block;
+  color: var(--ink-soft);
+  font-size: var(--app-text-sm);
+}
+.player-dashboard__error {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}

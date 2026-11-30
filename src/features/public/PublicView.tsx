@@ -1,10 +1,11 @@
-import { PlayerDeckTag } from '@/components/decks/PlayerDeckTag';
 import { Link, useParams, useSearchParams } from 'react-router-dom';
 import { useEffect, useState } from 'react';
 import { useAuth } from '@/state/AuthContext';
 import { loadPublicTournament } from '@/data/tournamentRepository';
+import { loadPlayerTournaments } from '@/data/playerRepository';
+import { findParticipant, tournamentWinners } from '@/domain/playerSpot';
 import type { Tournament } from '@/domain/types';
-import { ArrowLeft } from 'lucide-react';
+import { ArrowLeft, Hourglass, Info, SearchX } from 'lucide-react';
 import { tournamentStatistics, winMethodStatistics } from '@/domain/statistics';
 import { standings } from '@/domain/scoring';
 import { formatDuration, podDuration } from '@/domain/timing';
@@ -15,6 +16,7 @@ import { outcomeLabel } from '@/components/tournament/outcomeLabel';
 import { Avatar } from '@/components/ui/Avatar';
 import { Skeleton, SkeletonRegion } from '@/components/feedback/Skeleton';
 import { StandingsPodium } from '@/components/tournament/StandingsPodium';
+import { StandingsTable } from '@/components/tournament/StandingsTable';
 import { WinMethodTag } from '@/components/tournament/WinMethodField';
 import { TournamentRuleTags } from '@/components/tournament/TournamentRuleTags';
 import i18n from '@/i18n';
@@ -22,9 +24,11 @@ import i18n from '@/i18n';
 export function PublicView() {
   const { slug } = useParams();
   const [searchParams] = useSearchParams();
-  const { user } = useAuth();
+  const { user, isPlayer } = useAuth();
   const [tournament, setTournament] = useState<Tournament>();
   const [loading, setLoading] = useState(true);
+  // Nombre con el que el jugador con sesión está inscrito, para marcar su fila y su mesa.
+  const [youName, setYouName] = useState<string>();
   useEffect(() => {
     let active = true;
     void loadPublicTournament(slug ?? '')
@@ -38,13 +42,31 @@ export function PublicView() {
       active = false;
     };
   }, [slug]);
+  const tournamentId = tournament?.id;
+  useEffect(() => {
+    if (!user || !isPlayer || !tournamentId) return;
+    let active = true;
+    void loadPlayerTournaments()
+      .then((items) => {
+        if (active) setYouName(items.find((item) => item.id === tournamentId)?.participantName);
+      })
+      .catch(() => undefined);
+    return () => {
+      active = false;
+    };
+  }, [user, isPlayer, tournamentId]);
   if (loading) return <PublicViewSkeleton />;
   if (!tournament)
     return (
       <main className="public-scoreboard public-scoreboard--status">
         <div className="app-empty-state">
-          <span aria-hidden>?</span>
+          <span aria-hidden>
+            <SearchX />
+          </span>
           <p>{i18n.t('app.public.unavailable')}</p>
+          <Link to={user ? '/dashboard' : '/'} className="app-button app-button--secondary">
+            {i18n.t(user ? 'app.public.back' : 'app.public.goHome')}
+          </Link>
         </div>
       </main>
     );
@@ -52,7 +74,16 @@ export function PublicView() {
     tournament.rounds.find((item) => item.id === searchParams.get('round')) ??
     tournament.rounds.at(-1);
   const viewParam = searchParams.get('view');
-  const view = viewParam === 'podium' || viewParam === 'statistics' ? viewParam : 'round';
+  // `podium` es el nombre anterior de la clasificación: los enlaces viejos siguen funcionando.
+  // Sin vista elegida, un torneo terminado abre en la clasificación.
+  const view =
+    viewParam === 'standings' || viewParam === 'podium'
+      ? 'standings'
+      : viewParam === 'statistics' || viewParam === 'round'
+        ? viewParam
+        : tournament.status === 'finalizado'
+          ? 'standings'
+          : 'round';
   const publicPath = (targetView: typeof view, roundId = round?.id) => {
     const params = new URLSearchParams({ view: targetView });
     if (roundId) params.set('round', roundId);
@@ -65,6 +96,22 @@ export function PublicView() {
   const rows = standings(tournament);
   const tracksKills = tournament.tracksKills !== false;
   const tracksFirstBlood = tournament.tracksFirstBlood === true;
+  const youId = youName ? findParticipant(tournament, youName)?.id : undefined;
+  const winners = tournamentWinners(tournament);
+  const status =
+    tournament.status === 'finalizado'
+      ? winners.length
+        ? i18n.t('app.public.finishedWinner', {
+            count: winners.length,
+            names: new Intl.ListFormat(i18n.language, { type: 'conjunction' }).format(winners),
+          })
+        : i18n.t('app.public.finished')
+      : tournament.rounds.length
+        ? i18n.t('app.public.inProgress', {
+            round: tournament.rounds.length,
+            total: tournament.plannedRounds,
+          })
+        : i18n.t('app.public.notStarted');
   return (
     <main className="public-scoreboard">
       <div className="public-scoreboard__wrap">
@@ -74,14 +121,15 @@ export function PublicView() {
           {i18n.t(user ? 'app.public.back' : 'app.public.goHome')}
         </Link>
         <header className="public-scoreboard__masthead">
-          <p>{i18n.t('app.public.eyebrow')}</p>
           <h1>{tournament.name}</h1>
-          <span>{tournament.format}</span>
+          <span>
+            {tournament.format} · <strong>{status}</strong>
+          </span>
           <TournamentRuleTags tournament={tournament} />
         </header>
         {tournament.information && (
           <section className="public-scoreboard__notice">
-            <span aria-hidden>⌁</span>
+            <Info aria-hidden />
             <div>
               <h2>{i18n.t('app.tournament.information')}</h2>
               <p>{tournament.information}</p>
@@ -92,7 +140,7 @@ export function PublicView() {
           {(
             [
               ['round', i18n.t('app.public.currentRound')],
-              ['podium', i18n.t('app.public.podium')],
+              ['standings', i18n.t('app.public.standings')],
               ['statistics', i18n.t('app.public.statistics')],
             ] as const
           ).map(([targetView, label]) => (
@@ -153,7 +201,12 @@ export function PublicView() {
                               src={avatars[playerId]}
                               className="public-table__avatar"
                             />
-                            <strong>{names[playerId]}</strong>
+                            <strong>
+                              {names[playerId]}
+                              {playerId === youId && (
+                                <span className="you-tag">{i18n.t('app.tournament.you')}</span>
+                              )}
+                            </strong>
                             {result ? (
                               <>
                                 <b>
@@ -192,78 +245,33 @@ export function PublicView() {
             </section>
           ) : (
             <section className="app-empty-state">
-              <span aria-hidden>♙</span>
+              <span aria-hidden>
+                <Hourglass />
+              </span>
               <p>{i18n.t('app.public.firstRound')}</p>
             </section>
           ))}
-        {view === 'podium' && rows.length > 0 && (
-          <section className="public-podium" aria-labelledby="public-podium-title">
-            <h2 id="public-podium-title">{i18n.t('app.public.podium')}</h2>
-            <StandingsPodium rows={rows} tracksKills={tracksKills} />
-            <div className="standings-table public-podium__standings">
-              <table>
-                <thead>
-                  <tr>
-                    <th>#</th>
-                    <th>{i18n.t('app.common.name')}</th>
-                    <th>{i18n.t('app.common.points')}</th>
-                    <th>{i18n.t('app.common.wins')}</th>
-                    <th>{i18n.t('app.common.losses')}</th>
-                    <th>{i18n.t('app.common.draws')}</th>
-                    <th>{i18n.t('app.common.winRate')}</th>
-                    {tracksKills && <th>{i18n.t('app.common.kills')}</th>}
-                    {tracksFirstBlood && <th>{i18n.t('app.common.firstBlood')}</th>}
-                    <th>{i18n.t('app.tournament.opponentStrength')}</th>
-                    <th title={i18n.t('app.tournament.averageWinTimeHelp')}>
-                      {i18n.t('app.tournament.averageWinTime')}
-                    </th>
-                    <th>{i18n.t('app.tournament.rounds')}</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {rows.map((row) => (
-                    <tr
-                      className={row.rank <= 3 ? `is-podium is-podium--${row.rank}` : ''}
-                      key={row.player.id}
-                    >
-                      <td>{row.rank}</td>
-                      <td>
-                        <Avatar
-                          name={row.player.name}
-                          src={row.player.avatarUrl}
-                          className="standings-table__avatar"
-                        />
-                        <span className="player-name-stack">
-                          <span>
-                            {row.player.name}
-                            {!row.player.active && <small>{i18n.t('app.common.withdrawn')}</small>}
-                          </span>
-                          <PlayerDeckTag deck={row.player.deck} />
-                        </span>
-                      </td>
-                      <td>
-                        <strong>{row.points}</strong>
-                      </td>
-                      <td>{row.wins}</td>
-                      <td>{row.losses}</td>
-                      <td>{row.draws}</td>
-                      <td>{row.winRate.toFixed(1)}%</td>
-                      {tracksKills && <td>{row.kills}</td>}
-                      {tracksFirstBlood && <td>{row.firstBloods}</td>}
-                      <td>{row.opponentStrength.toFixed(1)}</td>
-                      <td>
-                        {row.averageWinTime !== undefined
-                          ? formatDuration(row.averageWinTime)
-                          : '—'}
-                      </td>
-                      <td>{row.roundsPlayed}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          </section>
-        )}
+        {view === 'standings' &&
+          (rows.length > 0 ? (
+            <section className="public-podium" aria-labelledby="public-standings-title">
+              <h2 id="public-standings-title">{i18n.t('app.public.standings')}</h2>
+              <StandingsPodium rows={rows} tracksKills={tracksKills} />
+              <StandingsTable
+                rows={rows}
+                tracksKills={tracksKills}
+                tracksFirstBlood={tracksFirstBlood}
+                youId={youId}
+                className="public-podium__standings"
+              />
+            </section>
+          ) : (
+            <section className="app-empty-state">
+              <span aria-hidden>
+                <Hourglass />
+              </span>
+              <p>{i18n.t('app.public.firstRound')}</p>
+            </section>
+          ))}
         {view === 'statistics' && (
           <section className="public-scoreboard__statistics">
             <BattleLedger

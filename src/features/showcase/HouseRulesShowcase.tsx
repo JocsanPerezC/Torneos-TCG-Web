@@ -92,7 +92,6 @@ export function HouseRulesSection() {
         </div>
         <Variant label={t('app.showcase.tournamentRulesPreview')}>
           <header className="public-scoreboard__masthead">
-            <p>{t('app.public.eyebrow')}</p>
             <h1>{showcaseTournament.name}</h1>
             <span>{showcaseTournament.format}</span>
             <TournamentRuleTags tournament={rules} />

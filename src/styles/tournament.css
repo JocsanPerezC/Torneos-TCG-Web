@@ -759,32 +759,20 @@
   align-items: center;
   gap: 0.28rem;
 }
-.standings-table th .app-help--static {
-  width: 0.9rem;
-  height: 0.9rem;
-  flex: none;
-  margin-left: 0;
-}
-.standings-table th .app-help--static svg {
-  width: 0.62rem;
-  height: 0.62rem;
-}
 .standings-table td {
   padding: 0.6rem;
   border-top: 1px solid var(--border);
 }
 .standings-table td:first-child {
-  color: var(--accent);
+  color: var(--foreground);
   font-weight: 700;
+  font-variant-numeric: tabular-nums;
 }
 .standings-table tr:hover {
   background: #fff9e9;
 }
 .standings-table tr.is-podium {
   background: #fffdf3;
-}
-.standings-table tr.is-podium--1 td:first-child {
-  color: var(--red);
 }
 @keyframes standings-row-moved {
   from {
@@ -814,6 +802,150 @@
   color: var(--muted-foreground);
   font-size: var(--app-text-2xs);
   font-weight: 500;
+}
+.standings-table td {
+  font-variant-numeric: tabular-nums;
+}
+/* La fila del jugador con sesión. */
+.standings-table tr.is-you,
+.standings-table tr.is-you:hover {
+  background: var(--accent-soft);
+}
+.you-tag {
+  display: inline-block;
+  margin-left: 0.4rem;
+  border-radius: var(--app-radius-pill);
+  padding: 0.05rem 0.45rem;
+  background: var(--accent);
+  color: #fff;
+  font-size: var(--app-text-2xs);
+  font-weight: 700;
+  vertical-align: 0.1em;
+}
+/* Ayuda de columna: se abre tocando o con el teclado. */
+.column-help {
+  position: relative;
+  display: inline-flex;
+}
+.standings-table th .column-help__button svg {
+  width: 0.62rem;
+  height: 0.62rem;
+}
+.standings-table th .column-help__button {
+  width: 1.1rem;
+  height: 1.1rem;
+  margin-left: 0;
+  padding: 0;
+  background: transparent;
+  cursor: pointer;
+}
+.standings-table th .column-help__button:hover,
+.standings-table th .column-help__button[aria-expanded='true'] {
+  background: var(--accent-soft);
+}
+.standings-table th .column-help__button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+.column-help__popover {
+  position: absolute;
+  top: calc(100% + 0.4rem);
+  right: -0.5rem;
+  z-index: 5;
+  width: 15rem;
+  border: 1.5px solid var(--foreground);
+  border-radius: 0.6rem 0.3rem 0.6rem 0.3rem;
+  padding: 0.6rem 0.7rem;
+  background: var(--paper);
+  box-shadow: var(--app-shadow-sm);
+  color: var(--foreground);
+  font-size: var(--app-text-xs);
+  font-weight: 500;
+  line-height: 1.4;
+  text-align: left;
+  text-transform: none;
+  white-space: normal;
+}
+/* El récord bajo el nombre y el botón de detalle son solo para celular. */
+.standings-table__record,
+.standings-table__toggle,
+.standings-table__more {
+  display: none;
+}
+.standings-table__toggle button {
+  display: grid;
+  width: 2.25rem;
+  height: 2.25rem;
+  place-items: center;
+  border: 0;
+  border-radius: 0.6rem;
+  background: transparent;
+  color: var(--ink-soft);
+  cursor: pointer;
+}
+.standings-table__toggle button:hover {
+  background: var(--secondary);
+}
+.standings-table__toggle button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+.standings-table__toggle svg {
+  width: 1.1rem;
+  height: 1.1rem;
+  transition: transform 160ms ease-out;
+}
+.standings-table__toggle button[aria-expanded='true'] svg {
+  transform: rotate(180deg);
+}
+@media (max-width: 640px) {
+  .standings-table table {
+    min-width: 0;
+  }
+  .standings-table .standings-table__extra {
+    display: none;
+  }
+  .standings-table__toggle {
+    display: table-cell;
+    width: 2.75rem;
+    padding: 0.25rem;
+  }
+  .standings-table__more {
+    display: table-row;
+  }
+  .standings-table td:nth-child(2) {
+    white-space: normal;
+  }
+  .standings-table__record {
+    display: block;
+    margin-top: 0.1rem;
+    color: var(--ink-soft);
+    font-size: var(--app-text-2xs);
+    font-weight: 600;
+  }
+  .standings-table__more td {
+    border-top: 0;
+    padding: 0 0.6rem 0.75rem;
+  }
+  .standings-table__more dl {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.45rem 0.75rem;
+    margin: 0;
+    border-radius: var(--app-radius-md);
+    padding: 0.65rem 0.75rem;
+    background: var(--secondary);
+  }
+  .standings-table__more dt {
+    color: var(--ink-soft);
+    font-size: var(--app-text-2xs);
+    font-weight: 700;
+    text-transform: uppercase;
+  }
+  .standings-table__more dd {
+    margin: 0;
+    font-weight: 700;
+  }
 }
 
 .settings-desk {
@@ -1493,12 +1625,6 @@
 .app-help:hover {
   background: var(--accent-soft);
   transform: translateY(-1px);
-}
-.app-help--static {
-  cursor: help;
-}
-.app-help--static:hover {
-  transform: none;
 }
 .app-help:focus-visible,
 .app-icon-button:focus-visible {
