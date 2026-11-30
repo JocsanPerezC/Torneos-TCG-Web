@@ -767,14 +767,13 @@
   align-items: center;
   gap: 0.55rem;
   padding: 0.3rem 0.55rem 0.3rem 0.3rem;
-  border: 1.5px dashed var(--border);
   border-radius: 0.8rem;
-  background: rgba(255, 255, 255, 0.75);
+  background: var(--secondary);
   font-size: 0.9rem;
 }
+/* El primero de la mesa resalta con un fondo más claro, no con un marco. */
 .battle-table__seats li:first-child {
-  border: 1.5px solid var(--foreground);
-  background: var(--card);
+  background: var(--highlight);
 }
 .battle-table__seats .battle-holder {
   width: 1.9rem;
@@ -813,9 +812,8 @@
   display: grid;
   gap: 0.15rem;
   padding: 0.55rem 0.75rem;
-  border: 1.5px solid var(--border);
   border-radius: 0.8rem;
-  background: var(--card);
+  background: var(--secondary);
 }
 .battle-unsettled strong {
   font-size: var(--app-text-md);

@@ -25,9 +25,6 @@ export const tournaments = {
     },
     playersAndRounds: '{{players}} players · {{rounds}} rounds',
     createdOn: 'Created {{date}}',
-    deleteTitle: 'Delete tournament',
-    deleteDescription:
-      'You will delete “{{name}}” and all of its rounds, tables, and results. This cannot be undone.',
   },
   createTournament: {
     repeating: 'We copied the settings from “{{name}}”. Give the new tournament a name.',
@@ -144,6 +141,11 @@ export const tournaments = {
     settingsSize: 'Size and rounds',
     settingsFinish: 'Tournament close',
     settingsFinishHelp: 'Finish only when there are no pending rounds.',
+    settingsDeleteHelp:
+      'Deletes the tournament with its rounds, tables, and results. This cannot be undone.',
+    deleteTitle: 'Delete tournament',
+    deleteDescription:
+      'You will delete “{{name}}” and all of its rounds, tables, and results. This cannot be undone.',
     saveChanges: 'Save changes',
     plannedRounds: 'Planned rounds',
     maxTablesPerRound: 'Maximum tables per round',
@@ -161,6 +163,9 @@ export const tournaments = {
     tableTimeHelp:
       'Minutes:seconds since the round started (for example 42:15). Leave it empty to record it automatically.',
     tableTimeInvalid: 'Use minutes:seconds, for example 42:15, or leave it empty.',
+    tableTimeFormat: 'mm:ss',
+    saveTable: 'Save table',
+    tableTimeEdit: 'Type the table time',
     firstBloodFor: 'Mark first blood for {{player}}',
     quickWinner: 'Who won the table?',
     quickWinnerHelp: 'Everyone else gets a loss. Fix any player below if needed.',

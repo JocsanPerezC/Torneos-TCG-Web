@@ -1,6 +1,6 @@
 import { formatDuration, parseDuration, podDuration } from '@/domain/timing';
 import { useContext, useEffect, useRef, useState, type FormEvent } from 'react';
-import { Check, Droplets, LoaderCircle, Pencil, RotateCcw } from 'lucide-react';
+import { Check, Droplets, LoaderCircle, Pencil, RotateCcw, Timer } from 'lucide-react';
 import { TournamentContext } from '@/state/TournamentContext';
 import type { Pod, ResultOutcome } from '@/domain/types';
 import { isWinMethod, type WinMethod } from '@/domain/winMethods';
@@ -91,6 +91,7 @@ export function PodCard({
   );
   const [errors, setErrors] = useState<Record<string, PodEntryErrors>>({});
   const [timeError, setTimeError] = useState(false);
+  const [editingTime, setEditingTime] = useState(false);
   const [collapsed, setCollapsed] = useState(editable && done);
   const [awaitingConfirm, setAwaitingConfirm] = useState(false);
   const [savedFeedback, setSavedFeedback] = useState(false);
@@ -102,6 +103,7 @@ export function PodCard({
   const formRef = useRef<HTMLFormElement>(null);
   const savedFeedbackTimer = useRef<number | undefined>(undefined);
   const duration = podDuration({ startedAt: roundStartedAt }, pod);
+  const savedTime = duration !== undefined ? formatDuration(duration) : '';
   const outcomes = Object.fromEntries(
     pod.playerIds.map((playerId) => [playerId, entries[playerId]?.outcome]),
   );
@@ -174,6 +176,7 @@ export function PodCard({
       );
       return;
     }
+    setEditingTime(false);
     const winMethod = form.get('winMethod');
     const next: Pod = {
       ...pod,
@@ -447,39 +450,6 @@ export function PodCard({
           {winMethods.length > 0 && winners.length > 1 && (
             <p className="pod-form__note">{i18n.t('app.winMethods.oneWinnerOnly')}</p>
           )}
-          {roundStartedAt && (
-            <div>
-              <label className="block text-sm font-medium">
-                {i18n.t('app.tournament.tableTime')}
-                <input
-                  name="tableTime"
-                  inputMode="numeric"
-                  autoComplete="off"
-                  defaultValue={duration !== undefined ? formatDuration(duration) : ''}
-                  placeholder={i18n.t('app.tournament.tableTimeAuto')}
-                  aria-invalid={timeError}
-                  aria-describedby={[
-                    timeHelpId ?? `table-time-help-${pod.id}`,
-                    timeError ? `table-time-error-${pod.id}` : '',
-                  ]
-                    .filter(Boolean)
-                    .join(' ')}
-                  onInput={() => setTimeError(false)}
-                  className={`${field} mt-2 py-2`}
-                />
-              </label>
-              {!timeHelpId && (
-                <p id={`table-time-help-${pod.id}`} className="mt-1 text-xs text-muted-foreground">
-                  {i18n.t('app.tournament.tableTimeHelp')}
-                </p>
-              )}
-              {timeError && (
-                <p id={`table-time-error-${pod.id}`} className="app-field-error">
-                  {i18n.t('app.tournament.tableTimeInvalid')}
-                </p>
-              )}
-            </div>
-          )}
           {remoteState === 'failed' && (
             <div className="app-inline-error pod-form__failed" role="alert">
               <span>{i18n.t('app.tournament.saveStatus.failed')}</span>
@@ -499,16 +469,81 @@ export function PodCard({
               {i18n.t('app.tournament.entryErrorsSummary')}
             </p>
           )}
-          <Button disabled={readOnly || remoteState === 'saving'} className={primary}>
-            {remoteState === 'saving' ? (
-              <>
-                <LoaderCircle size={16} className="action-feedback-button__loader" aria-hidden />
-                {i18n.t('app.tournament.saveStatus.saving')}
-              </>
-            ) : (
-              i18n.t('app.common.save')
-            )}
-          </Button>
+          <div className="pod-form__footer">
+            {/* El tiempo casi siempre se anota solo: es una línea a la izquierda de Guardar mesa y
+                el campo aparece solo si el organizador quiere escribirlo. */}
+            {roundStartedAt &&
+              (editingTime || timeError ? (
+                <div className="pod-clock">
+                  <label htmlFor={`table-time-${pod.id}`}>
+                    <Timer size={15} aria-hidden />
+                    {i18n.t('app.tournament.tableTime')}
+                  </label>
+                  <input
+                    id={`table-time-${pod.id}`}
+                    name="tableTime"
+                    inputMode="numeric"
+                    autoComplete="off"
+                    autoFocus={editingTime}
+                    defaultValue={savedTime}
+                    placeholder={i18n.t('app.tournament.tableTimeFormat')}
+                    aria-invalid={timeError}
+                    aria-describedby={[
+                      timeHelpId ?? `table-time-help-${pod.id}`,
+                      timeError ? `table-time-error-${pod.id}` : '',
+                    ]
+                      .filter(Boolean)
+                      .join(' ')}
+                    onInput={() => setTimeError(false)}
+                    className={`${field} pod-clock__input`}
+                  />
+                  {!timeHelpId && (
+                    <p id={`table-time-help-${pod.id}`} className="pod-clock__help">
+                      {i18n.t('app.tournament.tableTimeHelp')}
+                    </p>
+                  )}
+                  {timeError && (
+                    <p
+                      id={`table-time-error-${pod.id}`}
+                      className="app-field-error pod-clock__help"
+                    >
+                      {i18n.t('app.tournament.tableTimeInvalid')}
+                    </p>
+                  )}
+                </div>
+              ) : (
+                <p className="pod-clock">
+                  <input type="hidden" name="tableTime" value={savedTime} />
+                  <Timer size={15} aria-hidden />
+                  <span>
+                    {i18n.t('app.tournament.tableTime')}:{' '}
+                    <strong>{savedTime || i18n.t('app.tournament.tableTimeAuto')}</strong>
+                  </span>
+                  <button
+                    type="button"
+                    className="app-action-edit"
+                    disabled={readOnly}
+                    aria-label={i18n.t('app.tournament.tableTimeEdit')}
+                    onClick={() => setEditingTime(true)}
+                  >
+                    {i18n.t('app.common.edit')}
+                  </button>
+                </p>
+              ))}
+            <Button
+              disabled={readOnly || remoteState === 'saving'}
+              className={`${primary} pod-form__save`}
+            >
+              {remoteState === 'saving' ? (
+                <>
+                  <LoaderCircle size={16} className="action-feedback-button__loader" aria-hidden />
+                  {i18n.t('app.tournament.saveStatus.saving')}
+                </>
+              ) : (
+                i18n.t('app.tournament.saveTable')
+              )}
+            </Button>
+          </div>
         </form>
       )}
     </div>

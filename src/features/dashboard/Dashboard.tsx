@@ -24,11 +24,9 @@ import {
 } from 'lucide-react';
 import { Modal } from '@/components/ui/modal';
 import { Button } from '@/components/ui/button';
-import { showToast } from '@/components/ui/toast';
 import { Badge } from '@/components/ui/Badge';
 import { Notice } from '@/components/feedback/Notice';
 import { FocusCardSkeleton, TicketGridSkeleton } from '@/components/feedback/Skeleton';
-import { ConfirmModal } from '@/components/feedback/ConfirmModal';
 import { FilterMenu, SearchField } from '@/components/ui/FilterControls';
 import i18n from '@/i18n';
 
@@ -114,9 +112,8 @@ function stepAction(step: NextStep) {
 }
 
 function OrganizerDashboard({ view }: { view: 'home' | 'tournaments' }) {
-  const { tournaments, ready, remoteError, removeTournament } = useTournaments();
+  const { tournaments, ready, remoteError } = useTournaments();
   const { user } = useAuth();
-  const [tournamentToDelete, setTournamentToDelete] = useState<Tournament>();
   const [showTournamentGuide, setShowTournamentGuide] = useState(false);
   const ownTournaments = tournaments.filter((tournament) => tournament.ownerId === user?.id);
   const activeTournaments = ownTournaments.filter((tournament) => tournament.status === 'activo');
@@ -484,18 +481,6 @@ function OrganizerDashboard({ view }: { view: 'home' | 'tournaments' }) {
                               />
                             ))}
                           </div>
-                          <Button
-                            type="button"
-                            variant="outline"
-                            size="sm"
-                            className="app-action-delete"
-                            onClick={(event) => {
-                              event.stopPropagation();
-                              setTournamentToDelete(tournament);
-                            }}
-                          >
-                            {i18n.t('app.common.delete')}
-                          </Button>
                         </div>
                       </article>
                     ))}
@@ -505,25 +490,6 @@ function OrganizerDashboard({ view }: { view: 'home' | 'tournaments' }) {
             })
           )}
         </section>
-      )}
-      {tournamentToDelete && (
-        <ConfirmModal
-          title={i18n.t('app.dashboard.deleteTitle')}
-          description={i18n.t('app.dashboard.deleteDescription', {
-            name: tournamentToDelete.name,
-          })}
-          confirmLabel={i18n.t('app.dashboard.deleteTitle')}
-          destructive
-          onClose={() => setTournamentToDelete(undefined)}
-          onConfirm={() => {
-            const target = tournamentToDelete;
-            setTournamentToDelete(undefined);
-            // El aviso de éxito sale solo si la base confirmó el borrado; si falla, se ve el motivo.
-            void removeTournament(target.id).then((deleted) => {
-              if (deleted) showToast(i18n.t('app.tournament.tournamentDeleted'));
-            });
-          }}
-        />
       )}
       <Button
         type="button"

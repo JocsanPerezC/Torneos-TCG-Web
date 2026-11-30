@@ -390,10 +390,7 @@ export function ProfilePage() {
           {t('app.common.email')}
           <input readOnly value={user.email ?? ''} className="app-field" />
         </label>
-        <section
-          className="rounded-xl border border-border bg-secondary/50 p-4"
-          aria-labelledby="password-title"
-        >
+        <section className="rounded-xl bg-secondary p-4" aria-labelledby="password-title">
           <div className="flex items-center gap-2">
             <KeyRound size={18} className="text-accent" aria-hidden="true" />
             <h2 id="password-title" className="font-bold">

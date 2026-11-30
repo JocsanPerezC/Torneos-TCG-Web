@@ -94,7 +94,7 @@ describe('PodCard', () => {
     ).toBeInTheDocument();
     fireEvent.click(screen.getByLabelText(i18n.t('app.winMethods.combo')));
     fireEvent.submit(
-      screen.getByRole('button', { name: i18n.t('app.common.save') }).closest('form')!,
+      screen.getByRole('button', { name: i18n.t('app.tournament.saveTable') }).closest('form')!,
     );
 
     const saved = (savePod.mock.calls[0] as unknown[])[3] as {
@@ -147,7 +147,7 @@ describe('PodCard', () => {
       screen.getByLabelText(i18n.t('app.tournament.pointsFor', { player: 'Bruno' })),
       { target: { value: '3' } },
     );
-    fireEvent.click(screen.getByRole('button', { name: i18n.t('app.common.save') }));
+    fireEvent.click(screen.getByRole('button', { name: i18n.t('app.tournament.saveTable') }));
 
     const saved = (savePod.mock.calls[0] as unknown[])[3] as {
       results: { playerId: string; outcome?: string; points: number }[];
@@ -176,7 +176,7 @@ describe('PodCard', () => {
       </TournamentContext.Provider>,
     );
 
-    fireEvent.click(screen.getByRole('button', { name: i18n.t('app.common.save') }));
+    fireEvent.click(screen.getByRole('button', { name: i18n.t('app.tournament.saveTable') }));
 
     expect(savePod).not.toHaveBeenCalled();
     expect(screen.getAllByText(i18n.t('app.tournament.entryErrors.outcomeRequired'))).toHaveLength(
@@ -190,7 +190,7 @@ describe('PodCard', () => {
     fireEvent.change(screen.getByLabelText(i18n.t('app.tournament.pointsFor', { player: 'Ana' })), {
       target: { value: '' },
     });
-    fireEvent.click(screen.getByRole('button', { name: i18n.t('app.common.save') }));
+    fireEvent.click(screen.getByRole('button', { name: i18n.t('app.tournament.saveTable') }));
     expect(
       screen.getByLabelText(i18n.t('app.tournament.pointsFor', { player: 'Ana' })),
     ).toHaveAttribute('aria-invalid', 'true');

@@ -1326,6 +1326,11 @@
   display: flex;
   justify-content: flex-end;
 }
+.settings-desk__side {
+  display: grid;
+  gap: 1rem;
+  align-self: start;
+}
 .settings-desk__finish {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);
@@ -1797,20 +1802,21 @@
   color: var(--ink-soft);
   font-size: var(--app-text-xs);
 }
-/* Un solo panel con un jugador por fila, en vez de una caja por jugador. */
+/* Un cuadro por jugador: nombre, resultado y puntos juntos, sin una línea que los separe. */
 .pod-form__players {
-  overflow: hidden;
+  display: grid;
+  gap: 0.5rem;
+}
+.pod-form__players .pod-entry {
   border: 1.5px solid var(--border-strong);
   border-radius: var(--app-radius-md);
   background: var(--card);
 }
-.pod-form__players .pod-entry {
-  border: 0;
-  border-radius: 0;
-  background: transparent;
+.pod-form__players .pod-entry__fields {
+  border-top: 0;
 }
-.pod-form__players .pod-entry + .pod-entry {
-  border-top: 1.5px solid var(--border-strong);
+.pod-form__players .pod-entry__fields label {
+  padding-top: 0;
 }
 /* Nombre arriba y los tres resultados a lo ancho: caben en una fila también en celular. */
 .pod-form__players .pod-entry__header {
@@ -1834,6 +1840,48 @@
 .pod-entry__fields .app-field-error {
   display: block;
   margin-top: 0.35rem;
+}
+/* Pie de la mesa: el tiempo como una línea discreta a la izquierda y Guardar mesa a la derecha. */
+.pod-form__footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem 1rem;
+}
+.pod-form__save {
+  margin-left: auto;
+}
+.pod-clock {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem 0.5rem;
+  min-width: 0;
+  margin: 0;
+  color: var(--ink-soft);
+  font-size: var(--app-text-xs);
+}
+.pod-clock > svg,
+.pod-clock label svg {
+  flex: none;
+}
+.pod-clock strong {
+  color: var(--foreground);
+}
+.pod-clock label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-weight: 700;
+}
+.pod-clock__input {
+  width: 6rem;
+  padding-block: 0.4rem;
+  text-align: center;
+}
+.pod-clock__help {
+  flex-basis: 100%;
+  margin: 0;
 }
 .pod-form__note {
   margin: 0;
@@ -1924,4 +1972,21 @@
 /* Invitación desplegada desde "Invitar jugadores", entre el encabezado y la lista. */
 .players-ledger__invitation {
   margin-bottom: 1rem;
+}
+
+/* Fichas sin marco: dentro de una hoja, cada elemento es una ficha con fondo suave, no otra
+   caja con borde. Las hojas, las mesas y el encabezado conservan su borde y su sombra. */
+.overview-board .app-stat-pill {
+  border: 0;
+}
+.new-tournament-form__switches .tournament-rule {
+  border: 0;
+  background: var(--secondary);
+}
+.house-rules__options {
+  border-color: var(--border-strong);
+}
+.pod-quick,
+.pod-summary {
+  border: 0;
 }

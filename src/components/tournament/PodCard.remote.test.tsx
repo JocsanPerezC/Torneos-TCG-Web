@@ -32,7 +32,7 @@ describe('PodCard con Supabase', () => {
     );
     const view = render(card());
     fireEvent.click(screen.getByRole('radio', { name: 'Ana' }));
-    fireEvent.click(screen.getByRole('button', { name: i18n.t('app.common.save') }));
+    fireEvent.click(screen.getByRole('button', { name: i18n.t('app.tournament.saveTable') }));
     view.rerender(card());
     expect(savePod).toHaveBeenCalledTimes(1);
     expect(screen.getAllByText(i18n.t('app.tournament.saveStatus.saving')).length).toBeGreaterThan(

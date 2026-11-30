@@ -193,10 +193,9 @@
   justify-content: space-between;
   gap: 0.75rem;
   margin-top: 1rem;
-  border: 1px solid var(--border-strong);
   border-radius: var(--app-radius-md);
   padding: 0.75rem 0.85rem;
-  background: var(--card);
+  background: var(--secondary);
 }
 .app-settings__export strong {
   font-size: var(--app-text-sm);

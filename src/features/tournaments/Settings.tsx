@@ -1,6 +1,6 @@
-import { useParams } from 'react-router-dom';
-import { useState, type FormEvent } from 'react';
-import { CircleAlert, Minus, Plus } from 'lucide-react';
+import { useNavigate, useParams } from 'react-router-dom';
+import { startTransition, useState, type FormEvent } from 'react';
+import { CircleAlert, Minus, Plus, Trash2 } from 'lucide-react';
 import { useTournaments } from '@/state/TournamentContext';
 import { Button } from '@/components/ui/button';
 import { showToast } from '@/components/ui/toast';
@@ -19,9 +19,11 @@ type SettingsNumberField = 'rounds' | 'maxPlayers' | 'maxTables';
 export function Settings() {
   const tournament = Current();
   const { id } = useParams();
-  const { updateTournament } = useTournaments();
+  const navigate = useNavigate();
+  const { updateTournament, removeTournament } = useTournaments();
   const [message, setMessage] = useState('');
   const [finishing, setFinishing] = useState(false);
+  const [deleting, setDeleting] = useState(false);
   const [rounds, setRounds] = useState(String(tournament.plannedRounds));
   const [maxPlayers, setMaxPlayers] = useState(String(tournament.maxPlayers));
   const [maxTables, setMaxTables] = useState(String(tournament.maxTables));
@@ -176,33 +178,50 @@ export function Settings() {
           </div>
         </form>
       </div>
-      <aside className="settings-desk__finish">
-        <CircleAlert aria-hidden />
-        <div>
-          <h2>{i18n.t('app.tournament.settingsFinish')}</h2>
-          <p>{i18n.t('app.tournament.settingsFinishHelp')}</p>
-        </div>
-        {tournament.status === 'finalizado' ? (
+      <div className="settings-desk__side">
+        <aside className="settings-desk__finish">
+          <CircleAlert aria-hidden />
+          <div>
+            <h2>{i18n.t('app.tournament.settingsFinish')}</h2>
+            <p>{i18n.t('app.tournament.settingsFinishHelp')}</p>
+          </div>
+          {tournament.status === 'finalizado' ? (
+            <Button
+              className="app-button app-button--secondary"
+              onClick={() => {
+                updateTournament(id!, { status: 'activo' });
+                showToast(i18n.t('app.tournament.tournamentReopened'));
+              }}
+            >
+              {i18n.t('app.tournament.reopenTournament')}
+            </Button>
+          ) : (
+            <Button
+              disabled={!canFinish}
+              variant="outline"
+              className="app-button app-button--danger"
+              onClick={() => setFinishing(true)}
+            >
+              {i18n.t('app.tournament.finishTournament')}
+            </Button>
+          )}
+        </aside>
+        {/* Eliminar vive aquí y no en la tarjeta del panel: es la acción más grave y la menos usada. */}
+        <aside className="settings-desk__finish settings-desk__delete">
+          <Trash2 aria-hidden />
+          <div>
+            <h2>{i18n.t('app.tournament.deleteTitle')}</h2>
+            <p>{i18n.t('app.tournament.settingsDeleteHelp')}</p>
+          </div>
           <Button
-            className="app-button app-button--secondary"
-            onClick={() => {
-              updateTournament(id!, { status: 'activo' });
-              showToast(i18n.t('app.tournament.tournamentReopened'));
-            }}
-          >
-            {i18n.t('app.tournament.reopenTournament')}
-          </Button>
-        ) : (
-          <Button
-            disabled={!canFinish}
             variant="outline"
             className="app-button app-button--danger"
-            onClick={() => setFinishing(true)}
+            onClick={() => setDeleting(true)}
           >
-            {i18n.t('app.tournament.finishTournament')}
+            {i18n.t('app.tournament.deleteTitle')}
           </Button>
-        )}
-      </aside>
+        </aside>
+      </div>
       {finishing && (
         <ConfirmModal
           title={i18n.t('app.tournament.finishTournament')}
@@ -214,6 +233,27 @@ export function Settings() {
             updateTournament(id!, { status: 'finalizado' });
             showToast(i18n.t('app.tournament.tournamentFinished'));
             setFinishing(false);
+          }}
+        />
+      )}
+      {deleting && (
+        <ConfirmModal
+          title={i18n.t('app.tournament.deleteTitle')}
+          description={i18n.t('app.tournament.deleteDescription', { name: tournament.name })}
+          confirmLabel={i18n.t('app.tournament.deleteTitle')}
+          destructive
+          onClose={() => setDeleting(false)}
+          onConfirm={() => {
+            setDeleting(false);
+            // La navegación del router es una transición: el borrado va en la misma, para que la
+            // pantalla del torneo no llegue a mostrar "no encontrado". El aviso de éxito sale
+            // solo si la base confirmó el borrado; si falla, se ve el motivo.
+            startTransition(() => {
+              navigate('/dashboard/tournaments', { replace: true });
+              void removeTournament(id!).then((deleted) => {
+                if (deleted) showToast(i18n.t('app.tournament.tournamentDeleted'));
+              });
+            });
           }}
         />
       )}

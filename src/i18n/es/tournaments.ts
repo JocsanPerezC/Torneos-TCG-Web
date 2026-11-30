@@ -25,9 +25,6 @@ export const tournaments = {
     },
     playersAndRounds: '{{players}} jugadores · {{rounds}} rondas',
     createdOn: 'Creado el {{date}}',
-    deleteTitle: 'Eliminar torneo',
-    deleteDescription:
-      'Eliminarás “{{name}}” y todas sus rondas, mesas y resultados. Esta acción no se puede deshacer.',
   },
   createTournament: {
     repeating: 'Copiamos la configuración de «{{name}}». Ponle un nombre al nuevo torneo.',
@@ -153,6 +150,10 @@ export const tournaments = {
     settingsSize: 'Tamaño y rondas',
     settingsFinish: 'Cierre del torneo',
     settingsFinishHelp: 'Finaliza solo cuando no queden rondas pendientes.',
+    settingsDeleteHelp: 'Borra el torneo con sus rondas, mesas y resultados. No se puede deshacer.',
+    deleteTitle: 'Eliminar torneo',
+    deleteDescription:
+      'Eliminarás “{{name}}” y todas sus rondas, mesas y resultados. Esta acción no se puede deshacer.',
     saveChanges: 'Guardar cambios',
     plannedRounds: 'Rondas planificadas',
     maxTablesPerRound: 'Máximo de mesas por ronda',
@@ -170,6 +171,9 @@ export const tournaments = {
     tableTimeHelp:
       'Minutos:segundos desde que empezó la ronda (por ejemplo 42:15). Déjalo vacío para que se anote solo.',
     tableTimeInvalid: 'Usa minutos:segundos, por ejemplo 42:15, o déjalo vacío.',
+    tableTimeFormat: 'mm:ss',
+    saveTable: 'Guardar mesa',
+    tableTimeEdit: 'Escribir el tiempo de la mesa',
     firstBloodFor: 'Marcar primera sangre para {{player}}',
     quickWinner: '¿Quién ganó la mesa?',
     quickWinnerHelp: 'Los demás quedan con derrota. Si hace falta, corrige a cada jugador abajo.',

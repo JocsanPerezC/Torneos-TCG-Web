@@ -61,6 +61,12 @@ No escribas un `font-size` menor que `--app-text-2xs` (11,2 px) ni un valor suel
 
 La tipografía base es **Fredoka**. Combina esquinas redondeadas ligeramente irregulares, bordes oscuros de 1.5–2 px y sombras cortas desplazadas. No conviertas esos elementos en un efecto pesado.
 
+## Superficies y fichas
+
+- Las hojas (encabezado del torneo, contenido de cada pestaña, mesas de juego, notas de la bitácora) llevan el borde oscuro y la sombra desplazada: son la identidad.
+- **Dentro de una hoja no hay otra caja con borde.** Cada elemento de un grupo (interruptor de reglas, cifra del resumen, récord) es una **ficha**: fondo suave (`--secondary` o el tono pastel que ya tenga) y esquinas redondeadas, sin borde.
+- Excepciones: las mesas de juego son objetos y conservan su marco dentro de la ronda; la lista de jugadores y el cuadro de cada jugador al cargar una mesa son filas blancas con borde fino. Al cargar una mesa, nombre, resultado y puntos van en el mismo cuadro, sin línea que los separe.
+
 ## Componentes y estados
 
 - Reutiliza `Button`, `Modal`, `LanguageSelector` y las clases compartidas, como `.app-button`, antes de crear equivalentes.
