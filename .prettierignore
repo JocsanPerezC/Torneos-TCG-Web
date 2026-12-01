@@ -12,4 +12,7 @@ package-lock.json
 .codex/
 .impeccable/
 .claude/
+.agents/
 public/*.html
+# Diagrama de arquitectura generado con la skill stack-diagram.
+docs/arquitectura/
