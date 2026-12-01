@@ -30,6 +30,7 @@ Pairings, pods, results and live standings in one place, with a public page anyo
 
 - [Features](#features)
 - [Screenshots](#screenshots)
+- [Architecture](#architecture)
 - [Roles](#roles)
 - [Project structure](#project-structure)
 - [Documentation](#documentation)
@@ -83,6 +84,15 @@ Built for **multiplayer Commander (EDH)**: casual, cEDH or your group's house ru
     <td align="center"><b>Standings</b>: podium and full ranking, updated live</td>
   </tr>
 </table>
+
+## Architecture
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/arquitectura/arquitectura-dark.png" />
+  <img src="docs/arquitectura/arquitectura.png" alt="Architecture: the React + Vite app on Vercel talks directly to Supabase Auth and Postgres (RLS and RPC); the admin console goes through the admin-users Edge Function; Google handles sign-in and Scryfall the commander search; GitHub deploys to Vercel." />
+</picture>
+
+A single-page app on Vercel on top of Supabase. The browser talks directly to Supabase Auth and Postgres, where row-level security and RPC functions enforce permissions; only the admin console goes through an Edge Function. The diagram labels are in Spanish, like the rest of the docs; the source is [docs/arquitectura/arquitectura.html](docs/arquitectura/arquitectura.html).
 
 ## Roles
 
