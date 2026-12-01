@@ -45,7 +45,7 @@
   --red: #c1272d;
   --blue: #3d5afb;
   --ink-soft: #514d45;
-  --primary-strong: #168050;
+  --primary-strong: #147548;
   --primary-hover: #1b9563;
   --danger-text: #a44840;
   --border-strong: #ded6c5;
@@ -71,7 +71,7 @@
   --app-text-xs: 0.75rem;
   --app-text-sm: 0.8rem;
   --app-text-md: 0.875rem;
-  --font-sans: Fredoka, ui-rounded, system-ui, sans-serif;
+  --font-sans: 'Fredoka Variable', Fredoka, ui-rounded, system-ui, sans-serif;
   font-family: var(--font-sans);
   color: var(--foreground);
   background: var(--background);

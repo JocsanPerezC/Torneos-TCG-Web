@@ -440,7 +440,7 @@ export function Auth({ screen }: { screen: 'login' | 'register' | 'recovery' | '
                   <div className="-mt-2 flex justify-end">
                     <Link
                       to="/forgot-password"
-                      className="text-sm font-semibold text-accent underline-offset-4 hover:underline focus-visible:underline"
+                      className="inline-block py-1.5 text-sm font-semibold text-accent underline-offset-4 hover:underline focus-visible:underline"
                     >
                       {i18n.t('app.auth.forgotPassword')}
                     </Link>

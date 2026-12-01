@@ -34,7 +34,7 @@ a[href='/register'].underline {
 h1,
 h2,
 h3 {
-  font-family: Fredoka, ui-rounded, sans-serif;
+  font-family: 'Fredoka Variable', Fredoka, ui-rounded, sans-serif;
   letter-spacing: -0.025em;
 }
 table,

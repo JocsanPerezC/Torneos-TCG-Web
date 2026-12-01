@@ -324,7 +324,11 @@
 .landing-footer nav {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.45rem 1rem;
+  gap: 0 1rem;
+}
+/* Área táctil de 32 px o más sin cambiar el aspecto: el relleno reemplaza al espacio entre filas. */
+.landing-footer nav a {
+  padding-block: 0.4rem;
 }
 .landing-footer a {
   color: #fffdf5;
@@ -494,6 +498,7 @@
 }
 .about-page__back {
   display: inline-flex;
+  min-height: 2.75rem;
   justify-self: start;
   align-items: center;
   gap: 0.35rem;

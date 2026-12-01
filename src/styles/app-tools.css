@@ -688,6 +688,7 @@
   font-weight: 600;
 }
 .app-help {
+  position: relative;
   display: inline-grid;
   width: 1rem;
   height: 1rem;
@@ -700,6 +701,12 @@
 }
 .app-help svg {
   width: 0.7rem;
+}
+/* El ícono es chico, pero la zona que se toca mide al menos 24 px (WCAG 2.5.8). */
+.app-help::after {
+  content: '';
+  position: absolute;
+  inset: -0.25rem;
 }
 .join-tournament-form {
   display: grid;
@@ -919,13 +926,6 @@
   align-items: center;
   justify-content: center;
   pointer-events: none;
-}
-.counter-seat__name {
-  font-size: clamp(0.7rem, 5cqmin, 0.95rem);
-  font-weight: 700;
-  letter-spacing: 0.1em;
-  opacity: 0.85;
-  text-transform: uppercase;
 }
 .counter-seat__life strong {
   font-size: clamp(3rem, 34cqmin, 9rem);
@@ -1151,4 +1151,165 @@
   display: flex;
   min-height: 2.75rem;
   justify-content: center;
+}
+
+/* Contador avanzado: el nombre del asiento abre sus contadores; las marcas van bajo la vida. */
+.counter-seat__name {
+  min-height: 2rem;
+  border: 0;
+  border-radius: var(--app-radius-pill);
+  padding: 0.15rem 0.75rem;
+  background: rgba(17, 17, 17, 0.3);
+  color: #fff;
+  font: inherit;
+  font-size: clamp(0.75rem, 5cqmin, 1rem);
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  opacity: 1;
+  pointer-events: auto;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+.counter-seat__name:active {
+  background: rgba(17, 17, 17, 0.45);
+}
+.counter-seat__name:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: 2px;
+}
+.counter-seat__marks {
+  display: flex;
+  max-width: 90%;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.3rem;
+  margin: 0.35rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+.counter-seat__marks li {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.2rem;
+  border-radius: var(--app-radius-pill);
+  padding: 0.15rem 0.45rem;
+  background: rgba(17, 17, 17, 0.3);
+  font-size: clamp(0.72rem, 4.5cqmin, 0.95rem);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.counter-seat__marks svg {
+  width: 1em;
+  height: 1em;
+}
+.counter-panel__marks {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.5rem;
+}
+.counter-panel__marks button {
+  display: inline-flex;
+  min-height: 2.75rem;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  border: 1.5px solid var(--border-strong);
+  border-radius: var(--app-radius-sm);
+  background: var(--card);
+  font-size: var(--app-text-md);
+  font-weight: 700;
+}
+.counter-panel__marks button svg {
+  width: 1.1rem;
+  height: 1.1rem;
+  color: #b07a00;
+}
+.counter-panel__marks button[aria-pressed='true'] {
+  border-color: var(--foreground);
+  background: var(--highlight);
+}
+.counter-panel__group {
+  display: grid;
+  gap: 0.45rem;
+  margin-top: 1.1rem;
+}
+.counter-panel__group h3 {
+  margin: 0;
+  font-size: var(--app-text-md);
+  font-weight: 700;
+}
+.counter-stepper {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 2.75rem 2.75rem 2.75rem;
+  align-items: center;
+  gap: 0.35rem;
+  border-radius: var(--app-radius-md);
+  padding: 0.3rem 0.3rem 0.3rem 0.75rem;
+  background: var(--secondary);
+}
+.counter-stepper__label {
+  display: grid;
+  min-width: 0;
+  font-weight: 700;
+}
+.counter-stepper__label small {
+  color: var(--ink-soft);
+  font-size: var(--app-text-xs);
+  font-weight: 600;
+}
+.counter-stepper button {
+  display: grid;
+  height: 2.75rem;
+  place-items: center;
+  border: 1.5px solid var(--border-strong);
+  border-radius: var(--app-radius-sm);
+  background: var(--card);
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+.counter-stepper button:disabled {
+  opacity: 0.4;
+}
+.counter-stepper output {
+  font-size: 1.25rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+.counter-stepper.is-danger output {
+  color: var(--danger-text);
+}
+.counter-panel__partner {
+  margin-top: 0.25rem;
+}
+.counter-panel__partner-copy {
+  display: grid;
+  gap: 0.15rem;
+}
+.counter-panel__name {
+  display: grid;
+  gap: 0.35rem;
+  margin-bottom: 1rem;
+  font-size: var(--app-text-md);
+  font-weight: 700;
+}
+.counter-panel__name input {
+  min-height: 2.75rem;
+  border: 1.5px solid var(--border-strong);
+  border-radius: var(--app-radius-sm);
+  padding: 0 0.75rem;
+  background: var(--paper);
+  font: inherit;
+  font-size: 1rem;
+}
+.counter-panel__name input:focus-visible {
+  border-color: var(--accent);
+  outline: 3px solid var(--accent-soft);
+}
+/* Nombres largos: la pastilla del asiento los corta con puntos suspensivos. */
+.counter-seat__name {
+  max-width: 85%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
