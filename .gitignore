@@ -29,3 +29,7 @@ supabase/.branches
 
 # Informes locales de la skill de diseño (impeccable): no van al repositorio.
 .impeccable/
+
+# Skills instaladas con `npx skills add` (por ejemplo stack-diagram): son locales, no van al repositorio.
+.agents/
+skills-lock.json
