@@ -9,7 +9,8 @@
 - [ ] Notificaciones: avisar al iniciar una ronda, asignar mesa o terminar el torneo.
 - [ ] Temporizador visible: cuenta regresiva pública para la ronda actual.
 - [x] Control de vidas: `/contador` con 2 a 6 jugadores, dados, moneda y quién empieza.
-- [ ] Contador avanzado: daño de comandante, veneno, impuesto, monarca/iniciativa y cargar la mesa actual del torneo.
+- [x] Contador avanzado: daño de comandante por rival (con compañeros), veneno, impuesto, monarca e iniciativa, en un panel que se abre tocando el nombre del asiento; nombres propios por asiento y pantalla completa (Android y computadoras).
+- [ ] Contador: cargar los nombres de la mesa actual del torneo.
 - [x] Buscador y filtros: "Mis torneos" del organizador busca por nombre o formato y filtra por estado y formato (en la URL); la lista de jugadores de cada torneo ya tenía buscador.
 - [ ] Modo oscuro y selector de tema.
 - [x] Configuración: reducir animaciones (por dispositivo), perfil público, «Mis datos» (página para guardar como PDF) y enlaces a Acerca de, Privacidad, Términos y Contacto.
@@ -46,4 +47,6 @@
 - [x] Avisos emergentes: en celular van abajo (sobre la barra inferior) y un aviso de éxito nuevo reemplaza al anterior.
 - [x] Invitar jugadores: «Crear código» y «Copiar código» como botones secundarios; los enlaces del pie a secciones del landing («Cómo funciona», «Preguntas frecuentes») llegan a la sección desde otras páginas.
 - [x] Críticas de diseño de la clasificación, la vista pública y el panel del jugador: «Tu mesa» y tu posición en el panel, «Tú» en la vista pública, pestaña «Clasificación» con estado del torneo, tabla compartida con «Récord», ayuda tocable y detalle por jugador en celular, puesto en el historial y aviso de Victoria con 0 puntos.
+- [x] Auditoría técnica (2026-12-01, 15/20): etiqueta del texto de información del torneo, verde de estado con contraste AA, áreas táctiles de 24 px o más, Fredoka alojada en la app, fichas en vez de bordes laterales y Configuración en modo demo.
+- [ ] Pendiente de la auditoría: el título «Mesa N» de la vista pública queda en 4,23:1 (crema sobre verde; cambiarlo altera las mesas) y separar el CSS del landing y de administración (`admin.css` tiene clases compartidas).
 - [ ] Siguiente sugerido: la cuenta regresiva de la ronda o la vista previa al compartir.

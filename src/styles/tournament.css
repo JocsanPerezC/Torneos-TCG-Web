@@ -1106,8 +1106,9 @@
 }
 .new-tournament-form__note {
   margin: 0;
-  border-left: 3px solid var(--accent);
-  padding: 0.25rem 0 0.25rem 0.75rem;
+  border-radius: var(--app-radius-md);
+  padding: 0.55rem 0.8rem;
+  background: var(--secondary);
   color: var(--ink-soft);
   font-size: var(--app-text-sm);
   line-height: 1.45;

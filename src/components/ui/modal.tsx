@@ -17,6 +17,12 @@ export function Modal({ title, description, children, onClose, dialogClassName }
   const dialogRef = useRef<HTMLElement>(null);
   const titleId = useId();
   const descriptionId = useId();
+  // La función de cierre puede cambiar en cada render (por ejemplo, al escribir dentro del modal):
+  // se guarda aparte para que el foco inicial se ponga una sola vez, al abrir.
+  const closeRef = useRef(onClose);
+  useEffect(() => {
+    closeRef.current = onClose;
+  });
 
   useEffect(() => {
     const previousFocus =
@@ -31,7 +37,7 @@ export function Modal({ title, description, children, onClose, dialogClassName }
     const frame = window.requestAnimationFrame(initialFocus);
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key === 'Escape') {
-        onClose();
+        closeRef.current();
         return;
       }
       if (event.key !== 'Tab') return;
@@ -57,7 +63,7 @@ export function Modal({ title, description, children, onClose, dialogClassName }
       document.removeEventListener('keydown', handleKeyDown);
       previousFocus?.focus();
     };
-  }, [onClose]);
+  }, []);
 
   // Portal al body: si algún contenedor tiene transform o animación, un `fixed` dentro de él
   // quedaría recortado a ese contenedor en vez de cubrir toda la pantalla.

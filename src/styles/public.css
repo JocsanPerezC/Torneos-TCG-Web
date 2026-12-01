@@ -27,7 +27,8 @@
   position: relative;
   z-index: 1;
   display: inline-flex;
-  margin-bottom: 0.75rem;
+  min-height: 2.75rem;
+  margin-bottom: 0.25rem;
   align-items: center;
   gap: 0.35rem;
   color: var(--foreground);
@@ -242,7 +243,7 @@
   font-size: 1.25rem;
 }
 .public-table__time {
-  color: rgba(255, 255, 255, 0.85);
+  color: #fff;
   font-size: var(--app-text-md);
   font-weight: 600;
 }
