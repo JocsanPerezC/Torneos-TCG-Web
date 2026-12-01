@@ -1,0 +1,12 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "app.vercel.edh_tournaments.twa",
+      "sha256_cert_fingerprints": [
+        "3C:B8:DA:EC:9B:B7:93:50:E6:D8:01:FB:BE:81:44:37:57:E4:5D:DC:86:C9:EA:21:7B:40:E4:BD:28:F6:B2:47"
+      ]
+    }
+  }
+]

@@ -19,4 +19,5 @@ Se quería poder usar la app como una aplicación (ícono propio, ventana propia
 - Tras un despliegue, la versión nueva aparece al reabrir o recargar la app, no al instante.
 - `vercel.json` permite `fonts.googleapis.com` y `fonts.gstatic.com` en `connect-src`, porque el service worker descarga las fuentes.
 - El rol guardado solo decide qué se muestra; los permisos los siguen aplicando RLS y las funciones de Supabase.
+- La app Android (TWA) se genera con PWABuilder (paquete `app.vercel.edh_tournaments.twa`). `public/.well-known/assetlinks.json` lleva la huella de su llave de firma para que abra sin barra de direcciones; si cambia la llave, hay que actualizarlo. La llave no se guarda en el repositorio.
 - `vite-plugin-pwa` trae `workbox-build` como dependencia de desarrollo (con avisos moderados de `npm audit` en `glob`/`minimatch` que solo afectan al build).
