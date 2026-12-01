@@ -116,6 +116,14 @@
   body:has(.app-mobile-nav) .toast-viewport {
     bottom: calc(5.25rem + env(safe-area-inset-bottom));
   }
+  /* El aviso sin conexión va abajo, como los demás avisos, para no tapar la cabecera. */
+  .offline-notice {
+    top: auto;
+    bottom: calc(1rem + env(safe-area-inset-bottom));
+  }
+  body:has(.app-mobile-nav) .offline-notice {
+    bottom: calc(5.25rem + env(safe-area-inset-bottom));
+  }
   .toast-enter {
     animation-name: toast-enter-up;
   }

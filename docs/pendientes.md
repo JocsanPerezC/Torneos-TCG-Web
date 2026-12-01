@@ -32,7 +32,9 @@
 - [ ] Perfil público: enlazar el nombre del jugador en la clasificación y la vista pública a su perfil, si es público.
 - [ ] Sistema de rankings: puntos acumulados entre torneos, temporada, top de jugadores y badges.
 - [ ] Validación por campo en Perfil y Completar perfil, con el mismo patrón del registro.
-- [ ] Publicar en Play Store (Capacitor o TWA) y modo sin conexión para el contador.
+- [x] App instalable (PWA): abre en el panel, funciona sin conexión para el contador y avisa cuando no hay internet. Falta publicarla en `main`.
+- [ ] App para Windows (Microsoft Store, desde la PWA) para organizadores y Android (Play Store como TWA) para jugadores: plan en [apps-escritorio-y-android.md](apps-escritorio-y-android.md).
+- [ ] Botón propio de «Instalar app» (en Configuración; en iPhone, instrucciones de Compartir → Agregar a inicio).
 - [x] Página “Acerca de” y contacto (`/about`): qué hace la app, para quién es y cómo escribir; enlazada desde el pie del landing.
 - [ ] Vista pública en vivo: `/t/:slug` carga el torneo una sola vez; que se actualice sola (cada 30–60 s y al volver a la pestaña, o con Supabase Realtime).
 - [ ] Idioma del documento: `<html lang>` se queda en `es` aunque se elija inglés; actualizarlo al cambiar de idioma.

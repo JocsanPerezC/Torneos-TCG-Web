@@ -357,6 +357,29 @@ select:focus {
 .toast-exit {
   animation: toast-exit 220ms ease-in forwards;
 }
+/* Aviso sin conexión de la app instalada: una píldora arriba, sobre el contenido. */
+.offline-notice {
+  position: fixed;
+  z-index: 45;
+  top: 0.75rem;
+  left: 50%;
+  display: flex;
+  max-width: calc(100vw - 1.5rem);
+  align-items: center;
+  gap: 0.5rem;
+  border: 1.5px solid var(--foreground);
+  border-radius: var(--app-radius-pill);
+  padding: 0.45rem 0.85rem;
+  background: var(--highlight);
+  box-shadow: var(--app-shadow-sm);
+  color: var(--foreground);
+  font-size: var(--app-text-xs);
+  font-weight: 700;
+  transform: translateX(-50%);
+}
+.offline-notice svg {
+  flex: none;
+}
 .toast-viewport {
   position: fixed;
   z-index: 50;

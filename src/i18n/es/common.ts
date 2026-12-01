@@ -7,6 +7,8 @@ export const language = {
 
 export const common = {
   messages: {
+    offline:
+      'Sin conexión. El contador funciona; los torneos y las estadísticas necesitan internet.',
     completeResults:
       'Completa los puntos y kills válidos de todas las mesas antes de terminar la ronda.',
     completeResultsWithoutKills:

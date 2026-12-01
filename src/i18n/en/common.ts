@@ -7,6 +7,7 @@ export const language = {
 
 export const common = {
   messages: {
+    offline: 'You are offline. The life counter works; tournaments and statistics need internet.',
     sessionExpired: 'Your session is no longer valid. Sign out and sign back in to continue.',
     completeResults: 'Complete valid points and kills for every table before ending the round.',
     completeResultsWithoutKills: 'Complete valid points for every table before ending the round.',

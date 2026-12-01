@@ -81,6 +81,10 @@ Cada perfil tiene un nombre (`display_name`, privado: `profiles` solo lo leen la
 
 La consola de administración (`/admin`) guarda su sección, filtros, orden, página y cuenta abierta en la URL (`useAdminUrl`). Las acciones administrativas quedan en `admin_audit_log`; suspender una cuenta usa el ban de Supabase Auth; los inicios de sesión fallidos se registran, con límite, en `failed_login_attempts` mediante la acción sin sesión `log-login-failure` de la Edge Function; y un `super_admin` no puede modificar a otro desde la aplicación. Detalle en `docs/decisions/0006-consola-de-administracion.md` y `docs/administracion-analisis.md`.
 
+### App instalable (PWA)
+
+`vite-plugin-pwa` (en `vite.config.ts`) genera el manifest y un service worker de Workbox. La app instalada abre en `/dashboard` (sin sesión, lleva a `/login`); si dentro de ella alguien con sesión llega al landing sin `#sección`, `LandingPage` lo manda al panel (`src/lib/installedApp.ts`). El service worker guarda los archivos de la app y las fuentes de Google, así que abre sin conexión y el contador funciona; los datos de Supabase siempre vienen de la red. `src/app/OfflineNotice.tsx` avisa cuando no hay conexión. `AuthContext` recuerda el último rol de cada cuenta en `localStorage` (`torneos-tcg.role.<id>`) y lo aplica mientras llega el perfil o si no llega: solo decide qué pantallas se muestran. Íconos en `public/icons/`. Ver `docs/decisions/0009-app-instalable.md`.
+
 ### Analítica
 
 `src/app/App.tsx` monta `Analytics` de `@vercel/analytics/react` una sola vez. Vercel configura el script durante los despliegues y la aplicación no emite eventos personalizados; solo se registran vistas de página y transiciones de ruta para la analítica web agregada.
