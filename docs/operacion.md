@@ -96,3 +96,7 @@ La app sigue funcionando mientras las más nuevas están pendientes: la forma de
 ## Despliegue
 
 En Vercel: configurar las variables `VITE_` del proyecto y publicar `dist/`. [vercel.json](../vercel.json) redirige todas las rutas a `index.html` para el enrutamiento del navegador. Vercel Web Analytics se activa solo al desplegar.
+
+### App instalable (PWA)
+
+Cada build genera `manifest.webmanifest`, `sw.js` y `registerSW.js` en `dist/`. Después de un despliegue, quien tenga la app abierta recibe la versión nueva al volver a abrirla o recargar (el service worker nuevo se activa solo). Para probarla en local hay que usar el build (`npm run build` y `npx vite preview`), porque en `npm run dev` el service worker está apagado. Si cambia el logo, hay que regenerar los PNG de `public/icons/` (192, 512, maskable 512 con fondo y apple-touch 180).

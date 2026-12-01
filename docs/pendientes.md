@@ -9,7 +9,8 @@
 - [ ] Notificaciones: avisar al iniciar una ronda, asignar mesa o terminar el torneo.
 - [ ] Temporizador visible: cuenta regresiva pública para la ronda actual.
 - [x] Control de vidas: `/contador` con 2 a 6 jugadores, dados, moneda y quién empieza.
-- [ ] Contador avanzado: daño de comandante, veneno, impuesto, monarca/iniciativa y cargar la mesa actual del torneo.
+- [x] Contador avanzado: daño de comandante por rival (con compañeros), veneno, impuesto, monarca e iniciativa, en un panel que se abre tocando el nombre del asiento; nombres propios por asiento y pantalla completa (Android y computadoras).
+- [ ] Contador: cargar los nombres de la mesa actual del torneo.
 - [x] Buscador y filtros: "Mis torneos" del organizador busca por nombre o formato y filtra por estado y formato (en la URL); la lista de jugadores de cada torneo ya tenía buscador.
 - [ ] Modo oscuro y selector de tema.
 - [x] Configuración: reducir animaciones (por dispositivo), perfil público, «Mis datos» (página para guardar como PDF) y enlaces a Acerca de, Privacidad, Términos y Contacto.
@@ -32,7 +33,9 @@
 - [ ] Perfil público: enlazar el nombre del jugador en la clasificación y la vista pública a su perfil, si es público.
 - [ ] Sistema de rankings: puntos acumulados entre torneos, temporada, top de jugadores y badges.
 - [ ] Validación por campo en Perfil y Completar perfil, con el mismo patrón del registro.
-- [ ] Publicar en Play Store (Capacitor o TWA) y modo sin conexión para el contador.
+- [x] App instalable (PWA): abre en el panel, funciona sin conexión para el contador y avisa cuando no hay internet. Falta publicarla en `main`.
+- [ ] App para Windows (Microsoft Store, desde la PWA) para organizadores y Android (Play Store como TWA) para jugadores: plan en [apps-escritorio-y-android.md](apps-escritorio-y-android.md).
+- [ ] Botón propio de «Instalar app» (en Configuración; en iPhone, instrucciones de Compartir → Agregar a inicio).
 - [x] Página “Acerca de” y contacto (`/about`): qué hace la app, para quién es y cómo escribir; enlazada desde el pie del landing.
 - [ ] Vista pública en vivo: `/t/:slug` carga el torneo una sola vez; que se actualice sola (cada 30–60 s y al volver a la pestaña, o con Supabase Realtime).
 - [ ] Idioma del documento: `<html lang>` se queda en `es` aunque se elija inglés; actualizarlo al cambiar de idioma.
@@ -44,4 +47,6 @@
 - [x] Avisos emergentes: en celular van abajo (sobre la barra inferior) y un aviso de éxito nuevo reemplaza al anterior.
 - [x] Invitar jugadores: «Crear código» y «Copiar código» como botones secundarios; los enlaces del pie a secciones del landing («Cómo funciona», «Preguntas frecuentes») llegan a la sección desde otras páginas.
 - [x] Críticas de diseño de la clasificación, la vista pública y el panel del jugador: «Tu mesa» y tu posición en el panel, «Tú» en la vista pública, pestaña «Clasificación» con estado del torneo, tabla compartida con «Récord», ayuda tocable y detalle por jugador en celular, puesto en el historial y aviso de Victoria con 0 puntos.
+- [x] Auditoría técnica (2026-12-01, 15/20): etiqueta del texto de información del torneo, verde de estado con contraste AA, áreas táctiles de 24 px o más, Fredoka alojada en la app, fichas en vez de bordes laterales y Configuración en modo demo.
+- [ ] Pendiente de la auditoría: el título «Mesa N» de la vista pública queda en 4,23:1 (crema sobre verde; cambiarlo altera las mesas) y separar el CSS del landing y de administración (`admin.css` tiene clases compartidas).
 - [ ] Siguiente sugerido: la cuenta regresiva de la ronda o la vista previa al compartir.

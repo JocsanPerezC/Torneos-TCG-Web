@@ -60,12 +60,13 @@ function TournamentInformation() {
           <Info size={16} aria-hidden />
         </span>
         <div>
-          <h2>{i18n.t('app.tournament.information')}</h2>
+          <h2 id="tournament-information-title">{i18n.t('app.tournament.information')}</h2>
           <p>{i18n.t('app.tournament.informationHelp')}</p>
         </div>
       </header>
       <form onSubmit={save}>
         <textarea
+          aria-labelledby="tournament-information-title"
           value={information}
           onChange={(event) => {
             setInformation(event.target.value);

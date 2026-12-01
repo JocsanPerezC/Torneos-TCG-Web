@@ -10,6 +10,30 @@ import { normalizeNickname } from '@/lib/userProfile';
 
 export type RegistrationRole = 'player' | 'organizer';
 
+/**
+ * Último rol conocido de cada cuenta en este dispositivo. Sin conexión no se puede leer el perfil;
+ * con esto la app instalada sigue mostrando las pantallas de su rol (por ejemplo, el contador del
+ * jugador). Solo decide qué se muestra: los permisos los aplica Supabase.
+ */
+const roleCacheKey = (userId: string) => `torneos-tcg.role.${userId}`;
+const isKnownRole = (value: unknown): value is AppRole =>
+  value === 'player' || value === 'organizer' || value === 'admin' || value === 'super_admin';
+function cachedRole(userId: string): AppRole | undefined {
+  try {
+    const value = localStorage.getItem(roleCacheKey(userId));
+    return isKnownRole(value) ? value : undefined;
+  } catch {
+    return undefined;
+  }
+}
+function cacheRole(userId: string, role: AppRole) {
+  try {
+    localStorage.setItem(roleCacheKey(userId), role);
+  } catch {
+    // Sin almacenamiento, la app solo pierde el rol sin conexión.
+  }
+}
+
 // La confirmación por correo está desactivada temporalmente en Supabase.
 // Al reactivarla, restablecer el aviso correspondiente en la pantalla de registro.
 
@@ -113,6 +137,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
             setLoading(false);
             return;
           }
+          // Mientras llega el perfil (o si no llega, sin conexión), se usa el último rol conocido:
+          // así no aparece por un momento el menú de otro rol.
+          const remembered = cachedRole(nextUser.id);
+          if (remembered) setRole(remembered);
           const pendingConsent = sessionStorage.getItem(legalConsentStorageKey);
           if (pendingConsent) {
             try {
@@ -144,15 +172,15 @@ export function AuthProvider({ children }: { children: ReactNode }) {
             });
           const roleSelectionNeeded = !error && data?.role_locked === false;
           setRequiresRoleSelection(roleSelectionNeeded);
+          const knownRole = !error && isKnownRole(data?.role) ? data.role : undefined;
+          if (knownRole && !roleSelectionNeeded) cacheRole(nextUser.id, knownRole);
           setRole(
             roleSelectionNeeded
               ? null
-              : !error &&
-                  (data?.role === 'player' ||
-                    data?.role === 'admin' ||
-                    data?.role === 'super_admin')
-                ? data.role
-                : 'organizer',
+              : knownRole && knownRole !== 'organizer'
+                ? knownRole
+                : // Si el perfil no se pudo leer (sin conexión), se usa el último rol conocido.
+                  ((error ? cachedRole(nextUser.id) : undefined) ?? 'organizer'),
           );
           setRequiresLegalConsent(Boolean(data?.legal_consent_required));
           setLoading(false);

@@ -1,4 +1,6 @@
 import { createRoot } from 'react-dom/client';
+// Fredoka alojada en la app (antes Google Fonts): sin bloquear el primer dibujo ni depender de otro dominio.
+import '@fontsource-variable/fredoka';
 import '@/index.css';
 import '@/i18n';
 import App from '@/app/App';

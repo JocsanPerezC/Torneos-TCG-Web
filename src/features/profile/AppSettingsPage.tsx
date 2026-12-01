@@ -13,7 +13,8 @@ export function AppSettingsPage() {
   const [reduceMotion, setReduceMotion] = useState(reduceMotionSetting);
 
   if (configured && !loading && !user) return <Navigate to="/login" replace />;
-  if (loading || !user)
+  // Sin Supabase (modo demo) no hay cuenta: la configuración del dispositivo igual se muestra.
+  if (loading || (configured && !user))
     return (
       <div className="app-loading-note">
         <i />
@@ -60,7 +61,7 @@ export function AppSettingsPage() {
       <section className="app-settings__group" aria-labelledby="settings-privacy">
         <h2 id="settings-privacy">{t('app.settings.privacy.title')}</h2>
         {/* El perfil público solo existe para jugadores. */}
-        {isPlayer && configured && <PublicProfileSetting profileId={user.id} />}
+        {isPlayer && configured && user && <PublicProfileSetting profileId={user.id} />}
         <div className="app-settings__export">
           <div>
             <strong>{t('app.settings.privacy.exportTitle')}</strong>
