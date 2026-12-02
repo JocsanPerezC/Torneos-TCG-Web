@@ -439,7 +439,9 @@ Deno.serve(async (request) => {
       if (error || !data.user) throw error ?? new Error('No se pudo crear la cuenta');
       const { error: updateError } = await adminClient
         .from('profiles')
-        .update({ display_name: displayName, role })
+        // role_locked: el rol lo eligió el superadministrador. Sin esto, la cuenta nueva debía
+        // "completar el perfil" al entrar y podía cambiarse el rol (un admin quedaba degradado).
+        .update({ display_name: displayName, role, role_locked: true })
         .eq('id', data.user.id);
       if (updateError) throw updateError;
       // El trigger de la migración 20261201120000 registra 'account.created' como si la cuenta

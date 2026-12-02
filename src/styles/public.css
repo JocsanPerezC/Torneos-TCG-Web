@@ -39,6 +39,26 @@
 .public-scoreboard__back:hover {
   color: var(--accent);
 }
+/* Volver a la izquierda; hora de la última carga y «Actualizar» a la derecha. */
+.public-scoreboard__toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  margin-bottom: 0.5rem;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+}
+.public-scoreboard__toolbar .public-scoreboard__back {
+  margin-bottom: 0;
+}
+.public-scoreboard__refresh {
+  display: flex;
+  margin-left: auto;
+  align-items: center;
+  gap: 0.75rem;
+  color: var(--ink-soft);
+  font-size: var(--app-text-sm);
+}
 .public-scoreboard__masthead::after {
   content: '';
   position: absolute;

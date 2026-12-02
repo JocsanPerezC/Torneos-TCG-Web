@@ -38,11 +38,11 @@
 - [ ] App para Windows (Microsoft Store, desde la PWA) para organizadores y Android (Play Store como TWA) para jugadores: plan en [apps-escritorio-y-android.md](apps-escritorio-y-android.md).
 - [ ] Botón propio de «Instalar app» (en Configuración; en iPhone, instrucciones de Compartir → Agregar a inicio).
 - [x] Página “Acerca de” y contacto (`/about`): qué hace la app, para quién es y cómo escribir; enlazada desde el pie del landing.
-- [ ] Vista pública en vivo: `/t/:slug` carga el torneo una sola vez; que se actualice sola (cada 30–60 s y al volver a la pestaña, o con Supabase Realtime).
-- [ ] Idioma del documento: `<html lang>` se queda en `es` aunque se elija inglés; actualizarlo al cambiar de idioma.
+- [x] Vista pública: botón «Actualizar» y hora de la última carga en `/t/:slug` (no se actualiza sola, por decisión).
+- [x] Idioma del documento: `<html lang>` sigue al idioma elegido.
 - [ ] Título por pantalla: todas las pestañas se llaman igual; poner `document.title` por ruta (p. ej. «Rondas · Commander de sábado»).
 - [ ] Vista previa al compartir (Open Graph y Twitter): general en `index.html` (falta una imagen de 1200×630) y por torneo en `/t/:slug` con una función de Vercel.
-- [ ] Pruebas de `src/domain/pairing.ts`: tamaños de mesa, mesas máximas y rivales repetidos.
+- [x] Emparejamiento suizo y sus pruebas (`src/domain/pairing.test.ts`): primera ronda mezclada, luego por puntos sin repetir rivales mientras se pueda (intercambio entre mesas); tamaños de mesa y mesas máximas.
 - [x] Rondas más rápidas y seguras: «¿Quién ganó?» por mesa, errores junto a cada campo, estado de guardado por mesa con «Reintentar», progreso «3/6 mesas», mesas guardadas plegadas, reabrir la última ronda y mover jugadores del borrador sin arrastrar.
 - [x] Rondas: avisar antes de cambiar de ronda (o recargar la pestaña) si una mesa tiene cambios sin guardar.
 - [x] Avisos emergentes: en celular van abajo (sobre la barra inferior) y un aviso de éxito nuevo reemplaza al anterior.

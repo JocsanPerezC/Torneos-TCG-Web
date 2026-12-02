@@ -23,6 +23,15 @@ void i18n.use(initReactI18next).init({
   interpolation: { escapeValue: false },
 });
 
-i18n.on('languageChanged', (language) => localStorage.setItem('torneos-tcg.language', language));
+// <html lang> sigue al idioma elegido: lo usan los lectores de pantalla y el traductor del navegador.
+const syncDocumentLanguage = (language: string) => {
+  if (typeof document !== 'undefined') document.documentElement.lang = language;
+};
+syncDocumentLanguage(i18n.language);
+
+i18n.on('languageChanged', (language) => {
+  localStorage.setItem('torneos-tcg.language', language);
+  syncDocumentLanguage(language);
+});
 
 export default i18n;

@@ -1,11 +1,11 @@
 import { Link, useParams, useSearchParams } from 'react-router-dom';
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { useAuth } from '@/state/AuthContext';
 import { loadPublicTournament } from '@/data/tournamentRepository';
 import { loadPlayerTournaments } from '@/data/playerRepository';
 import { findParticipant, tournamentWinners } from '@/domain/playerSpot';
 import type { Tournament } from '@/domain/types';
-import { ArrowLeft, Hourglass, Info, SearchX } from 'lucide-react';
+import { ArrowLeft, Hourglass, Info, RefreshCw, SearchX } from 'lucide-react';
 import { tournamentStatistics, winMethodStatistics } from '@/domain/statistics';
 import { standings } from '@/domain/scoring';
 import { formatDuration, podDuration } from '@/domain/timing';
@@ -29,11 +29,16 @@ export function PublicView() {
   const [loading, setLoading] = useState(true);
   // Nombre con el que el jugador con sesión está inscrito, para marcar su fila y su mesa.
   const [youName, setYouName] = useState<string>();
+  // Hora de la última carga. La vista no se actualiza sola: el botón «Actualizar» la recarga.
+  const [loadedAt, setLoadedAt] = useState<Date>();
+  const [refreshing, setRefreshing] = useState(false);
   useEffect(() => {
     let active = true;
     void loadPublicTournament(slug ?? '')
       .then((data) => {
-        if (active) setTournament(data);
+        if (!active) return;
+        setTournament(data);
+        setLoadedAt(new Date());
       })
       .finally(() => {
         if (active) setLoading(false);
@@ -41,6 +46,17 @@ export function PublicView() {
     return () => {
       active = false;
     };
+  }, [slug]);
+  const refresh = useCallback(async () => {
+    setRefreshing(true);
+    try {
+      setTournament(await loadPublicTournament(slug ?? ''));
+      setLoadedAt(new Date());
+    } catch {
+      // Sin conexión: se queda lo que ya estaba en pantalla.
+    } finally {
+      setRefreshing(false);
+    }
   }, [slug]);
   const tournamentId = tournament?.id;
   useEffect(() => {
@@ -116,10 +132,33 @@ export function PublicView() {
     <main className="public-scoreboard">
       <div className="public-scoreboard__wrap">
         {/* Navegación de la página, fuera de la tarjeta del torneo. */}
-        <Link to={user ? '/dashboard' : '/'} className="public-scoreboard__back">
-          <ArrowLeft size={16} aria-hidden />
-          {i18n.t(user ? 'app.public.back' : 'app.public.goHome')}
-        </Link>
+        <div className="public-scoreboard__toolbar">
+          <Link to={user ? '/dashboard' : '/'} className="public-scoreboard__back">
+            <ArrowLeft size={16} aria-hidden />
+            {i18n.t(user ? 'app.public.back' : 'app.public.goHome')}
+          </Link>
+          <div className="public-scoreboard__refresh">
+            {loadedAt && (
+              <span aria-live="polite">
+                {i18n.t('app.public.updatedAt', {
+                  time: loadedAt.toLocaleTimeString(i18n.language, {
+                    hour: 'numeric',
+                    minute: '2-digit',
+                  }),
+                })}
+              </span>
+            )}
+            <button
+              type="button"
+              className="app-button app-button--secondary"
+              disabled={refreshing}
+              onClick={() => void refresh()}
+            >
+              <RefreshCw size={16} aria-hidden className={refreshing ? 'animate-spin' : ''} />
+              {i18n.t(refreshing ? 'app.public.refreshing' : 'app.public.refresh')}
+            </button>
+          </div>
+        </div>
         <header className="public-scoreboard__masthead">
           <h1>{tournament.name}</h1>
           <span>

@@ -310,6 +310,9 @@ export const tournaments = {
     finishedWinner_one: 'Finalizado · Ganó {{names}}',
     finishedWinner_other: 'Finalizado · Ganaron {{names}}',
     statistics: 'Estadísticas',
+    refresh: 'Actualizar',
+    refreshing: 'Actualizando…',
+    updatedAt: 'Actualizado a las {{time}}',
   },
   organizerDashboard: {
     activeFocus: 'En marcha',
