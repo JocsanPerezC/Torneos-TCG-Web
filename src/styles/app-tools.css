@@ -5,8 +5,7 @@
   align-items: center;
   gap: 0.35rem;
 }
-.app-shell-header__link,
-.app-shell-header__signout {
+.app-shell-header__link {
   display: inline-flex;
   height: 2.25rem;
   align-items: center;
@@ -24,8 +23,7 @@
     transform 160ms ease,
     font-style 160ms ease;
 }
-.app-shell-header__link:hover,
-.app-shell-header__signout:hover {
+.app-shell-header__link:hover {
   background: transparent;
   color: var(--red);
   font-style: italic;
@@ -33,11 +31,6 @@
 }
 .app-shell-header__link--admin {
   color: var(--violet);
-}
-.app-shell-header__signout {
-  border: 1px solid var(--border-strong);
-  background: var(--card);
-  cursor: pointer;
 }
 .trial-header__short-label {
   display: none;
@@ -103,37 +96,8 @@
 .app-button--primary:hover:not(:disabled) {
   background: var(--primary-hover);
 }
-.create-tournament-button {
-  overflow: hidden;
-  transition:
-    width 220ms ease,
-    min-width 220ms ease,
-    padding 220ms ease,
-    transform 150ms ease,
-    box-shadow 150ms ease,
-    background 150ms ease;
-}
-.create-tournament-button {
-  width: 9rem;
-}
-.create-tournament-button.is-loading {
-  width: 2.75rem;
-  min-width: 2.75rem;
-  padding-inline: 0;
-}
-.create-tournament-button.is-success {
-  width: min(100%, 22rem);
-  min-height: 3rem;
-  white-space: normal;
-}
-.create-tournament-button.is-success:disabled {
-  opacity: 1;
-}
 .action-feedback-button__loader {
   animation: app-spin 800ms linear infinite;
-}
-.action-feedback-button__result {
-  line-height: 1.25;
 }
 .app-button--secondary {
   background: var(--paper);

@@ -30,18 +30,11 @@
   .app-stat-pill {
     min-height: 4.75rem;
   }
-  .create-tournament-button,
   .toast-viewport {
     max-width: 100%;
   }
-  .tournament-tabs {
-    margin-inline: -0.25rem;
-  }
   .settings-desk__fields,
   .settings-desk__steppers {
-    grid-template-columns: 1fr;
-  }
-  .settings-desk__switches {
     grid-template-columns: 1fr;
   }
   .standings-podium {
@@ -93,8 +86,7 @@
     align-items: flex-start;
     flex-direction: column;
   }
-  .app-shell-header__link,
-  .app-shell-header__signout {
+  .app-shell-header__link {
     padding: 0.45rem;
   }
 }
@@ -217,14 +209,12 @@
   }
   .app-button,
   .tournament-ticket,
-  .tournament-tabs__tab,
   .game-table__draft-players button {
     transition: none;
   }
   .app-button:hover:not(:disabled),
   .tournament-ticket:hover,
-  .tournament-ticket:nth-child(even):hover,
-  .tournament-tabs__tab:hover {
+  .tournament-ticket:nth-child(even):hover {
     transform: none;
   }
 }

@@ -382,15 +382,6 @@
   fill: currentColor;
 }
 
-@keyframes live-pulse {
-  0%,
-  100% {
-    box-shadow: 0 0 0 0 rgba(33, 184, 118, 0.5);
-  }
-  50% {
-    box-shadow: 0 0 0 0.38rem rgba(33, 184, 118, 0);
-  }
-}
 /* Con cuatro enlaces ya no caben junto a las acciones: pasan al menú, que también los tiene. */
 @media (max-width: 1080px) {
   .landing-header__links {
