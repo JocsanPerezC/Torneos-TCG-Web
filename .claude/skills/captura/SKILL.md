@@ -23,7 +23,7 @@ Todo el trabajo lo hace `scripts/captura.mjs`: levanta Vite en un puerto libre, 
    node scripts/captura.mjs about --full --reduce-motion --out <carpeta-temporal>
    ```
 
-   Opciones: `--view desktop,tablet,mobile` (1440, 768 y 390 px; por defecto `desktop,mobile`), `--lang es,en` (por defecto ambos), `--selector <css>` recorta a un elemento, `--full` toma la página completa, `--reduce-motion` quita animaciones (útil en el landing por GSAP), `--wait <ms>` espera más tras cargar (por defecto 1200), `--url http://localhost:5173` usa un servidor ya levantado. El script imprime la ruta absoluta de cada PNG.
+   Opciones: `--view desktop,tablet,mobile` (1440, 768 y 390 px; por defecto `desktop,mobile`), `--lang es,en` (por defecto ambos), `--selector <css>` recorta a un elemento, `--full` toma la página completa, `--reduce-motion` quita animaciones (útil en el landing por GSAP), `--dark` captura en modo oscuro (el landing y las páginas legales siempre salen en claro), `--wait <ms>` espera más tras cargar (por defecto 1200), `--url http://localhost:5173` usa un servidor ya levantado. El script imprime la ruta absoluta de cada PNG.
 
 3. Abre cada PNG y revisa, según `docs/design-system.md`: textos sin cortar ni desbordar en los dos idiomas (el inglés suele ser más corto, el español más largo), 390 px sin scroll horizontal, contraste, foco y jerarquía. Si algo se ve mal, corrígelo y vuelve a capturar solo esa vista.
 4. Informa qué revisaste (rutas, tamaños e idiomas), qué encontraste y las rutas absolutas de las capturas.

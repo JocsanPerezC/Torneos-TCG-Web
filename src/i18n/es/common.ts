@@ -129,6 +129,9 @@ export const common = {
     },
     appearance: {
       title: 'Apariencia',
+      darkMode: 'Modo oscuro',
+      darkModeHelp:
+        'Colores oscuros en este dispositivo. La portada y las páginas legales siguen en claro.',
       reduceMotion: 'Reducir animaciones',
       reduceMotionHelp:
         'Quita los movimientos de la app en este dispositivo. Si tu sistema ya pide menos movimiento, se respeta igual.',

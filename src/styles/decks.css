@@ -96,7 +96,7 @@
   border-radius: 50%;
 }
 .deck-pip--W {
-  background: #f8f1d4;
+  background: var(--gold-soft);
 }
 .deck-pip--U {
   background: #3d7bd8;

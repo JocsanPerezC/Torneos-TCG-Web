@@ -12,7 +12,8 @@
 - [x] Contador avanzado: daño de comandante por rival (con compañeros), veneno, impuesto, monarca e iniciativa, en un panel que se abre tocando el nombre del asiento; nombres propios por asiento y pantalla completa (Android y computadoras).
 - [ ] Contador: cargar los nombres de la mesa actual del torneo.
 - [x] Buscador y filtros: "Mis torneos" del organizador busca por nombre o formato y filtra por estado y formato (en la URL); la lista de jugadores de cada torneo ya tenía buscador.
-- [ ] Modo oscuro y selector de tema.
+- [x] Modo oscuro: interruptor por dispositivo en Configuración; el landing, Acerca de y las páginas legales siguen en claro.
+- [ ] Modo oscuro en el landing, Acerca de y las páginas legales.
 - [x] Configuración: reducir animaciones (por dispositivo), perfil público, «Mis datos» (página para guardar como PDF) y enlaces a Acerca de, Privacidad, Términos y Contacto.
 - [ ] Configuración: vida inicial y jugadores por defecto del contador, mantener la pantalla encendida en el contador y valores por defecto de un torneo nuevo para organizadores.
 - [x] Mis mazos: enlace de Moxfield o Archidekt, nombre y comandante de Scryfall (`/mazos`).

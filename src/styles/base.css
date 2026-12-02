@@ -24,6 +24,9 @@
   --color-violet: var(--violet);
   --color-violet-soft: var(--violet-soft);
   --color-success-soft: var(--success-soft);
+  --color-success-border: var(--success-border);
+  --color-accent-border: var(--accent-border);
+  --color-violet-border: var(--violet-border);
   --font-sans: var(--font-sans);
 }
 
@@ -58,6 +61,24 @@
   --pastel-sky: #f3f5ff;
   --pastel-mint: #f2fff7;
   --pastel-butter: #fff7df;
+  --pastel-lilac: #faf7ff;
+  /* Familias de color: fondos suaves, bordes y textos de error, dorado (victoria), azul y verde. */
+  --danger-soft: #fff0ed;
+  --danger-soft-strong: #ffe1dd;
+  --danger-border: #c16a64;
+  --gold: #b07a00;
+  --gold-text: #8a5f00;
+  --gold-soft: #fff6df;
+  --gold-border: #d9c08a;
+  --accent-text: #2947dc;
+  --accent-tint: #dce5ff;
+  --accent-border: #d6deff;
+  --violet-border: #ddd0ff;
+  --success-tint: #d9f6e7;
+  --success-border: #bde8cc;
+  --forest: #183b2d;
+  /* Velo sobre el patrón del fondo. */
+  --background-veil: 72%;
   /* Escala con prefijo app- para no pisar --radius-* y --shadow-* de Tailwind. */
   --app-radius-sm: 0.65rem 0.3rem;
   --app-radius-md: 1rem 0.4rem;
@@ -77,6 +98,62 @@
   background: var(--background);
   font-synthesis: none;
 }
+
+/*
+ * Modo oscuro (Configuración → «Modo oscuro», ver src/lib/theme.ts). Solo redefine tokens: los
+ * estilos de cada área usan var(). Solo en pantalla: al imprimir (Mis datos) se usa el tema claro.
+ * La tinta pasa a crema para conservar los bordes marcados de la identidad.
+ */
+@media screen {
+  html.dark {
+    color-scheme: dark;
+    --background: #1a1813;
+    --foreground: #f3eddc;
+    --card: #25221c;
+    --card-foreground: #f3eddc;
+    --secondary: #332f27;
+    --secondary-foreground: #f3eddc;
+    --muted: #332f27;
+    --muted-foreground: #b4ad9c;
+    --accent: #7088ff;
+    --accent-foreground: #111111;
+    --border: #3b372e;
+    --violet: #a68cff;
+    --blue: #7088ff;
+    --ink-soft: #d3ccb9;
+    --primary-strong: #5fd69f;
+    --primary-hover: #2bcf87;
+    --danger-text: #f2958a;
+    --border-strong: #4a4538;
+    --paper: #25221c;
+    --highlight: #4a3f17;
+    --accent-soft: #262c4f;
+    --violet-soft: #2f2650;
+    --success-soft: #1d3829;
+    --pastel-sky: #222740;
+    --pastel-mint: #1e3127;
+    --pastel-butter: #383019;
+    --pastel-lilac: #2a2440;
+    --danger-soft: #3a2220;
+    --danger-soft-strong: #4a2925;
+    --danger-border: #9c4f49;
+    --gold: #e0a526;
+    --gold-text: #f0c35a;
+    --gold-soft: #3a3019;
+    --gold-border: #7a6433;
+    --accent-text: #9aabff;
+    --accent-tint: #2c3566;
+    --accent-border: #3d4a8a;
+    --violet-border: #4b3d80;
+    --success-tint: #1f4231;
+    --success-border: #2f6247;
+    --forest: #8fd6b0;
+    --app-shadow-sm: 3px 4px 0 rgba(0, 0, 0, 0.45);
+    --app-shadow-md: 5px 6px 0 rgba(0, 0, 0, 0.45);
+    --app-shadow-lg: 8px 9px 0 rgba(0, 0, 0, 0.5);
+    --background-veil: 90%;
+  }
+}
 * {
   box-sizing: border-box;
 }
@@ -84,13 +161,13 @@ body {
   min-width: 320px;
   min-height: 100vh;
   margin: 0;
-  background-color: #fcfaec;
+  background-color: var(--background);
   background-image:
     linear-gradient(
       120deg,
-      rgba(252, 250, 236, 0.72) 0%,
-      rgba(252, 250, 236, 0.62) 55%,
-      rgba(252, 250, 236, 0.78) 100%
+      color-mix(in srgb, var(--background) var(--background-veil), transparent) 0%,
+      color-mix(in srgb, var(--background) calc(var(--background-veil) - 10%), transparent) 55%,
+      color-mix(in srgb, var(--background) calc(var(--background-veil) + 6%), transparent) 100%
     ),
     url('/edh-bg-pattern.svg');
   background-position: center, center;

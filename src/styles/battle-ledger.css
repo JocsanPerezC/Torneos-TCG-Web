@@ -151,26 +151,26 @@
   min-height: 17rem;
   border-color: var(--red);
   border-radius: 2rem 0.75rem 2.6rem 1rem;
-  background: #fff8f6;
+  background: var(--danger-soft);
 }
 .battle-note--unstoppable {
   --tilt: 0.65deg;
   grid-column: span 5;
   min-height: 17rem;
   border-radius: 0.8rem 2.5rem 0.8rem 2.5rem;
-  background: #fffdf2;
+  background: var(--paper);
 }
 .battle-note--rivals {
   --tilt: 1deg;
   grid-column: span 5;
   border-radius: 2rem 1rem 0.75rem 2rem;
-  background: #f7f9ff;
+  background: var(--pastel-sky);
 }
 .battle-note--comeback {
   --tilt: -1deg;
   grid-column: span 4;
   border-radius: 1.75rem 0.75rem 1.75rem 0.75rem;
-  background: #f4f7ff;
+  background: var(--pastel-sky);
 }
 .battle-note--constant {
   --tilt: 0.35deg;
@@ -178,7 +178,7 @@
   border-style: dashed;
   border-color: var(--primary-strong);
   border-radius: 1.7rem 0.7rem 1.7rem 0.7rem;
-  background: #f6fffa;
+  background: var(--pastel-mint);
 }
 .battle-note__hero-number {
   display: inline-block;
@@ -392,7 +392,7 @@
   overflow: hidden;
   border: 2px solid var(--foreground);
   border-radius: 2.2rem 0.8rem 2.2rem 0.8rem;
-  background: #fff6dc;
+  background: var(--gold-soft);
   box-shadow: var(--app-shadow-md);
   transform: rotate(-0.4deg);
 }
@@ -494,14 +494,14 @@
   width: 1rem;
   height: 1rem;
   flex: none;
-  color: #8a5f00;
+  color: var(--gold-text);
 }
 .win-method-bars__track {
   height: 0.75rem;
   overflow: hidden;
-  border: 1px solid #d9c08a;
+  border: 1px solid var(--gold-border);
   border-radius: var(--app-radius-pill);
-  background: #fffaf0;
+  background: var(--paper);
 }
 .win-method-bars__track > span {
   display: block;
@@ -523,12 +523,12 @@
   grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
   align-items: start;
   gap: 1rem 1.75rem;
-  border-color: #b07a00;
-  background: #fffdf5;
+  border-color: var(--gold);
+  background: var(--paper);
 }
 .battle-win-methods .battle-note__stamp {
   grid-column: 1 / -1;
-  color: #8a5f00;
+  color: var(--gold-text);
 }
 .battle-win-methods__facts {
   display: grid;
@@ -536,7 +536,7 @@
   margin: 0;
 }
 .battle-win-methods__facts dt {
-  color: #8a5f00;
+  color: var(--gold-text);
   font-size: var(--app-text-xs);
   font-weight: 700;
 }
@@ -624,7 +624,7 @@
 .battle-note--bloodiestTable {
   border-color: var(--red);
   border-radius: 1.5rem 0.6rem 1.5rem 0.6rem;
-  background: #fff4f2;
+  background: var(--danger-soft);
 }
 .battle-note--closestTable {
   border-radius: 0.6rem 1.8rem 0.6rem 1.8rem;
@@ -633,21 +633,21 @@
 .battle-note--drawRoyalty {
   border-style: dashed;
   border-radius: 0.65rem 1.6rem 1.6rem 0.65rem;
-  background: #fbfaff;
+  background: var(--pastel-lilac);
 }
 .battle-note--punchingBag {
   border-color: var(--danger-text);
   border-radius: 2rem 1rem 1rem 1rem;
-  background: #fff8f6;
+  background: var(--danger-soft);
 }
 .battle-note--losingStreak {
   border-radius: 0.8rem 0.8rem 2rem 0.8rem;
-  background: #f7f7f7;
+  background: var(--secondary);
 }
 .battle-note--tableHead {
   border-color: var(--violet);
   border-radius: 0.8rem 2rem 0.8rem 2rem;
-  background: #faf7ff;
+  background: var(--pastel-lilac);
 }
 .battle-note--firstBlood {
   border-color: var(--violet);
@@ -658,13 +658,13 @@
   border-style: dashed;
   border-color: var(--primary-strong);
   border-radius: 1.1rem 2rem 1.1rem 2rem;
-  background: #f5fff9;
+  background: var(--pastel-mint);
 }
 .battle-note--fastestWin {
   --rec-color: var(--primary-strong);
   border-color: var(--primary-strong);
   border-radius: 1.6rem 0.6rem 1.6rem 0.6rem;
-  background: #f2fff8;
+  background: var(--pastel-mint);
 }
 .battle-stopwatch {
   width: 3.4rem;
@@ -677,7 +677,7 @@
 .battle-note--bestRound {
   border-color: var(--accent);
   border-radius: 2rem 2rem 0.7rem 0.7rem;
-  background: #f5f7ff;
+  background: var(--pastel-sky);
 }
 .battle-ledger .battle-record .battle-note__stamp,
 .battle-ledger .battle-table .battle-note__stamp {
@@ -793,7 +793,7 @@
   padding: 1rem 1.1rem 1.1rem;
   border: 2px dashed var(--border);
   border-radius: 1.2rem;
-  background: rgba(255, 255, 255, 0.55);
+  background: color-mix(in srgb, var(--card) 55%, transparent);
 }
 .battle-unsettled > h3 {
   margin-bottom: 0.7rem;

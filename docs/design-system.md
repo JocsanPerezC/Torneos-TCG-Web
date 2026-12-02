@@ -59,6 +59,17 @@ Declarados en `src/styles/base.css`. En CSS se usan con `var()`. Los colores tam
 
 No escribas un `font-size` menor que `--app-text-2xs` (11,2 px) ni un valor suelto entre 0.7 y 0.9rem: usa el token. Los títulos y cifras grandes siguen con su tamaño propio. Los radios, sombras y textos llevan el prefijo `app-` para no pisar `--radius-*`, `--shadow-*` ni `--text-*` de Tailwind, que usan `rounded-*` y `shadow-*`. Usa estos tokens antes de escribir un hex, radio o sombra nuevos.
 
+Además hay familias de color con su propio token: error (`--danger-soft`, `--danger-soft-strong`, `--danger-border`), dorado de victoria (`--gold`, `--gold-text`, `--gold-soft`, `--gold-border`), azul (`--accent-text`, `--accent-tint`, `--accent-border`), verde (`--success-tint`, `--success-border`, `--forest`) y `--pastel-lilac`.
+
+### Modo oscuro
+
+Configuración → «Modo oscuro» pone `html.dark`, que redefine los tokens en `src/styles/base.css` (solo en pantalla: al imprimir se usa el claro). La tinta pasa a crema, así que los bordes marcados y las sombras desplazadas se conservan; las sombras son negras. El landing, Acerca de y las páginas legales siguen en claro.
+
+- No escribas colores sueltos para fondos, bordes o textos: usa un token. Si agregas un token de color, define también su valor dentro de `html.dark`.
+- Los colores fijos que valen igual en los dos temas (asientos del contador, pips de color de mazo, `color: #fff` sobre un relleno de color) pueden quedar como están.
+- Para un caso puntual, agrega una regla `html.dark …` al final del archivo del área.
+- Revisa los cambios en los dos temas: `node scripts/captura.mjs muestrario#<sección> --dark`.
+
 La tipografía base es **Fredoka**. Combina esquinas redondeadas ligeramente irregulares, bordes oscuros de 1.5–2 px y sombras cortas desplazadas. No conviertas esos elementos en un efecto pesado.
 
 ## Superficies y fichas

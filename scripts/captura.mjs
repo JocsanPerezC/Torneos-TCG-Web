@@ -28,6 +28,7 @@ const usage = `Uso: node scripts/captura.mjs <ruta> [opciones]
   --selector <css>       recorta la captura a ese elemento
   --full                 página completa en vez de solo la ventana
   --reduce-motion        desactiva las animaciones de la app
+  --dark                 modo oscuro (agrega -dark al nombre del archivo)
   --wait <ms>            espera extra después de cargar (por defecto 1200)
   --url <base>           usa un servidor ya levantado (por ejemplo http://localhost:5173)`;
 
@@ -39,6 +40,7 @@ function parseArgs(argv) {
     selector: '',
     full: false,
     reduceMotion: false,
+    dark: false,
     wait: 1200,
     url: '',
     route: '',
@@ -56,6 +58,7 @@ function parseArgs(argv) {
     else if (arg === '--selector') options.selector = next();
     else if (arg === '--full') options.full = true;
     else if (arg === '--reduce-motion') options.reduceMotion = true;
+    else if (arg === '--dark') options.dark = true;
     else if (arg === '--wait') options.wait = Number(next());
     else if (arg === '--url') options.url = next().replace(/\/$/, '');
     else if (arg === '--help' || arg === '-h') {
@@ -215,6 +218,7 @@ async function capture(cdp, sessionId, url, view, lang, options) {
   await send('Emulation.setDeviceMetricsOverride', viewports[view]);
   const storage = [`localStorage.setItem('torneos-tcg.language', '${lang}');`];
   if (options.reduceMotion) storage.push(`localStorage.setItem('torneos-tcg.reduce-motion', '1');`);
+  if (options.dark) storage.push(`localStorage.setItem('torneos-tcg.theme', 'dark');`);
   const { identifier } = await send('Page.addScriptToEvaluateOnNewDocument', {
     source: storage.join('\n'),
   });
@@ -287,7 +291,10 @@ async function main() {
     for (const lang of options.langs)
       for (const view of options.views) {
         const image = await capture(cdp, sessionId, url, view, lang, options);
-        const file = resolve(options.out, `${slug}-${lang}-${view}.png`);
+        const file = resolve(
+          options.out,
+          `${slug}-${lang}-${view}${options.dark ? '-dark' : ''}.png`,
+        );
         writeFileSync(file, image);
         console.log(file);
       }

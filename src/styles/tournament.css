@@ -255,7 +255,7 @@
 }
 .player-slip.is-withdrawn {
   opacity: 0.66;
-  background: #f5f3ec;
+  background: var(--secondary);
 }
 @keyframes player-slip-added {
   from {
@@ -280,7 +280,7 @@
   place-items: center;
   border: 1.5px solid var(--foreground);
   border-radius: 50%;
-  background: #dce5ff;
+  background: var(--accent-tint);
   color: var(--foreground);
   font-size: var(--app-text-xs);
   font-weight: 700;
@@ -295,7 +295,7 @@
   object-fit: cover;
 }
 .player-slip:nth-child(3n + 2) .player-slip__avatar {
-  background: #d9f6e7;
+  background: var(--success-tint);
 }
 .player-slip:nth-child(3n) .player-slip__avatar {
   background: var(--violet-soft);
@@ -348,7 +348,7 @@
 }
 .rounds-deck__header h2 .app-help:hover,
 .standings-board > header h2 .app-help:hover {
-  background: #dce5ff;
+  background: var(--accent-tint);
 }
 .standings-board > header h2 {
   display: inline-flex;
@@ -491,9 +491,9 @@
   position: relative;
   padding: 0.85rem;
   overflow: hidden;
-  border: 2px solid #183b2d;
+  border: 2px solid var(--forest);
   border-radius: 1.15rem 0.45rem 1.15rem 0.45rem;
-  background: #eafff1;
+  background: var(--success-soft);
   box-shadow: var(--app-shadow-sm);
 }
 .game-table::before {
@@ -535,7 +535,7 @@
   font-weight: 500;
 }
 .game-table--draft {
-  background: #f4f7ff;
+  background: var(--pastel-sky);
   border-color: var(--accent);
 }
 .game-table--draft h4 {
@@ -560,7 +560,7 @@
   margin-top: 0.75rem;
 }
 .game-table__draft-players button {
-  border: 1px solid #bfcaf9;
+  border: 1px solid var(--accent-border);
   border-radius: var(--app-radius-sm);
   padding: 0.52rem 0.6rem;
   background: var(--card);
@@ -629,7 +629,7 @@
 }
 .outcome-chips__option--win.is-selected {
   border-color: var(--primary-strong);
-  background: #d9f6e7;
+  background: var(--success-tint);
   /* Texto oscuro: el verde sobre verde claro quedaba en 4,3:1. */
   color: var(--foreground);
 }
@@ -638,7 +638,7 @@
 }
 .outcome-chips__option--loss.is-selected {
   border-color: var(--danger-text);
-  background: #ffe1dd;
+  background: var(--danger-soft-strong);
   color: var(--danger-text);
 }
 .outcome-chips__option--draw.is-selected {
@@ -671,17 +671,17 @@
   padding: 1.1rem 0.85rem;
   border: 2px solid var(--foreground);
   border-radius: 1.1rem 0.45rem 1.1rem 0.45rem;
-  background: #fff7df;
+  background: var(--pastel-butter);
   text-align: center;
   box-shadow: var(--app-shadow-sm);
 }
 .standings-podium__place--2 {
   margin-top: 1.25rem;
-  background: #f1f2f1;
+  background: var(--secondary);
 }
 .standings-podium__place--3 {
   margin-top: 2.25rem;
-  background: #ffe9e1;
+  background: var(--danger-soft-strong);
 }
 .standings-podium__rank {
   position: absolute;
@@ -748,7 +748,7 @@
 }
 .standings-table th {
   padding: 0.65rem 0.6rem;
-  background: #f1eee3;
+  background: var(--secondary);
   color: var(--ink-soft);
   font-size: var(--app-text-2xs);
   text-align: left;
@@ -769,10 +769,10 @@
   font-variant-numeric: tabular-nums;
 }
 .standings-table tr:hover {
-  background: #fff9e9;
+  background: var(--paper);
 }
 .standings-table tr.is-podium {
-  background: #fffdf3;
+  background: var(--paper);
 }
 @keyframes standings-row-moved {
   from {
@@ -1130,11 +1130,11 @@
 /* Reglas de la casa: una regla que se despliega con sus opciones (forma de victoria).
    Hoy solo la usa la maqueta de /muestrario. Dorado: el color de la victoria. */
 .tournament-rule--win-method:has(input:checked) {
-  border-color: #b07a00;
-  background: #fff6df;
+  border-color: var(--gold);
+  background: var(--gold-soft);
 }
 .tournament-rule--win-method:has(input:checked) .tournament-rule__copy > svg {
-  color: #8a5f00;
+  color: var(--gold-text);
 }
 /* Su descripción es más larga: puede ocupar dos líneas en vez de cortarse. */
 .tournament-rule--win-method .tournament-rule__copy small {
@@ -1179,7 +1179,7 @@
   min-width: 0;
   margin: 0;
   padding: 0.85rem;
-  border: 1px solid #b07a00;
+  border: 1px solid var(--gold);
   border-top: 1px dashed var(--border-strong);
   border-radius: 0 0 var(--app-radius-md) var(--app-radius-md);
   background: var(--card);
@@ -1235,12 +1235,12 @@
   border-color: var(--foreground);
 }
 .win-method-chip.is-selected {
-  border-color: #8a5f00;
-  background: #fff6df;
+  border-color: var(--gold-text);
+  background: var(--gold-soft);
   color: var(--foreground);
 }
 .win-method-chip.is-selected svg {
-  color: #8a5f00;
+  color: var(--gold-text);
 }
 .win-method-chip:has(input:focus-visible) {
   outline: 3px solid rgba(61, 90, 251, 0.28);
@@ -1256,9 +1256,9 @@
   min-width: 0;
   margin: 0.9rem 0 0;
   padding: 0.8rem 0.85rem 0.9rem;
-  border: 1.5px dashed #b07a00;
+  border: 1.5px dashed var(--gold);
   border-radius: var(--app-radius-md);
-  background: #fffaf0;
+  background: var(--paper);
 }
 .win-method-field legend {
   display: flex;
@@ -1375,9 +1375,9 @@
   gap: 0.25rem;
   margin-left: 0.45rem;
   padding: 0.1rem 0.5rem;
-  border: 1px solid #b07a00;
+  border: 1px solid var(--gold);
   border-radius: var(--app-radius-pill);
-  background: #fff6df;
+  background: var(--gold-soft);
   color: var(--foreground);
   font-size: var(--app-text-xs);
   font-weight: 700;
@@ -1388,7 +1388,7 @@
 .win-method-tag svg {
   width: 0.85rem;
   height: 0.85rem;
-  color: #8a5f00;
+  color: var(--gold-text);
 }
 .win-method-field legend small {
   color: var(--muted-foreground);
@@ -1472,7 +1472,7 @@
   padding: 1rem;
   border: 1.5px solid var(--danger-text);
   border-radius: var(--app-radius-md);
-  background: #fff5f2;
+  background: var(--danger-soft);
 }
 .settings-desk__finish > svg {
   width: 1.3rem;
@@ -1500,13 +1500,13 @@
   border: 1px solid var(--border-strong);
   border-radius: var(--app-radius-pill);
   padding: 0.16rem 0.42rem;
-  background: #f1eee3;
+  background: var(--secondary);
   color: var(--muted-foreground);
   font-size: var(--app-text-2xs);
   font-weight: 700;
 }
 .player-slip__status.is-active {
-  border-color: #bde8cc;
+  border-color: var(--success-border);
   background: var(--success-soft);
   color: var(--primary-strong);
 }
@@ -1830,11 +1830,11 @@
   font-weight: 700;
 }
 .pod-summary__row--win .pod-summary__outcome {
-  background: #d9f6e7;
+  background: var(--success-tint);
   color: var(--foreground);
 }
 .pod-summary__row--loss .pod-summary__outcome {
-  background: #ffe1dd;
+  background: var(--danger-soft-strong);
   color: var(--danger-text);
 }
 .pod-summary__row--draw .pod-summary__outcome {
@@ -1914,7 +1914,7 @@
 }
 .pod-quick__option.is-selected {
   border-color: var(--primary-strong);
-  background: #d9f6e7;
+  background: var(--success-tint);
 }
 .pod-quick__option--draw {
   border-style: dashed;

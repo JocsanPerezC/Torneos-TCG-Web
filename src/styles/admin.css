@@ -542,7 +542,7 @@
   white-space: nowrap;
 }
 .admin-pill.is-public {
-  border-color: #d6deff;
+  border-color: var(--accent-border);
   background: var(--accent-soft);
   color: var(--accent);
 }
@@ -645,8 +645,8 @@
 }
 .admin-pill.is-suspended,
 .admin-pill.is-danger {
-  border-color: #f3c9c2;
-  background: #fff0ed;
+  border-color: var(--danger-border);
+  background: var(--danger-soft);
   color: var(--danger-text);
 }
 
@@ -1012,7 +1012,7 @@
   border: 1.5px dashed var(--danger-text);
   border-radius: var(--app-radius-md);
   padding: 1rem;
-  background: #fff0ed;
+  background: var(--danger-soft);
 }
 .admin-detail__suspend label {
   font-size: var(--app-text-sm);

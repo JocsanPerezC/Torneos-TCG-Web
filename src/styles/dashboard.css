@@ -46,7 +46,7 @@
   bottom: 1.25rem;
   border-color: var(--accent);
   background: var(--paper);
-  color: #2947dc;
+  color: var(--accent-text);
   box-shadow: 3px 4px 0 rgba(61, 90, 251, 0.16);
 }
 .tournament-guide-button:hover:not(:disabled) {
@@ -80,7 +80,7 @@
   width: 2.25rem;
   height: 2.25rem;
   place-items: center;
-  border: 1.5px solid #d6deff;
+  border: 1.5px solid var(--accent-border);
   border-radius: 0.8rem 0.45rem 0.8rem 0.45rem;
   background: var(--accent-soft);
   color: var(--accent);
@@ -94,7 +94,7 @@
 }
 .tournament-guide__item p {
   margin-top: 0.2rem;
-  color: #655e54;
+  color: var(--muted-foreground);
   font-size: var(--app-text-md);
   line-height: 1.45;
 }
@@ -154,9 +154,9 @@
 .organizer-statistics__methods {
   margin-bottom: 1.25rem;
   padding: 1rem;
-  border: 1.5px solid #d9c08a;
+  border: 1.5px solid var(--gold-border);
   border-radius: var(--app-radius-md);
-  background: #fffdf5;
+  background: var(--paper);
 }
 .organizer-statistics__subtitle {
   margin: 0 0 0.65rem;
@@ -215,7 +215,7 @@
   min-height: 15rem;
   border-color: var(--primary-strong);
   border-radius: 2rem 0.75rem 2.4rem 1rem;
-  background: #f5fff9;
+  background: var(--pastel-mint);
 }
 .player-note--winrate .battle-note__stamp,
 .player-note--winrate .battle-note__hero-number {
@@ -231,7 +231,7 @@
   grid-column: span 5;
   min-height: 15rem;
   border-radius: 0.8rem 2.4rem 0.8rem 2.4rem;
-  background: #fffdf2;
+  background: var(--paper);
 }
 .player-note--form p {
   color: var(--ink-soft);
@@ -242,7 +242,7 @@
   grid-column: span 4;
   border-color: var(--accent);
   border-radius: 1.6rem 0.6rem 1.6rem 0.6rem;
-  background: #f5f7ff;
+  background: var(--pastel-sky);
 }
 .player-note--tournaments .battle-round-pips {
   flex-wrap: wrap;
@@ -260,7 +260,7 @@
   grid-column: span 4;
   border-color: var(--red);
   border-radius: 1.5rem 0.6rem 1.5rem 0.6rem;
-  background: #fff4f2;
+  background: var(--danger-soft);
 }
 .player-note--kills .battle-note__stamp,
 .player-note--kills .battle-score {
@@ -272,7 +272,7 @@
   min-height: 8.5rem;
   border-color: var(--violet);
   border-radius: 0.8rem 2rem 0.8rem 2rem;
-  background: #faf7ff;
+  background: var(--pastel-lilac);
 }
 .player-note--best .battle-note__stamp,
 .player-note--best .battle-score {
@@ -283,7 +283,7 @@
   grid-column: span 5;
   border-color: var(--primary-strong);
   border-radius: 1.6rem 0.6rem 1.6rem 0.6rem;
-  background: #f2fff8;
+  background: var(--pastel-mint);
 }
 .player-note--time .battle-note__stamp,
 .player-note--time .battle-score {
@@ -293,12 +293,12 @@
 .player-note--methods {
   --tilt: 0.2deg;
   grid-column: 1 / -1;
-  border-color: #b07a00;
+  border-color: var(--gold);
   border-radius: 0.6rem 1.6rem 0.6rem 1.6rem;
-  background: #fffdf5;
+  background: var(--paper);
 }
 .player-note--methods .battle-note__stamp {
-  color: #8a5f00;
+  color: var(--gold-text);
 }
 .player-note--methods p {
   margin-bottom: 0.85rem;
@@ -463,13 +463,13 @@
   border: 2px solid var(--foreground);
 }
 .player-history__position.is-podium-1 {
-  background: #fff3d6;
+  background: var(--gold-soft);
 }
 .player-history__position.is-podium-2 {
-  background: #f1f1f3;
+  background: var(--secondary);
 }
 .player-history__position.is-podium-3 {
-  background: #ffe6df;
+  background: var(--danger-soft-strong);
 }
 .player-history__name {
   display: grid;
@@ -511,13 +511,13 @@
   border-radius: var(--app-radius-pill);
 }
 .player-history__record .is-win {
-  background: #dcf7e9;
+  background: var(--success-tint);
 }
 .player-history__record .is-draw {
-  background: #fff1c7;
+  background: var(--gold-soft);
 }
 .player-history__record .is-loss {
-  background: #ffe1dc;
+  background: var(--danger-soft-strong);
 }
 .player-history__points {
   display: grid;
@@ -790,7 +790,7 @@
   margin-top: 0.85rem;
   border-radius: var(--app-radius-md);
   padding: 0.55rem 0.8rem;
-  background: rgba(255, 255, 255, 0.7);
+  background: color-mix(in srgb, var(--card) 70%, transparent);
   color: var(--foreground);
   font-size: 0.92rem;
   line-height: 1.4;
@@ -829,7 +829,7 @@
 .organizer-dashboard__champion svg {
   width: 1.05rem;
   height: 1.05rem;
-  color: #b7791f;
+  color: var(--gold);
 }
 .dashboard-join-prompt {
   display: grid;
@@ -874,7 +874,7 @@
 .dashboard-focus__status {
   display: inline-flex;
   margin-bottom: 0.45rem;
-  border: 1px solid #bde8cc;
+  border: 1px solid var(--success-border);
   border-radius: var(--app-radius-pill);
   padding: 0.12rem 0.42rem;
   background: var(--success-soft);
@@ -884,9 +884,9 @@
 }
 /* Torneo con todas sus rondas jugadas que solo espera su cierre. */
 .dashboard-focus__status.is-awaiting-close {
-  border-color: #f0d48a;
-  background: #fff4d6;
-  color: #8a5a00;
+  border-color: var(--gold-border);
+  background: var(--gold-soft);
+  color: var(--gold-text);
 }
 .dashboard-history > header {
   display: flex;
@@ -914,7 +914,7 @@
   border-top: 1px solid var(--border);
 }
 .dashboard-history__item:hover {
-  background: #fff7df;
+  background: var(--pastel-butter);
 }
 .dashboard-history__item > span {
   color: var(--accent);

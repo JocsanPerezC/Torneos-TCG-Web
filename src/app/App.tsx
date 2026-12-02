@@ -4,6 +4,7 @@ import { TournamentProvider } from '@/state/TournamentContext';
 import { AuthProvider } from '@/state/AuthContext';
 import { FormLimits } from '@/app/FormLimits';
 import { ScrollToTop } from '@/app/ScrollToTop';
+import { ThemeSync } from '@/app/ThemeSync';
 import { OfflineNotice } from '@/app/OfflineNotice';
 import { AppRouter } from '@/app/AppRouter';
 
@@ -14,6 +15,7 @@ export default function App() {
         <TournamentProvider>
           <FormLimits />
           <ScrollToTop />
+          <ThemeSync />
           <OfflineNotice />
           <AppRouter />
         </TournamentProvider>

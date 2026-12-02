@@ -1,16 +1,18 @@
 import { useState } from 'react';
-import { ChevronRight, FileText, Settings, Sparkles } from 'lucide-react';
+import { ChevronRight, FileText, Moon, Settings, Sparkles } from 'lucide-react';
 import { Link, Navigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { LanguageSelector } from '@/components/ui/LanguageSelector';
 import { useAuth } from '@/state/AuthContext';
 import { reduceMotionSetting, setReduceMotionSetting } from '@/lib/motion';
+import { darkModeSetting, setDarkModeSetting } from '@/lib/theme';
 import { PublicProfileSetting } from '@/features/profile/components/PublicProfileSetting';
 
 export function AppSettingsPage() {
   const { t } = useTranslation();
   const { configured, loading, user, isPlayer } = useAuth();
   const [reduceMotion, setReduceMotion] = useState(reduceMotionSetting);
+  const [darkMode, setDarkMode] = useState(darkModeSetting);
 
   if (configured && !loading && !user) return <Navigate to="/login" replace />;
   // Sin Supabase (modo demo) no hay cuenta: la configuración del dispositivo igual se muestra.
@@ -37,6 +39,24 @@ export function AppSettingsPage() {
       <section className="app-settings__group" aria-labelledby="settings-appearance">
         <h2 id="settings-appearance">{t('app.settings.appearance.title')}</h2>
         <div className="new-tournament-form__switches house-rule__head">
+          <label className="tournament-rule tournament-rule--settings">
+            <span className="tournament-rule__copy">
+              <Moon aria-hidden />
+              <span>
+                <strong>{t('app.settings.appearance.darkMode')}</strong>
+                <small>{t('app.settings.appearance.darkModeHelp')}</small>
+              </span>
+            </span>
+            <input
+              type="checkbox"
+              role="switch"
+              checked={darkMode}
+              onChange={(event) => {
+                setDarkMode(event.target.checked);
+                setDarkModeSetting(event.target.checked);
+              }}
+            />
+          </label>
           <label className="tournament-rule tournament-rule--settings">
             <span className="tournament-rule__copy">
               <Sparkles aria-hidden />

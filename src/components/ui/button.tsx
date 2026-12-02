@@ -10,7 +10,7 @@ const buttonVariants = cva(
       variant: {
         default:
           'border-[1.5px] border-primary-strong bg-primary text-primary-foreground hover:bg-primary-hover',
-        outline: 'border-[1.5px] border-foreground bg-white text-foreground hover:bg-secondary',
+        outline: 'border-[1.5px] border-foreground bg-card text-foreground hover:bg-secondary',
         ghost: 'text-foreground hover:text-accent',
       },
       size: { default: 'h-10 px-5 py-2', lg: 'h-12 px-7 text-base', sm: 'h-8 px-4 text-xs' },

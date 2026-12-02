@@ -24,11 +24,11 @@ a[href='/register'].underline {
   background: #dfe5ea;
 }
 .text-red-300.underline {
-  background: #fff1f0;
+  background: var(--danger-soft);
   color: var(--danger-text) !important;
 }
 .text-red-300.underline:hover {
-  background: #f9dfdc;
+  background: var(--danger-soft-strong);
 }
 
 h1,
@@ -58,7 +58,7 @@ main table tbody tr:hover {
 }
 .bg-slate-950\/80,
 .bg-slate-950\/95 {
-  background-color: rgba(252, 250, 236, 0.94) !important;
+  background-color: color-mix(in srgb, var(--background) 94%, transparent) !important;
 }
 .bg-slate-900,
 .bg-slate-900\/75 {
@@ -126,17 +126,17 @@ main table tbody tr:hover {
   background-color: var(--violet) !important;
 }
 .bg-red-950 {
-  background-color: #fff1f0 !important;
+  background-color: var(--danger-soft) !important;
 }
 .text-red-200,
 .text-red-300 {
   color: var(--danger-text) !important;
 }
 .border-red-700 {
-  border-color: #c16a64 !important;
+  border-color: var(--danger-border) !important;
 }
 .hover\:bg-red-950:hover {
-  background-color: #fde7e5 !important;
+  background-color: var(--danger-soft) !important;
 }
 .bg-gradient-to-br {
   background-image: none !important;
@@ -187,7 +187,7 @@ select:focus {
     110deg,
     var(--background) 0%,
     var(--card) 42%,
-    #e5f8ee 58%,
+    var(--success-soft) 58%,
     var(--background) 100%
   );
   background-size: 200% 100%;
@@ -317,14 +317,32 @@ select:focus {
   color: #536478 !important;
 }
 .text-red-300.underline {
-  background-color: #fff1f0 !important;
+  background-color: var(--danger-soft) !important;
   color: var(--danger-text) !important;
 }
 .text-slate-300.underline:hover {
   background-color: #ddd9cd !important;
 }
 .text-red-300.underline:hover {
-  background-color: #f9dfdc !important;
+  background-color: var(--danger-soft-strong) !important;
+}
+
+/* Modo oscuro: los enlaces en forma de ficha usan sus propios tonos azulados. */
+html.dark .underline:not(a[href='/login']):not(a[href='/register']),
+html.dark .text-slate-300.underline {
+  background-color: var(--accent-soft) !important;
+  color: var(--accent-text) !important;
+}
+html.dark .underline:not(a[href='/login']):not(a[href='/register']):hover,
+html.dark .text-slate-300.underline:hover {
+  background-color: var(--accent-tint) !important;
+}
+html.dark .text-red-300.underline {
+  background-color: var(--danger-soft) !important;
+  color: var(--danger-text) !important;
+}
+html.dark .text-red-300.underline:hover {
+  background-color: var(--danger-soft-strong) !important;
 }
 
 @keyframes toast-enter {
