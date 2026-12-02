@@ -62,7 +62,13 @@ export function describeAudit(entry: AuditEntry) {
     });
   if (entry.action === 'account.suspended' && typeof details.reason === 'string')
     return i18n.t('app.admin.activity.reason', { reason: details.reason });
-  if (entry.action === 'tournament.deleted' && typeof details.owner === 'string' && details.owner)
+  if (entry.action === 'account.role_chosen' && isRole(details.role))
+    return roleLabel(details.role);
+  if (entry.action === 'account.created' && details.provider === 'google')
+    return i18n.t('app.admin.activity.withGoogle');
+  if (entry.action === 'tournament.finished' && details.automatic === true)
+    return i18n.t('app.admin.activity.automaticClose');
+  if (entry.action.startsWith('tournament.') && typeof details.owner === 'string' && details.owner)
     return i18n.t('app.admin.activity.owner', { name: details.owner });
   return '';
 }

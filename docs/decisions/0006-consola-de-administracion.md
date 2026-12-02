@@ -15,6 +15,7 @@ Las acciones administrativas se guardan en `admin_audit_log` (responsable, acci�
 - Acciones registradas: editar cuenta (qué campos, nunca la contraseña ni la foto), cambiar rol, suspender, reactivar y eliminar cuenta, y eliminar torneo ajeno.
 - Las altas, ediciones y bajas de jugadores manuales desde la consola no se registran: los triggers de `players` también se disparan al borrar un torneo entero.
 - Para registrar una acción nueva hay que ampliar el `CHECK` de `action` en una migración.
+- Desde `20261201120000_actividad_completa.sql`, «Actividad» también muestra la actividad de la app: torneo creado, finalizado (por su dueño o por el cierre automático) y eliminado por cualquiera (`details.byAdmin` marca el caso anterior); cuenta creada, rol elegido al registrarse y cuenta eliminada por su dueño (`account.closed`, que escribe la Edge Function). Los torneos que caen en cascada al eliminar una cuenta no se registran. Si el registro falla, los triggers avisan con un `WARNING` y la acción sigue.
 
 ## Suspensión con Supabase Auth
 

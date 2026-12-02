@@ -90,6 +90,7 @@ La migración `20261117130000_endurecer_registro.sql` también quita la búsqued
 | `20261128130000_formas_de_victoria_del_jugador`  | Formas de victoria del jugador.        |
 | `20261128140000_reglas_del_torneo`               | Bracket máximo y etiquetas.            |
 | `20261129130000_perfil_publico`                  | Perfil público del jugador.            |
+| `20261201120000_actividad_completa`              | Actividad completa en Administración.  |
 
 La app sigue funcionando mientras las más nuevas están pendientes: la forma de victoria, las reglas del torneo y el perfil público se ocultan hasta que se aplica su migración.
 

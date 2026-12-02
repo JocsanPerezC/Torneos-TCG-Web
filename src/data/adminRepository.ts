@@ -111,11 +111,16 @@ export async function updateProfileRole(profileId: string, role: AssignableRole)
 }
 
 export type AuditAction =
+  | 'account.created'
+  | 'account.role_chosen'
   | 'account.updated'
   | 'account.role_changed'
   | 'account.deleted'
+  | 'account.closed'
   | 'account.suspended'
   | 'account.unsuspended'
+  | 'tournament.created'
+  | 'tournament.finished'
   | 'tournament.deleted';
 
 export type AuditEntry = {
@@ -131,7 +136,9 @@ export type AuditEntry = {
 };
 
 /** Registro de acciones administrativas, del más reciente al más antiguo. */
-export async function loadAuditLog(options: { targetId?: string; limit?: number } = {}) {
+export async function loadAuditLog(
+  options: { targetId?: string; action?: AuditAction; limit?: number } = {},
+) {
   let query = (await client())
     .from('admin_audit_log')
     .select(
@@ -140,6 +147,8 @@ export async function loadAuditLog(options: { targetId?: string; limit?: number 
     .order('created_at', { ascending: false })
     .limit(options.limit ?? 500);
   if (options.targetId) query = query.eq('target_id', options.targetId);
+  // Filtrar en la base: con la actividad de torneos y cuentas, el límite dejaría fuera acciones viejas.
+  if (options.action) query = query.eq('action', options.action);
   const { data, error } = await query;
   if (error) throw error;
   return rows(data).map((row): AuditEntry => ({

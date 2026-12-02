@@ -473,6 +473,27 @@ html.dark .text-red-300.underline:hover {
   outline: 2px solid #fff;
   outline-offset: 2px;
 }
+/* Modo oscuro: el aviso sigue invertido (fondo de tinta, ahora crema), con texto oscuro. */
+html.dark .app-toast {
+  color: var(--background);
+  box-shadow: var(--app-shadow-sm);
+}
+html.dark .app-toast__indicator {
+  border-color: var(--background);
+}
+html.dark .app-toast__description {
+  color: color-mix(in srgb, var(--background) 80%, transparent);
+}
+html.dark .app-toast__close {
+  border-color: color-mix(in srgb, var(--background) 45%, transparent);
+  color: var(--background);
+}
+html.dark .app-toast__close:hover {
+  background: color-mix(in srgb, var(--background) 12%, transparent);
+}
+html.dark .app-toast__close:focus-visible {
+  outline-color: var(--background);
+}
 
 @keyframes hero-seat-pulse {
   0%,

@@ -290,8 +290,29 @@ Deno.serve(async (request) => {
         .eq('profile_id', caller.id);
       if (unlinkPlayersError) throw unlinkPlayersError;
 
+      // Nombre visible antes de borrar el perfil, para el registro de Actividad.
+      const { data: closingProfile } = await adminClient
+        .from('profiles')
+        .select('display_name, nickname')
+        .eq('id', caller.id)
+        .maybeSingle();
+      const closingLabel = closingProfile?.nickname || closingProfile?.display_name || '';
+
       const { error } = await adminClient.auth.admin.deleteUser(caller.id);
       if (error) throw error;
+
+      // Registro de auditoría (migración 20261201120000): la cuenta ya no existe, así que va sin
+      // actor_id. Si falla, la cuenta ya se eliminó; se informa en los logs.
+      const { error: auditError } = await adminClient.from('admin_audit_log').insert({
+        actor_id: null,
+        actor_label: closingLabel,
+        action: 'account.closed',
+        target_type: 'account',
+        target_id: caller.id,
+        target_label: closingLabel,
+        details: {},
+      });
+      if (auditError) console.error('admin_audit_log', auditError.message);
       return Response.json(
         { ok: true },
         { headers: { ...corsHeaders, 'Content-Type': 'application/json' } },
@@ -421,6 +442,19 @@ Deno.serve(async (request) => {
         .update({ display_name: displayName, role })
         .eq('id', data.user.id);
       if (updateError) throw updateError;
+      // El trigger de la migración 20261201120000 registra 'account.created' como si la cuenta
+      // se hubiera creado sola: aquí la creó un superadministrador.
+      const { error: auditError } = await adminClient
+        .from('admin_audit_log')
+        .update({
+          actor_id: caller.id,
+          actor_label: callerLabel,
+          target_label: displayName,
+          details: { provider: 'email', byAdmin: true, role },
+        })
+        .eq('action', 'account.created')
+        .eq('target_id', data.user.id);
+      if (auditError) console.error('admin_audit_log', auditError.message);
       return Response.json(
         { ok: true },
         { headers: { ...corsHeaders, 'Content-Type': 'application/json' } },

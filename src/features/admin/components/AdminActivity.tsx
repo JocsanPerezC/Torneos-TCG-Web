@@ -16,11 +16,16 @@ import { AdminToolbar } from '@/features/admin/components/AdminToolbar';
 import i18n from '@/i18n';
 
 const ACTIONS: AuditAction[] = [
+  'account.created',
+  'account.role_chosen',
   'account.updated',
   'account.role_changed',
   'account.suspended',
   'account.unsuspended',
   'account.deleted',
+  'account.closed',
+  'tournament.created',
+  'tournament.finished',
   'tournament.deleted',
 ];
 type ActionFilter = 'all' | AuditAction;
@@ -51,9 +56,13 @@ export function AdminActivity({
   const [entries, setEntries] = useState<AuditEntry[]>();
   const [error, setError] = useState<string>();
 
+  const actionFilter: ActionFilter = ACTIONS.includes(action as AuditAction)
+    ? (action as AuditAction)
+    : 'all';
+
   useEffect(() => {
     let active = true;
-    loadAuditLog()
+    loadAuditLog(actionFilter === 'all' ? {} : { action: actionFilter })
       .then((data) => {
         if (!active) return;
         setEntries(data);
@@ -65,11 +74,7 @@ export function AdminActivity({
     return () => {
       active = false;
     };
-  }, [refreshToken]);
-
-  const actionFilter: ActionFilter = ACTIONS.includes(action as AuditAction)
-    ? (action as AuditAction)
-    : 'all';
+  }, [refreshToken, actionFilter]);
   const sort = parseSort<SortKey>(sortValue, SORT_KEYS, DEFAULT_SORT);
   const searched = (entries ?? []).filter((entry) =>
     `${entry.actorLabel} ${entry.targetLabel} ${actionLabel(entry.action)} ${describeAudit(entry)}`
@@ -179,14 +184,16 @@ export function AdminActivity({
                       ) : (
                         entry.actorLabel || (
                           <span className="admin-muted">
-                            {i18n.t('app.admin.activity.removedActor')}
+                            {entry.details.automatic === true
+                              ? i18n.t('app.admin.activity.system')
+                              : i18n.t('app.admin.activity.removedActor')}
                           </span>
                         )
                       )}
                     </td>
                     <td>
                       <span
-                        className={`admin-pill${entry.action.endsWith('deleted') || entry.action === 'account.suspended' ? ' is-danger' : ''}`}
+                        className={`admin-pill${entry.action.endsWith('deleted') || entry.action === 'account.closed' || entry.action === 'account.suspended' ? ' is-danger' : ''}`}
                       >
                         {actionLabel(entry.action)}
                       </span>
