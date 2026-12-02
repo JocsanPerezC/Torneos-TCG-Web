@@ -20,6 +20,7 @@ import { StandingsTable } from '@/components/tournament/StandingsTable';
 import { WinMethodTag } from '@/components/tournament/WinMethodField';
 import { TournamentRuleTags } from '@/components/tournament/TournamentRuleTags';
 import { ShareButton } from '@/components/ui/ShareButton';
+import { primary } from '@/components/ui/classes';
 import { publicAppUrl } from '@/lib/publicUrl';
 import i18n from '@/i18n';
 
@@ -162,6 +163,7 @@ export function PublicView() {
             <ShareButton
               url={publicAppUrl(`/t/${tournament.publicSlug}`)}
               title={tournament.name}
+              className={primary}
             />
           </div>
         </div>

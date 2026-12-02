@@ -4,8 +4,9 @@ import { Button } from '@/components/ui/button';
 import { showToast } from '@/components/ui/toast';
 
 /**
- * «Compartir» un enlace. En el celular abre el menú de compartir del sistema (WhatsApp, Discord…);
- * en computadora, o si el sistema no lo ofrece, copia el enlace y lo avisa.
+ * «Compartir» un enlace con el menú de compartir del sistema (WhatsApp, Discord, correo…), en
+ * celular y en computadora. Donde el navegador no lo ofrece (Firefox de escritorio), copia el
+ * enlace y lo avisa.
  */
 export function ShareButton({
   url,
@@ -18,10 +19,10 @@ export function ShareButton({
 }) {
   const { t } = useTranslation();
   const share = async () => {
-    const touch = window.matchMedia?.('(pointer: coarse)').matches;
-    if (touch && typeof navigator.share === 'function') {
+    const data = { title, url };
+    if (typeof navigator.share === 'function' && (navigator.canShare?.(data) ?? true)) {
       try {
-        await navigator.share({ title, url });
+        await navigator.share(data);
         return;
       } catch (error) {
         // Cerrar el menú no es un error; si falló de verdad, se copia el enlace.
