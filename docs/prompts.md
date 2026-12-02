@@ -6,7 +6,7 @@
 
 ## Orientación antes de una tarea amplia
 
-> Lee `AGENTS.md`, el `AGENTS.md` más específico de la carpeta objetivo y `docs/architecture.md`. Para backlog, consulta `docs/pendientes.md`; para decisiones existentes, consulta `docs/decisions/`. Identifica las rutas y archivos activos relacionados con la solicitud. No edites nada todavía; resume alcance, archivos relevantes, riesgos y validación mínima.
+Usa la skill `orientacion` (ver `AGENTS.md`).
 
 ## Cambio de interfaz
 
@@ -14,7 +14,7 @@
 
 ## Cambio de datos o Supabase
 
-> Lee `supabase/AGENTS.md`, los tipos de dominio y el repositorio de datos relacionados. Describe primero el impacto en esquema, RLS, RPCs, modo demo e interfaz. Crea una migración nueva solo si se aprobó el cambio de base de datos; no ejecutes migraciones ni despliegues.
+Usa la skill `migracion` (ver `AGENTS.md`).
 
 ## Revisión antes de entregar
 

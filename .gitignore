@@ -31,5 +31,13 @@ supabase/.branches
 .impeccable/
 
 # Skills instaladas con `npx skills add` (por ejemplo stack-diagram): son locales, no van al repositorio.
-.agents/
+# Las del proyecto (copia para Codex de .claude/skills/) sí van: agrega aquí cada una nueva.
+.agents/*
+!.agents/skills/
+.agents/skills/*
+!.agents/skills/captura/
+!.agents/skills/decision/
+!.agents/skills/migracion/
+!.agents/skills/orientacion/
+!.agents/skills/pantalla-nueva/
 skills-lock.json

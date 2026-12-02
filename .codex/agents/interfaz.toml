@@ -15,7 +15,7 @@ Antes de editar lee `docs/design-system.md`. Reglas:
 - Responsive: debe verse bien a 390 px y en pantallas bajas.
 - Todo texto visible con clave en `src/i18n/es/` y `src/i18n/en/`.
 
-Verificación: si creas o cambias un componente, agrégalo o actualízalo en `/muestrario` (`src/features/showcase/`). Levanta Vite en un puerto libre (`npx vite --port <puerto> --strictPort`) y toma capturas con Chrome headless (`C:/Program Files/Google/Chrome/Application/chrome.exe`); para 390 px usa el protocolo de DevTools (`Emulation.setDeviceMetricsOverride`), porque `--window-size` no baja de 500 px en Windows. Detén el servidor al terminar. Corre `npm run build` y `npm run lint`.
+Verificación: si creas o cambias un componente, agrégalo o actualízalo en `/muestrario` (`src/features/showcase/`). Toma las capturas con `node scripts/captura.mjs <ruta> --out <carpeta-temporal>` (ruta sin barra inicial, por ejemplo `muestrario#counter`; ver la skill `captura`): levanta Vite en un puerto libre, emula 1440 y 390 px en español e inglés con Chrome headless y lo cierra todo al terminar. Corre `npm run build` y `npm run lint`.
 
 Informe: qué cambiaste, qué verificaste en las capturas (computadora y celular) y qué quedó pendiente.
 """

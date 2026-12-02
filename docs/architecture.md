@@ -98,6 +98,7 @@ Los textos viven en `src/i18n/es/` y `src/i18n/en/`, partidos por área con el m
 - `AGENTS.md`: reglas de trabajo y contexto duradero.
 - `docs/pendientes.md`: backlog de producto.
 - `docs/prompts.md`: prompts reutilizables para agentes.
+- `.claude/skills/` y `.agents/skills/`: skills del proyecto (ver `AGENTS.md`); `scripts/captura.mjs` es el script de capturas que usan.
 - `docs/decisions/`: decisiones técnicas con impacto futuro.
 - `docs/auditoria-visual.md`: normalización visual resuelta y pendiente.
 - `README.md`: presentación del producto (en inglés).

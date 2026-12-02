@@ -27,3 +27,13 @@ Hay cuatro agentes con las mismas instrucciones para Codex (`.codex/agents/*.tom
 - `migraciones`: revisa migraciones de Supabase, funciones redefinidas, permisos y su alineación con tipos y datos.
 - `textos`: cuida los textos en español e inglés (paridad, área correcta, claves sin uso, tono).
 - `interfaz`: implementa o pule cambios visuales según `docs/design-system.md` y los verifica en `/muestrario`.
+
+## Skills del proyecto
+
+Procedimientos que se cargan en la conversación (`/nombre` en Claude Code, `$nombre` en Codex). Viven en `.claude/skills/<nombre>/SKILL.md` y, con el mismo contenido, en `.agents/skills/<nombre>/SKILL.md`; si cambias una, cambia la otra (y agrega las nuevas a las excepciones de `.gitignore`).
+
+- `orientacion`: antes de una tarea amplia, ubica lo activo y resume alcance, riesgos y validación sin editar.
+- `pantalla-nueva`: crea una ruta o pantalla con todas sus piezas (router, feature, textos, estilos, muestrario, docs).
+- `migracion`: prepara una migración nueva de Supabase y alinea tipos y datos; nunca la aplica.
+- `decision`: registra una decisión en `docs/decisions/`.
+- `captura`: capturas de una ruta o de `/muestrario` en computadora y celular, ES y EN, con `scripts/captura.mjs`.
