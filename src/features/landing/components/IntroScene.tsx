@@ -21,6 +21,9 @@ const MASK_TO = 26;
 
 const byStanding = (a: Seat, b: Seat) => b.points - a.points || b.kills - a.kills;
 
+/** Inclinación de cada palabra del título al caer, como cartas repartidas sobre la mesa. */
+const DEAL_TILT = [-10, 7, -5, 9, -7];
+
 export function IntroScene() {
   const { t } = useTranslation();
   const sectionRef = useRef<HTMLElement>(null);
@@ -87,6 +90,57 @@ export function IntroScene() {
             { autoAlpha: 1, y: 0, ease: 'power2.out', duration: 0.05, stagger: 0.02 },
             0.88,
           );
+
+        // Entrada del título: las palabras se reparten como cartas, las letras del acento se
+        // voltean como naipes y la segunda línea cae como un sello.
+        gsap
+          .timeline({ delay: 0.1 })
+          .from('.intro__kicker', {
+            autoAlpha: 0,
+            y: -16,
+            scale: 0.85,
+            duration: 0.45,
+            ease: 'back.out(2)',
+          })
+          .from(
+            '.intro__word',
+            {
+              autoAlpha: 0,
+              yPercent: 90,
+              rotation: (index: number) => DEAL_TILT[index % DEAL_TILT.length],
+              duration: 0.5,
+              ease: 'back.out(1.5)',
+              stagger: 0.06,
+            },
+            '-=0.25',
+          )
+          .from(
+            '.intro__char',
+            {
+              autoAlpha: 0,
+              rotationY: -90,
+              transformPerspective: 400,
+              duration: 0.35,
+              ease: 'power3.out',
+              stagger: 0.04,
+            },
+            '-=0.4',
+          )
+          .from(
+            '.intro__headline-second',
+            { autoAlpha: 0, scale: 1.35, rotation: -4, duration: 0.4, ease: 'back.out(2.5)' },
+            '-=0.15',
+          );
+
+        // Cada tanto, las letras del acento hacen una ola corta.
+        gsap.timeline({ delay: 3, repeat: -1, repeatDelay: 5 }).to('.intro__char', {
+          y: '-0.12em',
+          duration: 0.18,
+          ease: 'power1.out',
+          stagger: 0.05,
+          yoyo: true,
+          repeat: 1,
+        });
       });
       return () => mm.revert();
     },
@@ -150,13 +204,36 @@ export function IntroScene() {
             <p className="intro__kicker">
               <span aria-hidden="true">✦</span> {t('landing.intro.kicker')}
             </p>
-            <h1 className="intro__headline">
-              <span>
-                {t('landing.intro.titleBefore')}
-                <em>{t('landing.intro.titleAccent')}</em>
-                {t('landing.intro.titleAfter')}
+            {/* Palabras y letras en piezas para animarlas; el nombre accesible es la frase entera. */}
+            <h1
+              className="intro__headline"
+              aria-label={`${t('landing.intro.titleBefore')}${t('landing.intro.titleAccent')}${t(
+                'landing.intro.titleAfter',
+              )} ${t('landing.intro.titleSecond')}`}
+            >
+              <span aria-hidden="true">
+                {t('landing.intro.titleBefore')
+                  .trim()
+                  .split(/\s+/)
+                  .map((word, index) => (
+                    <span key={index}>
+                      <span className="intro__word">{word}</span>{' '}
+                    </span>
+                  ))}
+                <span className="intro__word">
+                  <em>
+                    {[...t('landing.intro.titleAccent')].map((char, index) => (
+                      <span key={index} className="intro__char">
+                        {char}
+                      </span>
+                    ))}
+                  </em>
+                  {t('landing.intro.titleAfter')}
+                </span>
               </span>{' '}
-              <span className="intro__headline-second">{t('landing.intro.titleSecond')}</span>
+              <span className="intro__headline-second" aria-hidden="true">
+                {t('landing.intro.titleSecond')}
+              </span>
             </h1>
             <LandingActions className="intro__actions" />
             <p className="intro__try-note">{t('landing.intro.tryNote')}</p>

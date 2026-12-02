@@ -29,6 +29,7 @@ const usage = `Uso: node scripts/captura.mjs <ruta> [opciones]
   --full                 página completa en vez de solo la ventana
   --reduce-motion        desactiva las animaciones de la app
   --dark                 modo oscuro (agrega -dark al nombre del archivo)
+  --wait-for <css>       espera a que exista ese elemento (pantallas que cargan tarde)
   --wait <ms>            espera extra después de cargar (por defecto 1200)
   --url <base>           usa un servidor ya levantado (por ejemplo http://localhost:5173)`;
 
@@ -42,6 +43,7 @@ function parseArgs(argv) {
     reduceMotion: false,
     dark: false,
     wait: 1200,
+    waitFor: '',
     url: '',
     route: '',
   };
@@ -60,6 +62,7 @@ function parseArgs(argv) {
     else if (arg === '--reduce-motion') options.reduceMotion = true;
     else if (arg === '--dark') options.dark = true;
     else if (arg === '--wait') options.wait = Number(next());
+    else if (arg === '--wait-for') options.waitFor = next();
     else if (arg === '--url') options.url = next().replace(/\/$/, '');
     else if (arg === '--help' || arg === '-h') {
       console.log(usage);
@@ -106,7 +109,13 @@ async function startVite() {
   const port = await freePort();
   const vite = spawn(
     process.execPath,
-    [join(root, 'node_modules/vite/bin/vite.js'), '--port', String(port), '--strictPort'],
+    [
+      join(root, 'node_modules/vite/bin/vite.js'),
+      '--port',
+      String(port),
+      '--strictPort',
+      '--bypass-lock',
+    ],
     { cwd: root, stdio: 'ignore' },
   );
   const base = `http://localhost:${port}`;
@@ -228,6 +237,14 @@ async function capture(cdp, sessionId, url, view, lang, options) {
   await send('Page.navigate', { url });
   await loaded;
   await send('Runtime.evaluate', { expression: 'document.fonts.ready', awaitPromise: true });
+  if (options.waitFor) {
+    const start = Date.now();
+    const exists = `Boolean(document.querySelector(${JSON.stringify(options.waitFor)}))`;
+    while (!(await send('Runtime.evaluate', { expression: exists })).result.value) {
+      if (Date.now() - start > 15000) throw new Error(`No apareció ${options.waitFor} en ${url}`);
+      await sleep(50);
+    }
+  }
   await sleep(options.wait);
   await send('Page.removeScriptToEvaluateOnNewDocument', { identifier });
 

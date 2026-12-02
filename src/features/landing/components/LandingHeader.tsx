@@ -54,6 +54,27 @@ export function LandingHeader() {
     () => {
       const mm = gsap.matchMedia();
       mm.add(motionQuery(), () => {
+        // Entrada de la marca: el logo cae girando como una carta y el nombre se desliza detrás.
+        // clearProps devuelve el control al CSS, que inclina el logo al pasar el puntero.
+        gsap
+          .timeline({ delay: 0.05, defaults: { clearProps: 'all' } })
+          .from('.landing-header__brand img', {
+            autoAlpha: 0,
+            scale: 0.2,
+            rotation: -200,
+            duration: 0.65,
+            ease: 'back.out(1.7)',
+          })
+          .from(
+            '.landing-header__brand-name',
+            { autoAlpha: 0, x: -14, duration: 0.4, ease: 'power3.out' },
+            '-=0.3',
+          )
+          .from(
+            '.landing-header__brand-name > span',
+            { autoAlpha: 0, y: 10, duration: 0.4, ease: 'back.out(2)' },
+            '-=0.2',
+          );
         gsap.fromTo(
           '.landing-header__progress',
           { scaleX: 0 },
