@@ -32,6 +32,7 @@ Lee primero `supabase/AGENTS.md`. Reglas que no se discuten:
 ## 3. Alinear el frontend
 
 - `src/domain/types.ts` y el mapeo de `src/data/*Repository.ts`. Una columna nueva no se envía si la migración puede faltar todavía en la base: el código debe funcionar antes y después de aplicarla.
+- `src/lib/database.types.ts`: agrega a mano las columnas o funciones nuevas que use el código; cuando el usuario aplique la migración, se regenera con `npm run types:supabase`.
 - Modo demo (`localStorage`, sin Supabase): que siga funcionando.
 - Pruebas en `src/domain/` si cambia lógica observable.
 

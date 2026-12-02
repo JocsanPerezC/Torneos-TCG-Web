@@ -50,7 +50,7 @@ async function client() {
 export async function loadPlayerTournaments(): Promise<PlayerTournament[]> {
   const { data, error } = await (await client()).rpc('get_my_player_tournaments');
   if (error) throw error;
-  return ((data ?? []) as Row[]).map((row) => ({
+  return (data ?? []).map((row) => ({
     id: String(row.tournament_id),
     name: String(row.name),
     format: String(row.format),
@@ -78,16 +78,16 @@ export async function loadPlayerTournaments(): Promise<PlayerTournament[]> {
 export async function loadPlayerStatistics(): Promise<PlayerStatistics> {
   const { data, error } = await (await client()).rpc('get_my_player_statistics');
   if (error) throw error;
-  const row = ((data as Row[] | null) ?? [])[0] ?? {};
+  const row = data?.[0];
   return {
-    tournamentsPlayed: Number(row.tournaments_played ?? 0),
-    roundsPlayed: Number(row.rounds_played ?? 0),
-    wins: Number(row.wins ?? 0),
-    losses: Number(row.losses ?? 0),
-    draws: Number(row.draws ?? 0),
-    points: Number(row.points ?? 0),
-    kills: Number(row.kills ?? 0),
-    podiums: Number(row.podiums ?? 0),
+    tournamentsPlayed: Number(row?.tournaments_played ?? 0),
+    roundsPlayed: Number(row?.rounds_played ?? 0),
+    wins: Number(row?.wins ?? 0),
+    losses: Number(row?.losses ?? 0),
+    draws: Number(row?.draws ?? 0),
+    points: Number(row?.points ?? 0),
+    kills: Number(row?.kills ?? 0),
+    podiums: Number(row?.podiums ?? 0),
   };
 }
 
@@ -120,7 +120,7 @@ export type RecentResult = {
 export async function loadPlayerTournamentResults(): Promise<PlayerTournamentResult[]> {
   const { data, error } = await (await client()).rpc('get_my_player_tournament_results');
   if (error) throw error;
-  return ((data ?? []) as Row[]).map((row) => ({
+  return (data ?? []).map((row) => ({
     id: String(row.tournament_id),
     name: String(row.name),
     format: String(row.format),
@@ -141,7 +141,7 @@ export async function loadPlayerTournamentResults(): Promise<PlayerTournamentRes
 export async function loadRecentResults(limit = 5): Promise<RecentResult[]> {
   const { data, error } = await (await client()).rpc('get_my_recent_results', { p_limit: limit });
   if (error) throw error;
-  return ((data ?? []) as Row[]).map((row) => ({
+  return (data ?? []).map((row) => ({
     tournamentName: String(row.tournament_name),
     roundNumber: Number(row.round_number),
     outcome: row.outcome === 'win' ? 'win' : row.outcome === 'draw' ? 'draw' : 'loss',
@@ -160,13 +160,13 @@ export type PlayerWinTimes = {
 export async function loadPlayerWinTimes(): Promise<PlayerWinTimes> {
   const { data, error } = await (await client()).rpc('get_my_player_win_times');
   if (error) throw error;
-  const row = ((data as Row[] | null) ?? [])[0] ?? {};
+  const row = data?.[0];
   const seconds = (value: unknown) =>
     value === null || value === undefined ? undefined : Number(value);
   return {
-    timedWins: Number(row.timed_wins ?? 0),
-    averageSeconds: seconds(row.average_win_seconds),
-    fastestSeconds: seconds(row.fastest_win_seconds),
+    timedWins: Number(row?.timed_wins ?? 0),
+    averageSeconds: seconds(row?.average_win_seconds),
+    fastestSeconds: seconds(row?.fastest_win_seconds),
   };
 }
 
@@ -174,7 +174,7 @@ export async function loadPlayerWinTimes(): Promise<PlayerWinTimes> {
 export async function loadPlayerWinMethods(): Promise<WinMethodCount[]> {
   const { data, error } = await (await client()).rpc('get_my_player_win_methods');
   if (error) throw error;
-  return countsFromRows((data as Row[] | null) ?? []);
+  return countsFromRows(data ?? []);
 }
 
 function countsFromRows(rows: Row[]): WinMethodCount[] {
@@ -204,7 +204,7 @@ export async function loadJoinableTournament(
 ): Promise<JoinableTournament | undefined> {
   const { data, error } = await (await client()).rpc('get_joinable_tournament', { p_token: token });
   if (error) throw error;
-  const row = (data as Row[] | null)?.[0];
+  const row = data?.[0];
   return row
     ? {
         id: String(row.tournament_id),
@@ -231,7 +231,8 @@ export async function setMyTournamentDeck(tournamentId: string, deckId: string |
     await client()
   ).rpc('set_my_tournament_deck', {
     p_tournament_id: tournamentId,
-    p_deck_id: deckId,
+    // Los tipos generados no marcan los argumentos como opcionales a null; la función acepta null.
+    p_deck_id: deckId as string,
   });
   if (error) throw error;
 }

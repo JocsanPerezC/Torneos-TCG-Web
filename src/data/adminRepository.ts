@@ -253,7 +253,8 @@ export async function loadFailedLogins(accountId?: string, limit = 50) {
   const { data, error } = await (
     await client()
   ).rpc('admin_failed_logins', {
-    p_account: accountId ?? null,
+    // Sin cuenta, la función usa su valor por defecto (todas).
+    p_account: accountId,
     p_limit: limit,
   });
   if (error) throw error;

@@ -1,4 +1,5 @@
 import { loadSupabase } from '@/lib/supabase';
+import type { Json } from '@/lib/database.types';
 import type { Pod, ResultOutcome, Tournament } from '@/domain/types';
 import { enabledWinMethods, isWinMethod } from '@/domain/winMethods';
 import { cleanRuleTags, isBracket } from '@/domain/tournamentRules';
@@ -125,7 +126,7 @@ export async function loadAllTournaments() {
 export async function loadPublicTournament(slug: string) {
   const { data, error } = await (await client()).rpc('get_public_tournament', { slug });
   if (error) throw error;
-  return data ? (data as Tournament) : undefined;
+  return data ? (data as unknown as Tournament) : undefined;
 }
 export async function insertTournament(t: Tournament) {
   const { error } = await (await client()).from('tournaments').insert({
@@ -170,7 +171,11 @@ export async function persistTournament(t: Tournament) {
   if (error) throw error;
 }
 export async function persistTournamentSnapshot(t: Tournament) {
-  const { error } = await (await client()).rpc('save_tournament_snapshot', { snapshot: t });
+  const { error } = await (
+    await client()
+  ).rpc('save_tournament_snapshot', {
+    snapshot: t as unknown as Json,
+  });
   if (error) throw error;
 }
 export async function insertPlayers(tournamentId: string, players: Tournament['players']) {

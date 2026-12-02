@@ -47,7 +47,7 @@ export async function listDecks(): Promise<Deck[]> {
     .select('*')
     .order('created_at', { ascending: false });
   if (error) throw error;
-  return ((data ?? []) as Row[]).map(toDeck);
+  return (data ?? []).map(toDeck);
 }
 
 export async function createDeck(profileId: string, input: DeckInput) {
