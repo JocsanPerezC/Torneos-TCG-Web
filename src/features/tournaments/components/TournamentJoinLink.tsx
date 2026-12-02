@@ -9,6 +9,7 @@ import {
   revokeTournamentJoinLink,
 } from '@/data/playerRepository';
 import { Button } from '@/components/ui/button';
+import { copyText } from '@/components/ui/clipboard';
 import { Modal } from '@/components/ui/modal';
 import { errorMessage } from '@/lib/errorMessage';
 import { publicAppUrl } from '@/lib/publicUrl';
@@ -36,8 +37,11 @@ export function TournamentJoinLink({
   const [busy, setBusy] = useState(false);
   const [revokeOpen, setRevokeOpen] = useState(false);
   const [invitationOpen, setInvitationOpen] = useState(false);
-  const [qrDataUrl, setQrDataUrl] = useState<string>();
-  const [qrError, setQrError] = useState(false);
+  // El QR se guarda junto al token del que salió: si el token cambia, el anterior ya no se muestra.
+  const [qr, setQr] = useState<{ token: string; dataUrl?: string; failed?: boolean }>();
+  const currentQr = invitationOpen && token && qr?.token === token ? qr : undefined;
+  const qrDataUrl = currentQr?.dataUrl;
+  const qrError = currentQr?.failed ?? false;
   const [inviteFeedback, setInviteFeedback] = useState<'created' | 'revoked'>();
   const inviteFeedbackTimer = useRef<number | undefined>(undefined);
 
@@ -75,16 +79,10 @@ export function TournamentJoinLink({
   }, [preview, t, tournamentId]);
 
   useEffect(() => {
-    if (!invitationOpen || !token) {
-      setQrDataUrl(undefined);
-      setQrError(false);
-      return;
-    }
+    if (!invitationOpen || !token) return;
 
     let active = true;
     const url = invitationUrl(token);
-    setQrDataUrl(undefined);
-    setQrError(false);
     void QRCode.toDataURL(url, {
       errorCorrectionLevel: 'M',
       margin: 2,
@@ -92,10 +90,10 @@ export function TournamentJoinLink({
       color: { dark: '#111111', light: '#fffdf7' },
     })
       .then((nextQrDataUrl) => {
-        if (active) setQrDataUrl(nextQrDataUrl);
+        if (active) setQr({ token, dataUrl: nextQrDataUrl });
       })
       .catch(() => {
-        if (active) setQrError(true);
+        if (active) setQr({ token, failed: true });
       });
 
     return () => {
@@ -122,14 +120,8 @@ export function TournamentJoinLink({
     }
   };
 
-  const copy = async (value: string, successMessage: string) => {
-    try {
-      await navigator.clipboard.writeText(value);
-      setMessage(successMessage);
-    } catch {
-      setMessage(t('app.joinLink.copyFailed'));
-    }
-  };
+  const copy = async (value: string, successMessage: string) =>
+    setMessage((await copyText(value)) ? successMessage : t('app.joinLink.copyFailed'));
 
   const revoke = async () => {
     setRevokeOpen(false);

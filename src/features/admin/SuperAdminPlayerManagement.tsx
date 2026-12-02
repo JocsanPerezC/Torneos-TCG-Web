@@ -217,6 +217,7 @@ export function SuperAdminPlayerManagement({
   const reload = preview ? async () => undefined : load;
   useEffect(() => {
     if (preview) return;
+    // oxlint-disable-next-line react/set-state-in-effect -- carga asíncrona: el estado cambia al llegar la respuesta.
     void load();
     return subscribeAdminTournaments(setTournaments);
   }, [preview]);

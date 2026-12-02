@@ -2,7 +2,7 @@ import { useLocation, useNavigate, useParams } from 'react-router-dom';
 import { useEffect } from 'react';
 import { useTournament } from '@/state/TournamentContext';
 import { useAuth } from '@/state/AuthContext';
-import { ToastViewport } from '@/components/ui/toast';
+import { ToastViewport } from '@/components/ui/ToastViewport';
 import { Header } from '@/components/layout/PublicHeader';
 import {
   AuthenticatedShell,

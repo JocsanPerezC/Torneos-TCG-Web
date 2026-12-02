@@ -5,7 +5,7 @@ import { Eye, Link2 } from 'lucide-react';
 import { loadProfileVisibility } from '@/data/publicProfileRepository';
 import type { ProfileVisibility } from '@/domain/publicProfile';
 import { Button } from '@/components/ui/button';
-import { showToast } from '@/components/ui/toast';
+import { copyLinkWithToast } from '@/components/ui/clipboard';
 import { publicAppUrl } from '@/lib/publicUrl';
 
 /**
@@ -42,15 +42,7 @@ export function PublicProfileShare({
     );
 
   const path = `/u/${encodeURIComponent(nickname)}`;
-  const copyLink = async () => {
-    const link = publicAppUrl(path);
-    try {
-      await navigator.clipboard.writeText(link);
-      showToast(t('app.publicProfile.linkCopied'));
-    } catch {
-      showToast(t('app.publicProfile.copyFailed', { link }), true);
-    }
-  };
+  const copyLink = () => copyLinkWithToast(publicAppUrl(path), t('app.publicProfile.linkCopied'));
   return (
     <div className="public-profile-share">
       <Link className="app-button app-button--secondary" to={path}>

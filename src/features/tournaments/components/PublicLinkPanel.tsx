@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom';
 import { Copy, ExternalLink, Eye } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { showToast } from '@/components/ui/toast';
+import { copyLinkWithToast } from '@/components/ui/clipboard';
 import { ShareButton } from '@/components/ui/ShareButton';
 import { field, primary } from '@/components/ui/classes';
 import { publicAppUrl } from '@/lib/publicUrl';
@@ -19,14 +19,6 @@ export function PublicLinkPanel({
 }) {
   const path = `/t/${publicSlug}`;
   const url = publicAppUrl(path);
-  const copy = async () => {
-    try {
-      await navigator.clipboard.writeText(url);
-      showToast(i18n.t('app.common.linkCopied'));
-    } catch {
-      showToast(i18n.t('app.common.copyLinkFailed', { link: url }), true);
-    }
-  };
   return (
     <section
       className={`notice-board ${className}`.trim()}
@@ -53,7 +45,7 @@ export function PublicLinkPanel({
           type="button"
           variant="outline"
           className="app-button app-button--secondary"
-          onClick={() => void copy()}
+          onClick={() => void copyLinkWithToast(url)}
         >
           <Copy size={16} aria-hidden />
           {i18n.t('app.common.copy')}

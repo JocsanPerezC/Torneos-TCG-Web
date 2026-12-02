@@ -8,13 +8,11 @@ import { prefersReducedMotion } from '@/lib/motion';
 export function CountUp({ value }: { value: number }) {
   const { i18n } = useTranslation();
   const [display, setDisplay] = useState(0);
+  // Sin animación se muestra el valor final directamente.
+  const reducedMotion = prefersReducedMotion();
 
   useEffect(() => {
-    const reducedMotion = prefersReducedMotion();
-    if (reducedMotion) {
-      setDisplay(value);
-      return;
-    }
+    if (reducedMotion) return;
     const startedAt = performance.now();
     let frame = 0;
     const tick = (now: number) => {
@@ -24,9 +22,9 @@ export function CountUp({ value }: { value: number }) {
     };
     frame = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(frame);
-  }, [value]);
+  }, [value, reducedMotion]);
 
-  return <>{new Intl.NumberFormat(i18n.language).format(display)}</>;
+  return <>{new Intl.NumberFormat(i18n.language).format(reducedMotion ? value : display)}</>;
 }
 
 export function AvatarStack({ players }: { players: Player[] }) {

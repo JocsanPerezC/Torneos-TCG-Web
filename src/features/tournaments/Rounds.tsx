@@ -47,6 +47,12 @@ export function Rounds() {
   const [roundToComplete, setRoundToComplete] = useState<Round>();
   const [roundToReopen, setRoundToReopen] = useState<Round>();
   const [selectedRoundId, setSelectedRoundId] = useState<string>();
+  // Al generarse o borrarse una ronda se vuelve a mostrar la última.
+  const [roundCount, setRoundCount] = useState(tournament.rounds.length);
+  if (roundCount !== tournament.rounds.length) {
+    setRoundCount(tournament.rounds.length);
+    setSelectedRoundId(undefined);
+  }
   const [draggedPlayer, setDraggedPlayer] = useState<string>();
   const [dropTargetPod, setDropTargetPod] = useState<string>();
   const [movingPlayer, setMovingPlayer] = useState<string>();
@@ -96,10 +102,6 @@ export function Rounds() {
     window.addEventListener('beforeunload', warn);
     return () => window.removeEventListener('beforeunload', warn);
   }, [unsavedTables.length]);
-
-  useEffect(() => {
-    setSelectedRoundId(tournament.rounds.at(-1)?.id);
-  }, [tournament.rounds.length]);
 
   useEffect(
     () => () => {

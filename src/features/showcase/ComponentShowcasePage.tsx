@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { LanguageSelector } from '@/components/ui/LanguageSelector';
-import { ToastViewport } from '@/components/ui/toast';
+import { ToastViewport } from '@/components/ui/ToastViewport';
 import {
   BadgesSection,
   ButtonsSection,

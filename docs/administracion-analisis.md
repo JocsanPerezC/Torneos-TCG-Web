@@ -39,30 +39,30 @@ Al modificar Administración, actualiza aquí únicamente la sección afectada y
 
 ### Rutas y archivos
 
-| Elemento                       | Ruta                                                                                              |
-| ------------------------------ | ------------------------------------------------------------------------------------------------- |
-| Ruta activa                    | `src/app/AppRouter.tsx` → `/admin`                                                                |
-| Guarda                         | `src/features/admin/AdminRoute.tsx`                                                               |
-| Pantalla principal             | `src/features/admin/AdminDashboard.tsx`                                                           |
-| Jugadores activos              | `src/features/admin/SuperAdminPlayerManagement.tsx`                                               |
-| Datos completos                | `src/features/admin/AdminDataInspector.tsx`                                                       |
-| Modal de cuenta                | `src/features/admin/UserProfileModal.tsx`                                                         |
-| Caché                          | `src/features/admin/adminCache.ts`                                                                |
-| Estado en la URL               | `src/features/admin/useAdminUrl.ts`                                                               |
-| Formateo                       | `src/features/admin/adminFormat.ts`                                                               |
-| Tendencias, orden y paginación | `src/features/admin/adminStats.ts`                                                                |
-| Piezas de la consola           | `src/features/admin/components/`                                                                  |
-| Resumen administrativo         | `src/data/adminRepository.ts`                                                                     |
-| Cuentas administradas          | `src/data/adminUsersRepository.ts`                                                                |
-| Torneos/jugadores              | `src/data/tournamentRepository.ts`                                                                |
-| Tipos del inspector            | `src/domain/types.ts`                                                                             |
-| Sesión y rol                   | `src/state/AuthContext.tsx`                                                                       |
-| Layout/navegación              | `src/components/layout/Layout.tsx`, `src/components/layout/AuthenticatedShell.tsx`                |
-| UI compartida                  | `src/components/ui/button.tsx`, `Metric.tsx`, `Badge.tsx`, `Avatar.tsx`, `modal.tsx`, `toast.tsx` |
-| Traducciones                   | `src/i18n/es/admin.ts`, `src/i18n/en/admin.ts`                                                    |
-| Edge Function                  | `supabase/functions/admin-users/index.ts`                                                         |
-| Esquema/RLS/RPC                | `supabase/migrations/*.sql`                                                                       |
-| Estilos relevantes             | `src/styles/base.css`, `app-tools.css`, `admin.css`, `filter-controls.css`, `global.css`          |
+| Elemento                       | Ruta                                                                                             |
+| ------------------------------ | ------------------------------------------------------------------------------------------------ |
+| Ruta activa                    | `src/app/AppRouter.tsx` → `/admin`                                                               |
+| Guarda                         | `src/features/admin/AdminRoute.tsx`                                                              |
+| Pantalla principal             | `src/features/admin/AdminDashboard.tsx`                                                          |
+| Jugadores activos              | `src/features/admin/SuperAdminPlayerManagement.tsx`                                              |
+| Datos completos                | `src/features/admin/AdminDataInspector.tsx`                                                      |
+| Modal de cuenta                | `src/features/admin/UserProfileModal.tsx`                                                        |
+| Caché                          | `src/features/admin/adminCache.ts`                                                               |
+| Estado en la URL               | `src/features/admin/useAdminUrl.ts`                                                              |
+| Formateo                       | `src/features/admin/adminFormat.ts`                                                              |
+| Tendencias, orden y paginación | `src/features/admin/adminStats.ts`                                                               |
+| Piezas de la consola           | `src/features/admin/components/`                                                                 |
+| Resumen administrativo         | `src/data/adminRepository.ts`                                                                    |
+| Cuentas administradas          | `src/data/adminUsersRepository.ts`                                                               |
+| Torneos/jugadores              | `src/data/tournamentRepository.ts`                                                               |
+| Tipos del inspector            | `src/domain/types.ts`                                                                            |
+| Sesión y rol                   | `src/state/AuthContext.tsx`                                                                      |
+| Layout/navegación              | `src/components/layout/Layout.tsx`, `src/components/layout/AuthenticatedShell.tsx`               |
+| UI compartida                  | `src/components/ui/button.tsx`, `Metric.tsx`, `Badge.tsx`, `Avatar.tsx`, `modal.tsx`, `toast.ts` |
+| Traducciones                   | `src/i18n/es/admin.ts`, `src/i18n/en/admin.ts`                                                   |
+| Edge Function                  | `supabase/functions/admin-users/index.ts`                                                        |
+| Esquema/RLS/RPC                | `supabase/migrations/*.sql`                                                                      |
+| Estilos relevantes             | `src/styles/base.css`, `app-tools.css`, `admin.css`, `filter-controls.css`, `global.css`         |
 
 No existen API Routes de Next.js, Server Actions ni backend Express. El único endpoint propio es la Supabase Edge Function `admin-users`; el resto usa Supabase PostgREST y RPCs.
 

@@ -189,7 +189,6 @@ export const statistics = {
     makePublic: 'Hacerlo público',
     copyLink: 'Copiar enlace',
     linkCopied: 'Enlace del perfil copiado.',
-    copyFailed: 'No se pudo copiar. El enlace es {{link}}',
     commanders: 'Comandantes',
     tournamentsUnit_one: '{{count}} torneo',
     tournamentsUnit_other: '{{count}} torneos',

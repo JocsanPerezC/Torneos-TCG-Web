@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { nameInitial } from '@/lib/utils';
 
 export function Avatar({
@@ -10,14 +10,14 @@ export function Avatar({
   src?: string;
   className: string;
 }) {
-  const [failed, setFailed] = useState(false);
-
-  useEffect(() => setFailed(false), [src]);
+  // Se recuerda qué imagen falló: si cambia `src`, la nueva se vuelve a intentar.
+  const [failedSrc, setFailedSrc] = useState<string>();
+  const failed = failedSrc !== undefined && failedSrc === src;
 
   return (
     <span className={className} aria-hidden="true">
       {src && !failed ? (
-        <img src={src} alt="" referrerPolicy="no-referrer" onError={() => setFailed(true)} />
+        <img src={src} alt="" referrerPolicy="no-referrer" onError={() => setFailedSrc(src)} />
       ) : (
         nameInitial(name)
       )}

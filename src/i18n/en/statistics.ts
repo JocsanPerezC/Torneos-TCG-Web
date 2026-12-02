@@ -188,7 +188,6 @@ export const statistics = {
     makePublic: 'Make it public',
     copyLink: 'Copy link',
     linkCopied: 'Profile link copied.',
-    copyFailed: 'Could not copy it. The link is {{link}}',
     commanders: 'Commanders',
     tournamentsUnit_one: '{{count}} tournament',
     tournamentsUnit_other: '{{count}} tournaments',

@@ -141,7 +141,8 @@ export function TournamentProvider({ children }: { children: ReactNode }) {
   const { user, isSuperAdmin } = useAuth();
   const remote = Boolean(supabaseConfigured);
   const [tournaments, setTournaments] = useState<Tournament[]>(remote ? [] : localInitial);
-  const [ownerId, setOwnerId] = useState<string>();
+  // Con Supabase, los torneos nuevos son de la cuenta abierta.
+  const ownerId = supabaseConfigured ? user?.id : undefined;
   const [ready, setReady] = useState(!remote);
   const [remoteError, setRemoteError] = useState<string>();
   const writeQueue = useRef(Promise.resolve());
@@ -177,7 +178,7 @@ export function TournamentProvider({ children }: { children: ReactNode }) {
   // Con Supabase: se recargan los torneos cuando cambia la cuenta o su rol.
   useEffect(() => {
     if (!supabaseConfigured) return;
-    setOwnerId(user?.id);
+    // oxlint-disable-next-line react/set-state-in-effect -- carga asíncrona: el estado cambia al llegar la respuesta.
     void refresh(user?.id, isSuperAdmin);
   }, [user?.id, isSuperAdmin]);
   const run = (work: () => Promise<void>) => {

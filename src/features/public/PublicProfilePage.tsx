@@ -9,7 +9,8 @@ import { StatisticsSkeleton } from '@/components/feedback/Skeleton';
 import { ColorPips } from '@/components/decks/ColorPips';
 import { Avatar } from '@/components/ui/Avatar';
 import { Button } from '@/components/ui/button';
-import { showToast, ToastViewport } from '@/components/ui/toast';
+import { copyLinkWithToast } from '@/components/ui/clipboard';
+import { ToastViewport } from '@/components/ui/ToastViewport';
 import { publicAppUrl } from '@/lib/publicUrl';
 import { useAuth } from '@/state/AuthContext';
 
@@ -71,15 +72,11 @@ export function PublicProfileView({ profile }: { profile: PublicProfile }) {
     new Date(profile.memberSince),
   );
   const commanders = profileCommanders(profile.history);
-  const copyLink = async () => {
-    const link = publicAppUrl(`/u/${encodeURIComponent(profile.nickname)}`);
-    try {
-      await navigator.clipboard.writeText(link);
-      showToast(t('app.publicProfile.linkCopied'));
-    } catch {
-      showToast(t('app.publicProfile.copyFailed', { link }), true);
-    }
-  };
+  const copyLink = () =>
+    copyLinkWithToast(
+      publicAppUrl(`/u/${encodeURIComponent(profile.nickname)}`),
+      t('app.publicProfile.linkCopied'),
+    );
 
   return (
     <div className="player-statistics public-profile">

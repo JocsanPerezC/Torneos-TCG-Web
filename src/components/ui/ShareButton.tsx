@@ -1,7 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import { Share2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { showToast } from '@/components/ui/toast';
+import { copyLinkWithToast } from '@/components/ui/clipboard';
 
 /**
  * «Compartir» un enlace con el menú de compartir del sistema (WhatsApp, Discord, correo…), en
@@ -29,12 +29,7 @@ export function ShareButton({
         if (error instanceof DOMException && error.name === 'AbortError') return;
       }
     }
-    try {
-      await navigator.clipboard.writeText(url);
-      showToast(t('app.common.linkCopied'));
-    } catch {
-      showToast(t('app.common.copyLinkFailed', { link: url }), true);
-    }
+    await copyLinkWithToast(url);
   };
   return (
     <Button type="button" variant="outline" className={className} onClick={() => void share()}>

@@ -1,56 +1,16 @@
-import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { X } from 'lucide-react';
 import i18n from '@/i18n';
 import { prefersReducedMotion } from '@/lib/motion';
-
-type Toast = { id: number; message: ReactNode; error: boolean; exiting?: boolean };
-
-let nextToastId = 0;
-let toasts: Toast[] = [];
-const listeners = new Set<() => void>();
-
-function notify() {
-  listeners.forEach((listener) => listener());
-}
-
-function dismissToast(id: number) {
-  toasts = toasts.map((toast) => (toast.id === id ? { ...toast, exiting: true } : toast));
-  notify();
-  window.setTimeout(() => {
-    toasts = toasts.filter((toast) => toast.id !== id);
-    notify();
-  }, 220);
-}
-
-export function showToast(message: ReactNode, error = false) {
-  const id = nextToastId++;
-  // Un aviso de éxito nuevo reemplaza a los anteriores ("Ronda generada" → "Ronda iniciada"):
-  // no se apilan. Los errores se quedan hasta que vencen.
-  if (!error)
-    for (const toast of toasts) if (!toast.error && !toast.exiting) dismissToast(toast.id);
-  toasts = [...toasts, { id, message, error }];
-  notify();
-  window.setTimeout(() => {
-    toasts = toasts.map((toast) => (toast.id === id ? { ...toast, exiting: true } : toast));
-    notify();
-  }, 3500);
-  window.setTimeout(() => {
-    toasts = toasts.filter((toast) => toast.id !== id);
-    notify();
-  }, 4000);
-}
+import { currentToasts, dismissToast, subscribeToasts } from '@/components/ui/toast';
 
 export function ToastViewport() {
-  const [items, setItems] = useState(toasts);
+  const [items, setItems] = useState(currentToasts);
   const nodes = useRef(new Map<number, HTMLElement>());
   const positions = useRef(new Map<number, number>());
 
   useEffect(() => {
-    const update = () => setItems(toasts);
-    listeners.add(update);
-    return () => {
-      listeners.delete(update);
-    };
+    return subscribeToasts(() => setItems(currentToasts()));
   }, []);
 
   useLayoutEffect(() => {

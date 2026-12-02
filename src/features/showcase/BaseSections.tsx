@@ -327,7 +327,7 @@ export function FeedbackSection() {
         'Notice · src/components/feedback/Notice.tsx',
         'ConfirmModal · src/components/feedback/ConfirmModal.tsx',
         'Modal · src/components/ui/modal.tsx',
-        'showToast · src/components/ui/toast.tsx',
+        'showToast · src/components/ui/toast.ts',
         'EmptyMark · src/features/tournaments/components/BattleGlyphs.tsx',
         'AccountLock · src/features/trial/components/AccountLock.tsx',
         'Skeleton · src/components/feedback/Skeleton.tsx',

@@ -85,7 +85,8 @@ export function PodPlanner() {
     flipState.current = null;
   }, [count]);
 
-  let seat = 0;
+  // Primer asiento de cada mesa: los nombres se reparten en orden.
+  const firstSeats = sizes.map((_, index) => sizes.slice(0, index).reduce((a, b) => a + b, 0));
   return (
     <section className="pod-planner" aria-labelledby="pod-planner-title">
       <div className="pod-planner__inner">
@@ -142,8 +143,8 @@ export function PodPlanner() {
                 {t('landing.pods.table', { number: tableIndex + 1 })} <span>· {size}</span>
               </p>
               <ul>
-                {Array.from({ length: size }, () => {
-                  const index = seat++;
+                {Array.from({ length: size }, (_, seatIndex) => {
+                  const index = firstSeats[tableIndex] + seatIndex;
                   return (
                     <li
                       key={NAMES[index]}

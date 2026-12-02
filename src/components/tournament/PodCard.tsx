@@ -1,5 +1,5 @@
 import { formatDuration, parseDuration, podDuration } from '@/domain/timing';
-import { useContext, useEffect, useRef, useState, type FormEvent } from 'react';
+import { useContext, useEffect, useEffectEvent, useRef, useState, type FormEvent } from 'react';
 import { Check, Droplets, LoaderCircle, Pencil, RotateCcw, Timer } from 'lucide-react';
 import { TournamentContext } from '@/state/TournamentContext';
 import type { Pod, ResultOutcome } from '@/domain/types';
@@ -140,10 +140,11 @@ export function PodCard({
   };
 
   // Espera la confirmación de Supabase: si falla, la mesa queda abierta con "Reintentar".
+  const onConfirmed = useEffectEvent(confirmSaved);
   useEffect(() => {
     if (!awaitingConfirm || remoteState === 'saving') return;
     setAwaitingConfirm(false);
-    if (remoteState === undefined) confirmSaved();
+    if (remoteState === undefined) onConfirmed();
   }, [awaitingConfirm, remoteState]);
 
   const setEntry = (playerId: string, patch: Partial<PodEntryDraft>) => {

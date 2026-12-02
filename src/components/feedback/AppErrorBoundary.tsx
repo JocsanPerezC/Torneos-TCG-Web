@@ -3,20 +3,20 @@ import { useTranslation } from 'react-i18next';
 import { primary } from '@/components/ui/classes';
 
 type Props = { children: ReactNode; resetKey?: string };
-type State = { failed: boolean };
+type State = { failed: boolean; resetKey?: string };
 
 /** Si una pantalla falla al renderizar, muestra un aviso en lugar de dejar la página en blanco. */
 export class AppErrorBoundary extends Component<Props, State> {
-  state: State = { failed: false };
+  state: State = { failed: false, resetKey: this.props.resetKey };
 
-  static getDerivedStateFromError(): State {
+  static getDerivedStateFromError(): Partial<State> {
     return { failed: true };
   }
 
-  componentDidUpdate(previous: Props) {
+  static getDerivedStateFromProps(props: Props, state: State): Partial<State> | null {
     // Al navegar a otra ruta se vuelve a intentar: el fallo puede ser propio de la pantalla anterior.
-    if (this.state.failed && previous.resetKey !== this.props.resetKey)
-      this.setState({ failed: false });
+    if (props.resetKey === state.resetKey) return null;
+    return { failed: false, resetKey: props.resetKey };
   }
 
   componentDidCatch(error: Error, info: ErrorInfo) {

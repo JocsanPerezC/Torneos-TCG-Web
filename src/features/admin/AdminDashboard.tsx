@@ -133,9 +133,11 @@ export function AdminDashboard() {
   };
 
   useEffect(() => {
+    // oxlint-disable-next-line react/set-state-in-effect -- carga asíncrona: el estado cambia al llegar la respuesta.
     void refreshOverview();
   }, []);
   useEffect(() => {
+    // oxlint-disable-next-line react/set-state-in-effect -- carga asíncrona: el estado cambia al llegar la respuesta.
     if (isSuperAdmin) void refreshManagedUsers();
   }, [isSuperAdmin]);
 

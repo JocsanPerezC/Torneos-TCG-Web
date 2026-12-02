@@ -6,7 +6,7 @@ import { Button } from '@/components/ui/button';
 import { LanguageSelector } from '@/components/ui/LanguageSelector';
 import { Metric } from '@/components/ui/Metric';
 import { Modal } from '@/components/ui/modal';
-import { ToastViewport } from '@/components/ui/toast';
+import { ToastViewport } from '@/components/ui/ToastViewport';
 import { AccountLock } from '@/features/trial/components/AccountLock';
 import { PodCard } from '@/components/tournament/PodCard';
 import { HouseRulesFields, type HouseRules } from '@/components/tournament/HouseRulesFields';

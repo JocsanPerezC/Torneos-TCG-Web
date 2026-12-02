@@ -3,7 +3,8 @@ import { Link, useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { ArrowLeft, Check, Copy, ExternalLink, Store, Swords, Users } from 'lucide-react';
 import { LanguageSelector } from '@/components/ui/LanguageSelector';
-import { showToast, ToastViewport } from '@/components/ui/toast';
+import { copyWithToast } from '@/components/ui/clipboard';
+import { ToastViewport } from '@/components/ui/ToastViewport';
 import { LandingFooter } from '@/features/landing/components/LandingFooter';
 
 /** Mismo correo de contacto que publica la Política de privacidad. */
@@ -33,15 +34,15 @@ export function AboutPage() {
   const copiedTimer = useRef<number | undefined>(undefined);
   useEffect(() => () => window.clearTimeout(copiedTimer.current), []);
   const copyEmail = async () => {
-    try {
-      await navigator.clipboard.writeText(CONTACT_EMAIL);
-      showToast(t('landing.about.emailCopied'));
-      setCopied(true);
-      window.clearTimeout(copiedTimer.current);
-      copiedTimer.current = window.setTimeout(() => setCopied(false), 2000);
-    } catch {
-      showToast(t('landing.about.emailCopyFailed', { email: CONTACT_EMAIL }), true);
-    }
+    const copiedEmail = await copyWithToast(
+      CONTACT_EMAIL,
+      t('landing.about.emailCopied'),
+      t('landing.about.emailCopyFailed', { email: CONTACT_EMAIL }),
+    );
+    if (!copiedEmail) return;
+    setCopied(true);
+    window.clearTimeout(copiedTimer.current);
+    copiedTimer.current = window.setTimeout(() => setCopied(false), 2000);
   };
 
   return (
