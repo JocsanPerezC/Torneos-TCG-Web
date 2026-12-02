@@ -314,8 +314,8 @@ export const auth = {
     changingPassword: 'Cambiando…',
     passwordUpdated: 'Contraseña actualizada.',
     passwordFailed: 'No se pudo cambiar la contraseña.',
-    passwordTooShort: 'La nueva contraseña debe tener al menos 8 caracteres.',
-    passwordsMismatch: 'Las contraseñas nuevas no coinciden.',
+    currentPasswordWrong: 'La contraseña actual no es correcta.',
+    samePassword: 'La nueva contraseña debe ser distinta de la actual.',
     googlePasswordDescription:
       'Inicias sesión con Google. Tu contraseña se administra desde tu Cuenta de Google.',
     deleteTitle: 'Eliminar cuenta',

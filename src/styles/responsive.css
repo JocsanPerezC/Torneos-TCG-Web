@@ -18,6 +18,12 @@
   .players-ledger > header > .app-button {
     width: 100%;
   }
+  .overview-columns {
+    grid-template-columns: 1fr;
+  }
+  .overview-next > .app-button {
+    width: 100%;
+  }
   .overview-board__metrics {
     grid-template-columns: 1fr;
   }
@@ -72,17 +78,6 @@
   }
   .standings-podium__place em {
     font-size: var(--app-text-2xs);
-  }
-  .public-table section {
-    grid-template-columns: 2.2rem minmax(0, 1fr) auto auto;
-  }
-  .public-table .public-outcome {
-    grid-column: 2 / -1;
-    justify-self: start;
-  }
-  .public-table .public-table__first-blood {
-    grid-column: 2 / -1;
-    justify-self: start;
   }
   .player-slip {
     grid-template-columns: 2rem minmax(0, 1fr);
@@ -184,6 +179,10 @@
   }
   .tournament-guide-button span {
     display: none;
+  }
+  /* Enlace de la vista pública: un botón por fila para que «Vista pública» no se parta. */
+  .public-link {
+    grid-template-columns: 1fr;
   }
 }
 @media (max-width: 760px) {

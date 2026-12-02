@@ -310,8 +310,8 @@ export const auth = {
     changingPassword: 'Changing…',
     passwordUpdated: 'Password updated.',
     passwordFailed: 'The password could not be changed.',
-    passwordTooShort: 'The new password must contain at least 8 characters.',
-    passwordsMismatch: 'The new passwords do not match.',
+    currentPasswordWrong: 'Your current password is incorrect.',
+    samePassword: 'The new password must be different from your current one.',
     googlePasswordDescription:
       'You sign in with Google. Your password is managed in your Google Account.',
     deleteTitle: 'Delete account',

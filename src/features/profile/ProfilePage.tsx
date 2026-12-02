@@ -11,11 +11,23 @@ import { Navigate, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { BadgeCheck, Camera, KeyRound, Trash2 } from 'lucide-react';
 import { loadSupabase } from '@/lib/supabase';
-import { PASSWORD_MIN_LENGTH } from '@/lib/authValidation';
-import { getUserProfile, NICKNAME_MAX_LENGTH } from '@/lib/userProfile';
+import {
+  nameError,
+  nicknameError,
+  passwordChangeErrorFromServer,
+  PASSWORD_MAX_LENGTH,
+  validatePasswordChange,
+  validateProfile,
+  type FieldErrors,
+  type PasswordChangeField,
+  type ProfileField,
+} from '@/lib/authValidation';
+import { getUserProfile, NICKNAME_MAX_LENGTH, normalizeNickname } from '@/lib/userProfile';
 import { useAuth } from '@/state/AuthContext';
 import { Button } from '@/components/ui/button';
 import { Avatar } from '@/components/ui/Avatar';
+import { FieldError } from '@/components/ui/FieldError';
+import { fieldErrorProps } from '@/components/ui/fieldA11y';
 import { Modal } from '@/components/ui/modal';
 import { deleteCurrentUser } from '@/data/adminUsersRepository';
 
@@ -82,8 +94,10 @@ async function cropAvatar(file: File, selection: CropSelection) {
 export function ProfilePage() {
   const { t } = useTranslation();
   const navigate = useNavigate();
-  const { configured, loading, user, saveNickname } = useAuth();
+  const { configured, loading, user, saveNickname, isNicknameAvailable } = useAuth();
   const [message, setMessage] = useState<string>();
+  const [errors, setErrors] = useState<FieldErrors<ProfileField>>({});
+  const [passwordErrors, setPasswordErrors] = useState<FieldErrors<PasswordChangeField>>({});
   const [busy, setBusy] = useState(false);
   const [avatarFile, setAvatarFile] = useState<File>();
   const [avatarPreview, setAvatarPreview] = useState<string>();
@@ -108,7 +122,8 @@ export function ProfilePage() {
   const [newPassword, setNewPassword] = useState('');
   const [passwordConfirmation, setPasswordConfirmation] = useState('');
   const [passwordBusy, setPasswordBusy] = useState(false);
-  const [passwordFeedback, setPasswordFeedback] = useState<{ text: string; error: boolean }>();
+  const [passwordUpdated, setPasswordUpdated] = useState(false);
+  const formRef = useRef<HTMLFormElement>(null);
   const cropFrameRef = useRef<HTMLDivElement>(null);
   const closeDelete = useCallback(() => setDeleteOpen(false), []);
   const { name, nickname, avatarUrl } = getUserProfile(user);
@@ -142,18 +157,46 @@ export function ProfilePage() {
       </div>
     );
 
+  const showErrors = (next: FieldErrors<ProfileField>) => {
+    setErrors(next);
+    const first = next.nickname ? 'nickname' : next.name ? 'displayName' : undefined;
+    if (first) formRef.current?.querySelector<HTMLElement>(`[name="${first}"]`)?.focus();
+  };
+
+  // Tras un error, el campo se vuelve a revisar mientras se escribe.
+  const recheck = (target: EventTarget) => {
+    const { name, value } = target as HTMLInputElement;
+    if (name === 'nickname' && errors.nickname)
+      setErrors((current) => ({ ...current, nickname: nicknameError(value) }));
+    if (name === 'displayName' && errors.name)
+      setErrors((current) => ({ ...current, name: nameError(value) }));
+  };
+
   const save = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     const form = new FormData(event.currentTarget);
-    const displayName = String(form.get('displayName')).trim();
-    const nextNickname = String(form.get('nickname'));
-    const supabase = await loadSupabase();
-    if (!displayName || !supabase) return;
-    setBusy(true);
+    const displayName = String(form.get('displayName') ?? '').trim();
+    const nextNickname = String(form.get('nickname') ?? '');
     setMessage(undefined);
+    const found = validateProfile({ name: displayName, nickname: nextNickname });
+    if (Object.keys(found).length) {
+      showErrors(found);
+      return;
+    }
+    setErrors({});
+    const supabase = await loadSupabase();
+    if (!supabase) return;
+    setBusy(true);
     try {
       // Primero el apodo: si está ocupado, no se guarda nada más.
-      if (nextNickname.trim() !== nickname) await saveNickname(nextNickname);
+      const normalized = normalizeNickname(nextNickname)!;
+      if (normalized !== nickname) {
+        if (!(await isNicknameAvailable(normalized))) {
+          showErrors({ nickname: 'app.auth.nicknameTaken' });
+          return;
+        }
+        await saveNickname(normalized);
+      }
       let nextAvatarUrl = removeAvatar ? undefined : avatarUrl;
       if (avatarFile) {
         if (
@@ -286,19 +329,56 @@ export function ProfilePage() {
     : [user.app_metadata.provider];
   const isGoogleOnly = providers.includes('google') && !providers.includes('email');
 
+  const focusPasswordError = (found: FieldErrors<PasswordChangeField>) => {
+    const first = (['currentPassword', 'newPassword', 'confirmPassword'] as const).find(
+      (name) => found[name],
+    );
+    if (first) document.getElementById(`profile-${first}`)?.focus();
+  };
+
+  // Al corregir un campo con error, se vuelve a revisar ese campo (y la confirmación).
+  const editPassword = (
+    field: 'currentPassword' | 'newPassword' | 'confirmPassword',
+    value: string,
+  ) => {
+    const next = {
+      currentPassword,
+      newPassword,
+      confirmPassword: passwordConfirmation,
+      [field]: value,
+    };
+    if (field === 'currentPassword') setCurrentPassword(value);
+    else if (field === 'newPassword') setNewPassword(value);
+    else setPasswordConfirmation(value);
+    setPasswordUpdated(false);
+    if (!passwordErrors[field] && !(field === 'newPassword' && passwordErrors.confirmPassword))
+      return;
+    const found = validatePasswordChange(next);
+    setPasswordErrors((current) => ({
+      ...current,
+      [field]: found[field],
+      ...(field === 'newPassword' && current.confirmPassword
+        ? { confirmPassword: found.confirmPassword }
+        : {}),
+      form: undefined,
+    }));
+  };
+
   const changePassword = async () => {
+    setPasswordUpdated(false);
+    const found = validatePasswordChange({
+      currentPassword,
+      newPassword,
+      confirmPassword: passwordConfirmation,
+    });
+    setPasswordErrors(found);
+    if (Object.keys(found).length) {
+      focusPasswordError(found);
+      return;
+    }
     const supabase = await loadSupabase();
     if (!supabase) return;
-    if (newPassword.length < PASSWORD_MIN_LENGTH) {
-      setPasswordFeedback({ text: t('app.profile.passwordTooShort'), error: true });
-      return;
-    }
-    if (newPassword !== passwordConfirmation) {
-      setPasswordFeedback({ text: t('app.profile.passwordsMismatch'), error: true });
-      return;
-    }
     setPasswordBusy(true);
-    setPasswordFeedback(undefined);
     try {
       const { error } = await supabase.auth.updateUser({
         password: newPassword,
@@ -308,12 +388,11 @@ export function ProfilePage() {
       setCurrentPassword('');
       setNewPassword('');
       setPasswordConfirmation('');
-      setPasswordFeedback({ text: t('app.profile.passwordUpdated'), error: false });
+      setPasswordUpdated(true);
     } catch (reason) {
-      setPasswordFeedback({
-        text: reason instanceof Error ? reason.message : t('app.profile.passwordFailed'),
-        error: true,
-      });
+      const mapped = passwordChangeErrorFromServer(reason);
+      setPasswordErrors(mapped);
+      focusPasswordError(mapped);
     } finally {
       setPasswordBusy(false);
     }
@@ -325,7 +404,13 @@ export function ProfilePage() {
         <BadgeCheck className="size-7 shrink-0 text-accent" aria-hidden="true" />
         {t('app.profile.title')}
       </h1>
-      <form className="mt-6 space-y-4" onSubmit={save}>
+      <form
+        ref={formRef}
+        className="mt-6 space-y-4"
+        noValidate
+        onSubmit={save}
+        onChange={(event) => recheck(event.target)}
+      >
         <div className="profile-avatar-editor">
           <div className="profile-avatar-editor__photo">
             <Avatar name={nickname} src={avatarPreview} className="profile-avatar" />
@@ -350,42 +435,51 @@ export function ProfilePage() {
             )}
           </div>
         </div>
-        <label className="block text-sm font-semibold">
-          {t('app.common.nickname')}
-          <input
-            required
-            name="nickname"
-            autoComplete="off"
-            minLength={2}
-            maxLength={NICKNAME_MAX_LENGTH}
-            defaultValue={nickname}
-            aria-describedby="profile-nickname-help"
-            className="app-field"
-          />
-          <span
-            id="profile-nickname-help"
-            className="mt-1 block text-xs font-normal text-muted-foreground"
-          >
-            {t('app.auth.nicknameHelp')}
-          </span>
-        </label>
-        <label className="block text-sm font-semibold">
-          {t('app.common.name')}
-          <input
-            required
-            name="displayName"
-            autoComplete="name"
-            defaultValue={name}
-            aria-describedby="profile-name-help"
-            className="app-field"
-          />
-          <span
-            id="profile-name-help"
-            className="mt-1 block text-xs font-normal text-muted-foreground"
-          >
-            {t('app.profile.nameHelp')}
-          </span>
-        </label>
+        <div>
+          <label className="block text-sm font-semibold">
+            {t('app.common.nickname')}
+            <input
+              required
+              name="nickname"
+              autoComplete="off"
+              maxLength={NICKNAME_MAX_LENGTH}
+              defaultValue={nickname}
+              {...fieldErrorProps(
+                'profile-nickname-error',
+                errors.nickname,
+                'profile-nickname-help',
+              )}
+              className="app-field"
+            />
+            <span
+              id="profile-nickname-help"
+              className="mt-1 block text-xs font-normal text-muted-foreground"
+            >
+              {t('app.auth.nicknameHelp')}
+            </span>
+          </label>
+          <FieldError id="profile-nickname-error" error={errors.nickname} />
+        </div>
+        <div>
+          <label className="block text-sm font-semibold">
+            {t('app.common.name')}
+            <input
+              required
+              name="displayName"
+              autoComplete="name"
+              defaultValue={name}
+              {...fieldErrorProps('profile-name-error', errors.name, 'profile-name-help')}
+              className="app-field"
+            />
+            <span
+              id="profile-name-help"
+              className="mt-1 block text-xs font-normal text-muted-foreground"
+            >
+              {t('app.profile.nameHelp')}
+            </span>
+          </label>
+          <FieldError id="profile-name-error" error={errors.name} />
+        </div>
         <label className="block text-sm font-semibold">
           {t('app.common.email')}
           <input readOnly value={user.email ?? ''} className="app-field" />
@@ -403,52 +497,48 @@ export function ProfilePage() {
             </p>
           ) : (
             <div className="mt-4 grid gap-3">
-              <label className="block text-sm font-semibold">
-                {t('app.profile.currentPassword')}
-                <input
-                  value={currentPassword}
-                  onChange={(event) => setCurrentPassword(event.target.value)}
-                  type="password"
-                  autoComplete="current-password"
-                  className="app-field"
-                />
-              </label>
-              <label className="block text-sm font-semibold">
-                {t('app.profile.newPassword')}
-                <input
-                  value={newPassword}
-                  onChange={(event) => setNewPassword(event.target.value)}
-                  type="password"
-                  autoComplete="new-password"
-                  minLength={PASSWORD_MIN_LENGTH}
-                  className="app-field"
-                />
-              </label>
-              <label className="block text-sm font-semibold">
-                {t('app.profile.confirmNewPassword')}
-                <input
-                  value={passwordConfirmation}
-                  onChange={(event) => setPasswordConfirmation(event.target.value)}
-                  type="password"
-                  autoComplete="new-password"
-                  minLength={PASSWORD_MIN_LENGTH}
-                  className="app-field"
-                />
-              </label>
-              {passwordFeedback && (
-                <p
-                  role={passwordFeedback.error ? 'alert' : 'status'}
-                  className={`text-sm font-semibold ${passwordFeedback.error ? 'text-danger-text' : 'text-accent'}`}
-                >
-                  {passwordFeedback.text}
+              {(
+                [
+                  ['currentPassword', currentPassword, 'current-password'],
+                  ['newPassword', newPassword, 'new-password'],
+                  ['confirmPassword', passwordConfirmation, 'new-password'],
+                ] as const
+              ).map(([field, value, autoComplete]) => (
+                <div key={field}>
+                  <label className="block text-sm font-semibold">
+                    {t(
+                      field === 'confirmPassword'
+                        ? 'app.profile.confirmNewPassword'
+                        : `app.profile.${field}`,
+                    )}
+                    <input
+                      id={`profile-${field}`}
+                      value={value}
+                      onChange={(event) => editPassword(field, event.target.value)}
+                      type="password"
+                      autoComplete={autoComplete}
+                      maxLength={PASSWORD_MAX_LENGTH}
+                      {...fieldErrorProps(`profile-${field}-error`, passwordErrors[field])}
+                      className="app-field"
+                    />
+                  </label>
+                  <FieldError id={`profile-${field}-error`} error={passwordErrors[field]} />
+                </div>
+              ))}
+              {passwordErrors.form && (
+                <p role="alert" className="text-sm font-semibold text-danger-text">
+                  {t(passwordErrors.form)}
+                </p>
+              )}
+              {passwordUpdated && (
+                <p role="status" className="text-sm font-semibold text-accent">
+                  {t('app.profile.passwordUpdated')}
                 </p>
               )}
               <div>
                 <Button
                   type="button"
-                  disabled={
-                    passwordBusy || !currentPassword || !newPassword || !passwordConfirmation
-                  }
+                  disabled={passwordBusy}
                   className="app-button app-button--primary"
                   onClick={() => void changePassword()}
                 >

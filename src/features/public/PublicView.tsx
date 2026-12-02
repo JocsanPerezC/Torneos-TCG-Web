@@ -5,7 +5,7 @@ import { loadPublicTournament } from '@/data/tournamentRepository';
 import { loadPlayerTournaments } from '@/data/playerRepository';
 import { findParticipant, tournamentWinners } from '@/domain/playerSpot';
 import type { Tournament } from '@/domain/types';
-import { ArrowLeft, Hourglass, Info, RefreshCw, SearchX } from 'lucide-react';
+import { ArrowLeft, Droplets, Hourglass, Info, RefreshCw, SearchX } from 'lucide-react';
 import { tournamentStatistics, winMethodStatistics } from '@/domain/statistics';
 import { standings } from '@/domain/scoring';
 import { formatDuration, podDuration } from '@/domain/timing';
@@ -19,6 +19,8 @@ import { StandingsPodium } from '@/components/tournament/StandingsPodium';
 import { StandingsTable } from '@/components/tournament/StandingsTable';
 import { WinMethodTag } from '@/components/tournament/WinMethodField';
 import { TournamentRuleTags } from '@/components/tournament/TournamentRuleTags';
+import { ShareButton } from '@/components/ui/ShareButton';
+import { publicAppUrl } from '@/lib/publicUrl';
 import i18n from '@/i18n';
 
 export function PublicView() {
@@ -157,6 +159,10 @@ export function PublicView() {
               <RefreshCw size={16} aria-hidden className={refreshing ? 'animate-spin' : ''} />
               {i18n.t(refreshing ? 'app.public.refreshing' : 'app.public.refresh')}
             </button>
+            <ShareButton
+              url={publicAppUrl(`/t/${tournament.publicSlug}`)}
+              title={tournament.name}
+            />
           </div>
         </div>
         <header className="public-scoreboard__masthead">
@@ -219,7 +225,10 @@ export function PublicView() {
               </header>
               <div className="public-round__tables">
                 {round.pods.map((pod) => (
-                  <article className="public-table" key={pod.id}>
+                  <article
+                    className={`public-table${tracksFirstBlood ? ' public-table--first-blood' : ''}`}
+                    key={pod.id}
+                  >
                     <h3>
                       {i18n.t('app.common.table', { number: pod.number })}
                       {podDuration(round, pod) !== undefined && (
@@ -252,13 +261,15 @@ export function PublicView() {
                                   {result.points} <small>{i18n.t('app.common.points')}</small>
                                 </b>
                                 {tracksKills && <em>{result.kills} ☠</em>}
-                                {tracksFirstBlood && (
-                                  <em className="public-table__first-blood">
-                                    {i18n.t('app.common.firstBlood')}{' '}
-                                    {result.firstBlood
-                                      ? i18n.t('app.common.yes')
-                                      : i18n.t('app.common.no')}
-                                  </em>
+                                {/* Solo quien hizo la primera sangre lleva el ícono, junto a las kills. */}
+                                {tracksFirstBlood && result.firstBlood && (
+                                  <Droplets
+                                    role="img"
+                                    className="public-table__first-blood"
+                                    aria-label={i18n.t('app.common.firstBlood')}
+                                  >
+                                    <title>{i18n.t('app.common.firstBlood')}</title>
+                                  </Droplets>
                                 )}
                                 <i
                                   className={`public-outcome public-outcome--${result.outcome ?? 'pending'}`}

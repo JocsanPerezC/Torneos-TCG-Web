@@ -4,7 +4,8 @@ import { useTournaments } from '@/state/TournamentContext';
 import { useAuth } from '@/state/AuthContext';
 import { PlayerDashboard } from '@/features/player/PlayerDashboard';
 import type { Tournament } from '@/domain/types';
-import { MIN_ROUND_PLAYERS, nextStep, type NextStep } from '@/domain/nextStep';
+import { nextStep } from '@/domain/nextStep';
+import { stepAction, stepDescription, stepTarget } from '@/components/tournament/nextStepCopy';
 import { standings } from '@/domain/scoring';
 import { finishedAt } from '@/domain/tournamentDates';
 import {
@@ -68,47 +69,6 @@ function TournamentDate({ tournament }: { tournament: Tournament }) {
       {createdOn(tournament)}
     </span>
   );
-}
-
-/** Sección del torneo donde se hace el siguiente paso. */
-const stepTarget = (step: NextStep) =>
-  step.kind === 'players' ? 'players?invitar' : step.kind === 'close' ? 'settings' : 'rounds';
-
-function stepDescription(step: NextStep) {
-  switch (step.kind) {
-    case 'players':
-      return i18n.t('app.organizerDashboard.steps.players', {
-        count: step.activePlayers,
-        min: MIN_ROUND_PLAYERS,
-      });
-    case 'generate':
-      return i18n.t('app.organizerDashboard.steps.generate', { round: step.round });
-    case 'start':
-      return i18n.t('app.organizerDashboard.steps.start', { round: step.round });
-    case 'results':
-      return i18n.t('app.organizerDashboard.steps.results', {
-        round: step.round,
-        done: step.tablesWithResults,
-        total: step.tables,
-      });
-    case 'close':
-      return i18n.t('app.organizerDashboard.steps.close');
-  }
-}
-
-function stepAction(step: NextStep) {
-  switch (step.kind) {
-    case 'players':
-      return i18n.t('app.organizerDashboard.actions.players');
-    case 'generate':
-      return i18n.t('app.organizerDashboard.actions.generate', { round: step.round });
-    case 'start':
-      return i18n.t('app.organizerDashboard.actions.start', { round: step.round });
-    case 'results':
-      return i18n.t('app.organizerDashboard.actions.results');
-    case 'close':
-      return i18n.t('app.organizerDashboard.actions.close');
-  }
 }
 
 function OrganizerDashboard({ view }: { view: 'home' | 'tournaments' }) {

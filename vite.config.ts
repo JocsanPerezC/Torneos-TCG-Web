@@ -47,8 +47,9 @@ export default defineConfig(({ mode }) => {
           // Se guardan los archivos de la app para abrirla y usar el contador sin conexión. Los
           // datos (Supabase) no pasan por aquí: siempre vienen de la red.
           globPatterns: ['**/*.{js,css,html,svg,png,webp,woff2,ico}'],
-          // El muestrario solo existe en localhost y el HTML de verificación de Google no es de la app.
-          globIgnores: ['**/ComponentShowcasePage-*', '**/google*.html'],
+          // El muestrario solo existe en localhost; el HTML de verificación de Google y la imagen de
+          // la vista previa al compartir (og-image.png) no son de la app.
+          globIgnores: ['**/ComponentShowcasePage-*', '**/google*.html', '**/og-image.png'],
           navigateFallback: '/index.html',
           // Archivos con extensión (sitemap, robots, verificación de Google) no son rutas de la app.
           navigateFallbackDenylist: [/\/[^/?]+\.[^/]+$/],

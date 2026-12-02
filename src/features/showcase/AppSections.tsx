@@ -28,6 +28,7 @@ import { PodCard } from '@/components/tournament/PodCard';
 import { OutcomeButtons } from '@/components/tournament/OutcomeButtons';
 import { Standings } from '@/features/tournaments/components/Standings';
 import { TournamentJoinLink } from '@/features/tournaments/components/TournamentJoinLink';
+import { OverviewBoard } from '@/features/tournaments/Overview';
 import { QrScannerModal } from '@/components/tournament/QrScannerModal';
 import { BattleLedger } from '@/components/tournament/BattleLedger';
 import { StatisticsLedger } from '@/features/player/PlayerStatisticsPage';
@@ -275,7 +276,8 @@ export function TournamentSection() {
         titleKey="app.showcase.tournament"
         sources={[
           'RoundTimer, DraftPodCard, PodCard, OutcomeButtons, Standings · src/features/tournaments/components/',
-          'TournamentJoinLink, QrScannerModal · src/features/tournaments/components/',
+          'TournamentJoinLink, PublicLinkPanel, QrScannerModal · src/features/tournaments/components/',
+          'OverviewBoard · src/features/tournaments/Overview.tsx',
         ]}
       >
         <Variant label="RoundTimer">
@@ -376,6 +378,12 @@ export function TournamentSection() {
         </Variant>
         <Variant label="TournamentJoinLink">
           <TournamentJoinLink tournamentId={showcaseTournament.id} preview={showcaseJoinPreview} />
+        </Variant>
+        <Variant label="OverviewBoard">
+          <OverviewBoard tournament={showcaseTournament} />
+        </Variant>
+        <Variant label="OverviewBoard · finalizado">
+          <OverviewBoard tournament={{ ...showcaseTournament, status: 'finalizado' }} />
         </Variant>
         <Variant label="QrScannerModal">
           <Button

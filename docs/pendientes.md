@@ -2,20 +2,15 @@
 
 - [x] Perfil de jugador: `/estadisticas` con win rate, forma reciente, mejor resultado e historial por torneo.
 - [ ] Página pública del torneo mejorada: enlace para compartir, cartel del torneo, formato, fecha, lugar, cupos, participantes y clasificación en vivo.
-- [ ] Visibilidad del torneo: interruptor "Vista pública" en Configuración para que el organizador pueda hacerlo privado (hoy `NewTournament` y `Settings` fuerzan `isPublic: true`, y guardar la configuración vuelve público un torneo privado). La base ya lo respeta en `/t/:slug`.
-- [ ] Inscripción pública: que los jugadores se registren con un enlace y el organizador los acepte.
-- [ ] Código QR: para abrir rápidamente la página pública o registrarse desde el local.
+- [x] Inscripción pública: que los jugadores se registren con un enlace y el organizador los acepte.
+- [x] Código QR: para abrir rápidamente la página pública o registrarse desde el local.
 - [x] Estadísticas por torneo: bitácora de batalla con hitos de juego, asistencia y mesas.
-- [ ] Notificaciones: avisar al iniciar una ronda, asignar mesa o terminar el torneo.
-- [ ] Temporizador visible: cuenta regresiva pública para la ronda actual.
+- [ ] Notificaciones: todavia pendiente para que podria ser, quizas para los amigos
 - [x] Control de vidas: `/contador` con 2 a 6 jugadores, dados, moneda y quién empieza.
 - [x] Contador avanzado: daño de comandante por rival (con compañeros), veneno, impuesto, monarca e iniciativa, en un panel que se abre tocando el nombre del asiento; nombres propios por asiento y pantalla completa (Android y computadoras).
-- [ ] Contador: cargar los nombres de la mesa actual del torneo.
 - [x] Buscador y filtros: "Mis torneos" del organizador busca por nombre o formato y filtra por estado y formato (en la URL); la lista de jugadores de cada torneo ya tenía buscador.
 - [x] Modo oscuro: interruptor por dispositivo en Configuración; el landing, Acerca de y las páginas legales siguen en claro.
-- [ ] Modo oscuro en el landing, Acerca de y las páginas legales.
 - [x] Configuración: reducir animaciones (por dispositivo), perfil público, «Mis datos» (página para guardar como PDF) y enlaces a Acerca de, Privacidad, Términos y Contacto.
-- [ ] Configuración: vida inicial y jugadores por defecto del contador, mantener la pantalla encendida en el contador y valores por defecto de un torneo nuevo para organizadores.
 - [x] Mis mazos: enlace de Moxfield o Archidekt, nombre y comandante de Scryfall (`/mazos`).
 - [x] Mazo por torneo (opcional): se elige al inscribirse o desde "Mis torneos" hasta la primera ronda, y se muestra en clasificación y lista de jugadores.
 - [x] Estadísticas por mazo (organizador): comandantes más jugados y win rate por comandante en todos sus torneos, en `/estadisticas`.
@@ -24,24 +19,20 @@
 - [x] Forma de victoria en estadísticas: «Así se ganó el torneo» en la bitácora, «Cómo se gana en tus torneos» con la forma de cada comandante para el organizador y «Tu forma de ganar» para el jugador.
 - [ ] Racha por forma de victoria en las estadísticas del jugador (p. ej. «3 victorias seguidas sin daño de combate»).
 - [x] Modo prueba (`/trial`) con las mismas mesas que un torneo real (`PodCard`) y reglas de la casa: kills, primera sangre y forma de victoria.
-- [ ] Logros de la casa: lista propia de logros con puntos que se marcan por mesa y suman solos.
 - [x] Reglas informativas del torneo (dentro de «Reglas de la casa»): bracket máximo, proxies, banlist y mulligan, como etiquetas en la página pública.
-- [ ] Tiempo por ronda como regla informativa y aviso del bracket al inscribirse.
-- [ ] Perfil: comandante favorito (prellena la inscripción) y formatos favoritos.
 - [x] Perfil público por apodo (`/u/:apodo`), fase 1: opcional y privado por defecto; estadísticas, historial y comandantes de torneos públicos (ver `docs/decisions/0007-perfil-publico.md`).
 - [ ] Amigos (fase 2): solicitudes por apodo, aceptar o rechazar, lista de amigos, aviso de solicitudes pendientes y visibilidad «solo amigos».
 - [ ] Amigos (fase 3): cara a cara entre amigos, «tus amigos juegan en…» e invitar amigos a un torneo; después, bloquear o reportar.
-- [ ] Perfil público: enlazar el nombre del jugador en la clasificación y la vista pública a su perfil, si es público.
+- [x] Perfil público: enlazar el nombre del jugador en la clasificación y la vista pública a su perfil, si es público.
 - [ ] Sistema de rankings: puntos acumulados entre torneos, temporada, top de jugadores y badges.
-- [ ] Validación por campo en Perfil y Completar perfil, con el mismo patrón del registro.
+- [x] Validación por campo en Perfil (apodo, nombre y cambio de contraseña) y Completar perfil (apodo y aceptación legal), con el mismo patrón del registro.
 - [x] App instalable (PWA): abre en el panel, funciona sin conexión para el contador y avisa cuando no hay internet. Falta publicarla en `main`.
 - [ ] App para Windows (Microsoft Store, desde la PWA) para organizadores y Android (Play Store como TWA) para jugadores: plan en [apps-escritorio-y-android.md](apps-escritorio-y-android.md).
 - [ ] Botón propio de «Instalar app» (en Configuración; en iPhone, instrucciones de Compartir → Agregar a inicio).
 - [x] Página “Acerca de” y contacto (`/about`): qué hace la app, para quién es y cómo escribir; enlazada desde el pie del landing.
 - [x] Vista pública: botón «Actualizar» y hora de la última carga en `/t/:slug` (no se actualiza sola, por decisión).
 - [x] Idioma del documento: `<html lang>` sigue al idioma elegido.
-- [ ] Título por pantalla: todas las pestañas se llaman igual; poner `document.title` por ruta (p. ej. «Rondas · Commander de sábado»).
-- [ ] Vista previa al compartir (Open Graph y Twitter): general en `index.html` (falta una imagen de 1200×630) y por torneo en `/t/:slug` con una función de Vercel.
+- [x] Vista previa al compartir (Open Graph y Twitter): imagen general y tarjeta propia para `/t/:slug`, `/u/:apodo` y `/unirse/:token` con una función de Vercel (`api/share.ts`); «Compartir» en el Resumen del torneo y en la vista pública.
 - [x] Emparejamiento suizo y sus pruebas (`src/domain/pairing.test.ts`): primera ronda mezclada, luego por puntos sin repetir rivales mientras se pueda (intercambio entre mesas); tamaños de mesa y mesas máximas.
 - [x] Rondas más rápidas y seguras: «¿Quién ganó?» por mesa, errores junto a cada campo, estado de guardado por mesa con «Reintentar», progreso «3/6 mesas», mesas guardadas plegadas, reabrir la última ronda y mover jugadores del borrador sin arrastrar.
 - [x] Rondas: avisar antes de cambiar de ronda (o recargar la pestaña) si una mesa tiene cambios sin guardar.
@@ -49,5 +40,5 @@
 - [x] Invitar jugadores: «Crear código» y «Copiar código» como botones secundarios; los enlaces del pie a secciones del landing («Cómo funciona», «Preguntas frecuentes») llegan a la sección desde otras páginas.
 - [x] Críticas de diseño de la clasificación, la vista pública y el panel del jugador: «Tu mesa» y tu posición en el panel, «Tú» en la vista pública, pestaña «Clasificación» con estado del torneo, tabla compartida con «Récord», ayuda tocable y detalle por jugador en celular, puesto en el historial y aviso de Victoria con 0 puntos.
 - [x] Auditoría técnica (2026-12-01, 15/20): etiqueta del texto de información del torneo, verde de estado con contraste AA, áreas táctiles de 24 px o más, Fredoka alojada en la app, fichas en vez de bordes laterales y Configuración en modo demo.
-- [ ] Pendiente de la auditoría: el título «Mesa N» de la vista pública queda en 4,23:1 (crema sobre verde; cambiarlo altera las mesas) y separar el CSS del landing y de administración (`admin.css` tiene clases compartidas).
-- [ ] Siguiente sugerido: la cuenta regresiva de la ronda o la vista previa al compartir.
+
+

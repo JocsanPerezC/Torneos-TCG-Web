@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { authErrorFromServer, validateAuth } from '@/lib/authValidation';
+import {
+  authErrorFromServer,
+  passwordChangeErrorFromServer,
+  validateAuth,
+  validatePasswordChange,
+  validateProfile,
+} from '@/lib/authValidation';
 
 const validRegistration = {
   name: 'Jocsan Pérez',
@@ -78,5 +84,50 @@ describe('authErrorFromServer', () => {
       form: 'app.auth.errors.captchaFailed',
     });
     expect(authErrorFromServer(new Error('algo raro'))).toEqual({});
+  });
+});
+
+describe('validateProfile', () => {
+  it('acepta nombre y apodo válidos', () => {
+    expect(validateProfile({ name: 'Jocsan', nickname: 'Joc' })).toEqual({});
+  });
+
+  it('señala nombre vacío y apodo corto en su propio campo', () => {
+    expect(validateProfile({ name: '  ', nickname: 'J' })).toEqual({
+      name: 'app.auth.errors.required',
+      nickname: 'app.auth.nicknameInvalid',
+    });
+  });
+});
+
+describe('validatePasswordChange', () => {
+  it('pide cada campo y revisa largo y coincidencia', () => {
+    expect(validatePasswordChange({})).toEqual({
+      currentPassword: 'app.auth.errors.required',
+      newPassword: 'app.auth.errors.required',
+      confirmPassword: 'app.auth.errors.required',
+    });
+    expect(
+      validatePasswordChange({
+        currentPassword: 'Vieja1234',
+        newPassword: '123',
+        confirmPassword: '124',
+      }),
+    ).toEqual({
+      newPassword: 'app.auth.errors.passwordShort',
+      confirmPassword: 'app.auth.passwordsMismatch',
+    });
+  });
+
+  it('lleva los errores del servidor al campo que corresponde', () => {
+    expect(passwordChangeErrorFromServer({ code: 'current_password_mismatch' })).toEqual({
+      currentPassword: 'app.profile.currentPasswordWrong',
+    });
+    expect(passwordChangeErrorFromServer({ code: 'same_password' })).toEqual({
+      newPassword: 'app.profile.samePassword',
+    });
+    expect(passwordChangeErrorFromServer(new Error('boom'))).toEqual({
+      form: 'app.profile.passwordFailed',
+    });
   });
 });

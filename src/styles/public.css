@@ -53,6 +53,8 @@
 }
 .public-scoreboard__refresh {
   display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
   margin-left: auto;
   align-items: center;
   gap: 0.75rem;
@@ -280,7 +282,8 @@
 }
 .public-table section {
   display: grid;
-  grid-template-columns: 2.2rem minmax(0, 1fr) auto auto auto;
+  /* Foto · nombre · resultado · (espacio) · puntos · kills. */
+  grid-template-columns: 2.2rem minmax(0, max-content) auto 1fr auto auto;
   align-items: center;
   gap: 0.5rem;
   padding: 0.55rem 0.6rem;
@@ -323,8 +326,30 @@
   font-weight: 700;
   white-space: nowrap;
 }
+/* Con primera sangre, una columna más (aunque esté vacía) para que las filas queden alineadas. */
+.public-table--first-blood section {
+  grid-template-columns: 2.2rem minmax(0, max-content) auto 1fr auto auto 1.1rem;
+}
+/* El resultado justo después del nombre; la primera sangre, un ícono tras las kills. */
 .public-table section .public-table__first-blood {
+  grid-row: 1;
+  grid-column: 7;
+  width: 1.1rem;
+  height: 1.1rem;
   color: var(--violet);
+  fill: currentColor;
+}
+.public-table section .public-outcome {
+  grid-row: 1;
+  grid-column: 3;
+}
+.public-table section b {
+  grid-row: 1;
+  grid-column: 5;
+}
+.public-table section em {
+  grid-row: 1;
+  grid-column: 6;
 }
 .public-outcome {
   display: inline-flex;

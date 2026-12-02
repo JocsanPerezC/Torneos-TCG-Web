@@ -85,6 +85,10 @@ La consola de administración (`/admin`) guarda su sección, filtros, orden, pá
 
 `vite-plugin-pwa` (en `vite.config.ts`) genera el manifest y un service worker de Workbox. La app instalada abre en `/dashboard` (sin sesión, lleva a `/login`); si dentro de ella alguien con sesión llega al landing sin `#sección`, `LandingPage` lo manda al panel (`src/lib/installedApp.ts`). El service worker guarda los archivos de la app y las fuentes de Google, así que abre sin conexión y el contador funciona; los datos de Supabase siempre vienen de la red. `src/app/OfflineNotice.tsx` avisa cuando no hay conexión. `AuthContext` recuerda el último rol de cada cuenta en `localStorage` (`torneos-tcg.role.<id>`) y lo aplica mientras llega el perfil o si no llega: solo decide qué pantallas se muestran. Íconos en `public/icons/`. Ver `docs/decisions/0009-app-instalable.md`.
 
+### Vista previa al compartir
+
+`api/share.ts` (función de Vercel) responde `/t/:slug`, `/u/:apodo` y `/unirse/:token` con el `index.html` del despliegue y una vista previa Open Graph propia (nombre y estado del torneo, del jugador o de la invitación), a partir de las funciones públicas de Supabase. Las demás rutas usan la vista previa general de `index.html` y `public/og-image.png`. «Compartir» en la app es `src/components/ui/ShareButton.tsx`. Ver `docs/decisions/0010-vista-previa-al-compartir.md`.
+
 ### Analítica
 
 `src/app/App.tsx` monta `Analytics` de `@vercel/analytics/react` una sola vez. Vercel configura el script durante los despliegues y la aplicación no emite eventos personalizados; solo se registran vistas de página y transiciones de ruta para la analítica web agregada.

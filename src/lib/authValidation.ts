@@ -4,7 +4,8 @@ export type AuthScreen = 'login' | 'register' | 'recovery' | 'reset';
 export type AuthField =
   'name' | 'nickname' | 'email' | 'password' | 'confirmPassword' | 'legalConsent' | 'form';
 /** Clave de i18n del mensaje de cada campo con error. */
-export type AuthErrors = Partial<Record<AuthField, string>>;
+export type FieldErrors<F extends string> = Partial<Record<F, string>>;
+export type AuthErrors = FieldErrors<AuthField>;
 
 export type AuthValues = {
   name?: string;
@@ -22,22 +23,41 @@ const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 export const isValidEmail = (value: string) => EMAIL_PATTERN.test(value.trim());
 
+/** Reglas de cada campo, compartidas por el registro, el perfil y completar el perfil. */
+export function nameError(value = '') {
+  const name = value.trim();
+  if (!name) return 'app.auth.errors.required';
+  if (name.length > NAME_MAX_LENGTH) return 'app.auth.errors.nameTooLong';
+}
+export function nicknameError(value = '') {
+  if (!value.trim()) return 'app.auth.errors.required';
+  if (!normalizeNickname(value)) return 'app.auth.nicknameInvalid';
+}
+export function passwordError(value = '') {
+  if (!value) return 'app.auth.errors.required';
+  if (value.length < PASSWORD_MIN_LENGTH) return 'app.auth.errors.passwordShort';
+  if (value.length > PASSWORD_MAX_LENGTH) return 'app.auth.errors.passwordLong';
+}
+function confirmationError(confirmation = '', password = '') {
+  if (!confirmation) return 'app.auth.errors.required';
+  if (confirmation !== password) return 'app.auth.passwordsMismatch';
+}
+/** Quita los campos sin error para que `{}` signifique «todo bien». */
+function only<F extends string>(errors: Partial<Record<F, string>>): FieldErrors<F> {
+  return Object.fromEntries(
+    Object.entries(errors).filter(([, value]) => value !== undefined),
+  ) as FieldErrors<F>;
+}
+
 /** Revisa los campos visibles de cada pantalla y devuelve qué está mal en cada uno. */
 export function validateAuth(screen: AuthScreen, values: AuthValues): AuthErrors {
   const errors: AuthErrors = {};
   const password = values.password ?? '';
-  if (screen === 'reset') {
-    if (!password) errors.password = 'app.auth.errors.required';
-    else if (password.length < PASSWORD_MIN_LENGTH)
-      errors.password = 'app.auth.errors.passwordShort';
-    else if (password.length > PASSWORD_MAX_LENGTH)
-      errors.password = 'app.auth.errors.passwordLong';
-
-    if (!values.confirmPassword) errors.confirmPassword = 'app.auth.errors.required';
-    else if (values.confirmPassword !== password)
-      errors.confirmPassword = 'app.auth.passwordsMismatch';
-    return errors;
-  }
+  if (screen === 'reset')
+    return only({
+      password: passwordError(password),
+      confirmPassword: confirmationError(values.confirmPassword, password),
+    });
 
   const email = values.email?.trim() ?? '';
   if (!email) errors.email = 'app.auth.errors.required';
@@ -47,23 +67,54 @@ export function validateAuth(screen: AuthScreen, values: AuthValues): AuthErrors
   if (!password) errors.password = 'app.auth.errors.required';
   if (screen === 'login') return errors;
 
-  const name = values.name?.trim() ?? '';
-  if (!name) errors.name = 'app.auth.errors.required';
-  else if (name.length > NAME_MAX_LENGTH) errors.name = 'app.auth.errors.nameTooLong';
+  return only({
+    ...errors,
+    name: nameError(values.name),
+    nickname: nicknameError(values.nickname),
+    password: passwordError(password),
+    confirmPassword: confirmationError(values.confirmPassword, password),
+    legalConsent: values.legalConsent ? undefined : 'app.auth.legalConsentRequired',
+  });
+}
 
-  if (!values.nickname?.trim()) errors.nickname = 'app.auth.errors.required';
-  else if (!normalizeNickname(values.nickname)) errors.nickname = 'app.auth.nicknameInvalid';
+export type ProfileField = 'name' | 'nickname';
+/** Perfil: nombre y apodo. */
+export function validateProfile(values: { name?: string; nickname?: string }) {
+  return only<ProfileField>({
+    name: nameError(values.name),
+    nickname: nicknameError(values.nickname),
+  });
+}
 
-  if (password && password.length < PASSWORD_MIN_LENGTH)
-    errors.password = 'app.auth.errors.passwordShort';
-  else if (password.length > PASSWORD_MAX_LENGTH) errors.password = 'app.auth.errors.passwordLong';
+export type PasswordChangeField = 'currentPassword' | 'newPassword' | 'confirmPassword' | 'form';
+/** Cambio de contraseña desde el perfil: actual, nueva y su confirmación. */
+export function validatePasswordChange(values: {
+  currentPassword?: string;
+  newPassword?: string;
+  confirmPassword?: string;
+}) {
+  return only<PasswordChangeField>({
+    currentPassword: values.currentPassword ? undefined : 'app.auth.errors.required',
+    newPassword: passwordError(values.newPassword),
+    confirmPassword: confirmationError(values.confirmPassword, values.newPassword),
+  });
+}
 
-  if (!values.confirmPassword) errors.confirmPassword = 'app.auth.errors.required';
-  else if (values.confirmPassword !== password)
-    errors.confirmPassword = 'app.auth.passwordsMismatch';
-
-  if (!values.legalConsent) errors.legalConsent = 'app.auth.legalConsentRequired';
-  return errors;
+/** Lleva cada error de Supabase al campo del cambio de contraseña que corresponde. */
+export function passwordChangeErrorFromServer(error: unknown): FieldErrors<PasswordChangeField> {
+  const code = (error as { code?: string } | null)?.code ?? '';
+  const message = error instanceof Error ? error.message : '';
+  if (
+    code === 'current_password_mismatch' ||
+    code === 'invalid_credentials' ||
+    /current password/i.test(message)
+  )
+    return { currentPassword: 'app.profile.currentPasswordWrong' };
+  if (code === 'same_password') return { newPassword: 'app.profile.samePassword' };
+  if (code === 'weak_password') return { newPassword: 'app.auth.errors.passwordShort' };
+  if (code.startsWith('over_') || /rate limit|for security purposes/i.test(message))
+    return { form: 'app.auth.errors.tooManyAttempts' };
+  return { form: 'app.profile.passwordFailed' };
 }
 
 /** Traduce los errores de Supabase Auth al campo y mensaje que entiende el usuario. */

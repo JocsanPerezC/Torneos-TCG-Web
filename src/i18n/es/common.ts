@@ -78,6 +78,10 @@ export const common = {
     tournamentActive: 'activo',
     finished: 'finalizado',
     close: 'Cerrar',
+    share: 'Compartir',
+    copy: 'Copiar',
+    linkCopied: 'Enlace copiado.',
+    copyLinkFailed: 'No se pudo copiar. El enlace es {{link}}',
   },
   header: {
     tournaments: 'Mis torneos',

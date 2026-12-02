@@ -1,0 +1,146 @@
+<!doctype html>
+<!--
+  Fuente de public/og-image.png (vista previa al compartir, 1200 × 630). Para regenerarla:
+  "C:/Program Files/Google/Chrome/Application/chrome.exe" --headless=new --hide-scrollbars \
+    --window-size=1200,630 --screenshot=public/og-image.png file:///<ruta>/scripts/og-image.html
+-->
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <style>
+      @font-face {
+        font-family: Fredoka;
+        src: url('../node_modules/@fontsource-variable/fredoka/files/fredoka-latin-wght-normal.woff2')
+          format('woff2');
+        font-weight: 300 700;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        margin: 0;
+        width: 1200px;
+        height: 630px;
+        overflow: hidden;
+      }
+      body {
+        position: relative;
+        background: #fcfaec;
+        color: #111;
+        font-family: Fredoka, sans-serif;
+      }
+      .ring {
+        position: absolute;
+        border-radius: 50%;
+      }
+      .copy {
+        position: absolute;
+        left: 80px;
+        top: 70px;
+        width: 640px;
+      }
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 22px;
+      }
+      .brand img {
+        width: 104px;
+        height: 104px;
+      }
+      .brand span {
+        font-size: 28px;
+        font-weight: 700;
+        letter-spacing: 0.12em;
+        color: #3d5afb;
+      }
+      h1 {
+        margin: 28px 0 0;
+        font-size: 84px;
+        font-weight: 700;
+        line-height: 0.95;
+      }
+      p {
+        margin: 20px 0 0;
+        font-size: 30px;
+        font-weight: 500;
+        color: #514d45;
+        line-height: 1.2;
+      }
+      .chips {
+        margin-top: 30px;
+        display: flex;
+        gap: 14px;
+      }
+      .chips span {
+        padding: 9px 20px;
+        border: 3px solid #111;
+        border-radius: 999px;
+        background: #fffdf7;
+        font-size: 24px;
+        font-weight: 600;
+        box-shadow: 3px 4px 0 #111;
+      }
+      .table {
+        position: absolute;
+        right: 92px;
+        top: 120px;
+        width: 360px;
+        height: 360px;
+      }
+      .board {
+        position: absolute;
+        inset: 92px;
+        border: 5px solid #111;
+        border-radius: 34px;
+        background: #f2f0e5;
+        box-shadow: 8px 10px 0 #111;
+        transform: rotate(-8deg);
+      }
+      .seat {
+        position: absolute;
+        width: 118px;
+        height: 118px;
+        border: 5px solid #111;
+        border-radius: 50%;
+        box-shadow: 6px 7px 0 #111;
+        display: grid;
+        place-items: center;
+        font-size: 44px;
+        font-weight: 700;
+        color: #fff;
+      }
+    </style>
+  </head>
+  <body>
+    <div
+      class="ring"
+      style="right: -90px; top: -120px; width: 420px; height: 420px; border: 10px solid #c9d1ff"
+    ></div>
+    <div
+      class="ring"
+      style="left: 560px; bottom: -150px; width: 260px; height: 260px; border: 10px solid #cdeedd"
+    ></div>
+    <div class="copy">
+      <div class="brand">
+        <img src="../public/edh-tournaments-icon.svg" alt="" />
+        <span>COMMANDER · EDH</span>
+      </div>
+      <h1>EDH Tournaments</h1>
+      <p>Organiza torneos de Commander multijugador y compártelos con tu mesa.</p>
+      <div class="chips">
+        <span>Mesas de 3 a 5</span>
+        <span>Rondas</span>
+        <span>Clasificación</span>
+      </div>
+    </div>
+    <div class="table">
+      <div class="board"></div>
+      <div class="seat" style="left: 0; top: 0; background: #3d5afe">1</div>
+      <div class="seat" style="right: 0; top: 0; background: #22b573; color: #111">2</div>
+      <div class="seat" style="left: 0; bottom: 0; background: #c1272d">3</div>
+      <div class="seat" style="right: 0; bottom: 0; background: #5b21e0">4</div>
+    </div>
+  </body>
+</html>

@@ -10,6 +10,7 @@ import {
   type TurnstileCaptchaHandle,
 } from '@/features/auth/components/TurnstileCaptcha';
 import { Notice } from '@/components/feedback/Notice';
+import { FieldError } from '@/components/ui/FieldError';
 import i18n from '@/i18n';
 import { currentLegalConsent } from '@/lib/legal';
 import { NICKNAME_MAX_LENGTH, normalizeNickname } from '@/lib/userProfile';
@@ -49,15 +50,6 @@ function readValues(form: HTMLFormElement): AuthValues {
     confirmPassword: text('confirmPassword'),
     legalConsent: data.get('legalConsent') === 'on',
   };
-}
-
-function FieldError({ name, errors }: { name: AuthField; errors: AuthErrors }) {
-  const key = errors[name];
-  return key ? (
-    <p id={`${name}-error`} className="app-field-error">
-      {i18n.t(key)}
-    </p>
-  ) : null;
 }
 
 export function Auth({ screen }: { screen: 'login' | 'register' | 'recovery' | 'reset' }) {
@@ -235,7 +227,7 @@ export function Auth({ screen }: { screen: 'login' | 'register' | 'recovery' | '
         {input}
       </label>
       {help}
-      <FieldError name={name} errors={errors} />
+      <FieldError id={`${name}-error`} error={errors[name]} />
     </div>
   );
 
@@ -300,7 +292,7 @@ export function Auth({ screen }: { screen: 'login' | 'register' | 'recovery' | '
           {i18n.t('app.auth.legalAgreementSuffix')}
         </span>
       </label>
-      <FieldError name="legalConsent" errors={errors} />
+      <FieldError id="legalConsent-error" error={errors.legalConsent} />
     </fieldset>
   );
 

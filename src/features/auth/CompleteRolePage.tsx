@@ -3,7 +3,10 @@ import { Link, Navigate, useNavigate, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
 import { type RegistrationRole, useAuth } from '@/state/AuthContext';
-import { getUserProfile, NICKNAME_MAX_LENGTH } from '@/lib/userProfile';
+import { FieldError } from '@/components/ui/FieldError';
+import { fieldErrorProps } from '@/components/ui/fieldA11y';
+import { nicknameError, type FieldErrors } from '@/lib/authValidation';
+import { getUserProfile, NICKNAME_MAX_LENGTH, normalizeNickname } from '@/lib/userProfile';
 
 function destinationFrom(value: string | null) {
   return value?.startsWith('/') && !value.startsWith('//') ? value : '/dashboard';
@@ -18,7 +21,9 @@ export function CompleteRolePage() {
     completeRegistrationRole,
     acceptLegalConsent,
     saveNickname,
+    isNicknameAvailable,
   } = useAuth();
+  const [fieldErrors, setFieldErrors] = useState<FieldErrors<'nickname' | 'legalConsent'>>({});
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
   const [role, setRole] = useState<RegistrationRole>('player');
@@ -66,20 +71,34 @@ export function CompleteRolePage() {
       </div>
     );
 
+  /** Muestra cada error junto a su campo y lleva el foco al primero. Devuelve si hubo alguno. */
+  function showFieldErrors(form: HTMLFormElement, found: typeof fieldErrors) {
+    setFieldErrors(found);
+    const first = found.legalConsent ? 'legalConsent' : found.nickname ? 'nickname' : undefined;
+    if (first) form.querySelector<HTMLElement>(`[name="${first}"]`)?.focus();
+    return Boolean(first);
+  }
+
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (requiresLegalConsent && !legalAccepted) {
-      setError(t('app.legalConsent.required'));
-      return;
-    }
-    const nickname = String(new FormData(event.currentTarget).get('nickname') ?? '');
-    setBusy(true);
+    const form = event.currentTarget;
+    const nickname = String(new FormData(form).get('nickname') ?? '');
     setError('');
+    const found: FieldErrors<'nickname' | 'legalConsent'> = {};
+    if (requiresLegalConsent && !legalAccepted) found.legalConsent = 'app.legalConsent.required';
+    if (choosesNickname) found.nickname = nicknameError(nickname);
+    if (showFieldErrors(form, found)) return;
+    setBusy(true);
     try {
       // Con Google el apodo se genera solo; aquí se puede confirmar o cambiar.
-      if (choosesNickname && nickname.trim() !== currentNickname) {
+      const normalized = normalizeNickname(nickname);
+      if (choosesNickname && normalized && normalized !== currentNickname) {
+        if (!(await isNicknameAvailable(normalized))) {
+          showFieldErrors(form, { nickname: 'app.auth.nicknameTaken' });
+          return;
+        }
         try {
-          await saveNickname(nickname);
+          await saveNickname(normalized);
         } catch (reason) {
           setError(reason instanceof Error ? reason.message : t('app.auth.roleSaveFailed'));
           return;
@@ -98,22 +117,27 @@ export function CompleteRolePage() {
   return (
     <div className="mx-auto max-w-lg">
       <section className="app-panel">
-        <form className="space-y-5" onSubmit={submit}>
+        <form className="space-y-5" noValidate onSubmit={submit}>
           {requiresLegalConsent && (
             <section>
               <h1 className="text-2xl font-black">{t('app.legalConsent.title')}</h1>
               <p className="mt-2 text-sm text-muted-foreground">
                 {t('app.legalConsent.description')}
               </p>
-              <label className="mt-4 flex cursor-pointer items-start gap-3 rounded-2xl border border-border bg-secondary/40 p-3 text-sm leading-5">
+              <label
+                className={`mt-4 flex cursor-pointer items-start gap-3 rounded-2xl border bg-secondary/40 p-3 text-sm leading-5 ${fieldErrors.legalConsent ? 'border-danger-text' : 'border-border'}`}
+              >
                 <input
                   required
+                  name="legalConsent"
                   checked={legalAccepted}
                   onChange={(event) => {
                     setLegalAccepted(event.target.checked);
-                    if (event.target.checked) setError('');
+                    if (event.target.checked)
+                      setFieldErrors((current) => ({ ...current, legalConsent: undefined }));
                   }}
                   type="checkbox"
+                  {...fieldErrorProps('legalConsent-error', fieldErrors.legalConsent)}
                   className="mt-1 size-4 accent-primary"
                 />
                 <span>
@@ -128,6 +152,7 @@ export function CompleteRolePage() {
                   {t('app.auth.legalAgreementSuffix')}
                 </span>
               </label>
+              <FieldError id="legalConsent-error" error={fieldErrors.legalConsent} />
             </section>
           )}
           {choosesNickname && (
@@ -143,16 +168,21 @@ export function CompleteRolePage() {
                   required
                   name="nickname"
                   autoComplete="off"
-                  minLength={2}
                   maxLength={NICKNAME_MAX_LENGTH}
                   defaultValue={currentNickname}
-                  aria-describedby="nickname-help"
+                  onChange={(event) => {
+                    const value = event.target.value;
+                    if (fieldErrors.nickname)
+                      setFieldErrors((current) => ({ ...current, nickname: nicknameError(value) }));
+                  }}
+                  {...fieldErrorProps('nickname-error', fieldErrors.nickname, 'nickname-help')}
                   className="app-field"
                 />
                 <span id="nickname-help" className="mt-1 block text-xs text-muted-foreground">
                   {t('app.auth.nicknameHelp')}
                 </span>
               </label>
+              <FieldError id="nickname-error" error={fieldErrors.nickname} />
             </section>
           )}
           <section
