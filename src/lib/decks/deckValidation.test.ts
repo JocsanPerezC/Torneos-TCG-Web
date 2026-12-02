@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { deckSource, normalizeDeckUrl, validateDeck } from '@/lib/deckValidation';
+import { deckSource, normalizeDeckUrl, validateDeck } from '@/lib/decks/deckValidation';
 
 describe('enlaces de mazo', () => {
   it('acepta Moxfield con o sin https y www', () => {

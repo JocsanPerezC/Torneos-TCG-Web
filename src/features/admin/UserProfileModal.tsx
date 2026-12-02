@@ -9,8 +9,8 @@ import {
 import { Modal } from '@/components/ui/modal';
 import { Button } from '@/components/ui/button';
 import { Avatar } from '@/components/ui/Avatar';
-import { isValidEmail, PASSWORD_MIN_LENGTH } from '@/lib/authValidation';
-import { NICKNAME_MAX_LENGTH, normalizeNickname } from '@/lib/userProfile';
+import { isValidEmail, PASSWORD_MIN_LENGTH } from '@/lib/account/authValidation';
+import { NICKNAME_MAX_LENGTH, normalizeNickname } from '@/lib/account/userProfile';
 import i18n from '@/i18n';
 
 import { displayDateTime, storedLabel } from '@/features/admin/adminFormat';

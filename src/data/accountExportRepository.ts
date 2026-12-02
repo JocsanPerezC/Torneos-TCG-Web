@@ -1,4 +1,4 @@
-import { loadSupabase } from '@/lib/supabase';
+import { loadSupabase } from '@/lib/supabase/client';
 import { listDecks, type Deck } from '@/data/deckRepository';
 import {
   loadPlayerTournamentResults,

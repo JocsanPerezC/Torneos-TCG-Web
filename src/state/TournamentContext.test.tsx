@@ -5,7 +5,7 @@ import { AuthContext, type AuthStore } from '@/state/AuthContext';
 import { TournamentProvider, useTournaments } from '@/state/TournamentContext';
 
 // Modo demo: sin Supabase, los torneos viven en localStorage.
-vi.mock('@/lib/supabase', () => ({
+vi.mock('@/lib/supabase/client', () => ({
   supabaseConfigured: false,
   loadSupabase: async () => null,
   hasStoredSession: () => false,

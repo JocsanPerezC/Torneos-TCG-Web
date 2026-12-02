@@ -1,7 +1,7 @@
 import { useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Accordion, AccordionItem } from '@/components/ui/accordion';
-import { gsap, motionQuery, useGSAP } from '@/lib/gsap';
+import { gsap, motionQuery, useGSAP } from '@/lib/appearance/gsap';
 
 export function Faq() {
   const { t } = useTranslation();

@@ -2,7 +2,7 @@ import { Navigate, Route, Routes, useLocation, useNavigate } from 'react-router-
 import { lazy, Suspense, useEffect, type ComponentType } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '@/state/AuthContext';
-import { savedInvitationReturnPath } from '@/lib/invitationReturnPath';
+import { savedInvitationReturnPath } from '@/lib/account/invitationReturnPath';
 import { reloadForStaleChunk } from '@/lib/chunkReload';
 import { AppErrorBoundary } from '@/components/feedback/AppErrorBoundary';
 import { RouteLoading } from '@/components/feedback/RouteLoading';

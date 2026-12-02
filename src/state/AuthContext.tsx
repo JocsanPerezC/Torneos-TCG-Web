@@ -1,12 +1,12 @@
 import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 import type { User } from '@supabase/supabase-js';
 import { useLocation } from 'react-router-dom';
-import { hasStoredSession, loadSupabase, supabaseConfigured } from '@/lib/supabase';
+import { hasStoredSession, loadSupabase, supabaseConfigured } from '@/lib/supabase/client';
 import type { AppRole } from '@/data/adminRepository';
 import { recordLoginAccess, recordLoginFailure } from '@/data/adminUsersRepository';
-import { legalConsentStorageKey, type LegalConsent } from '@/lib/legal';
+import { legalConsentStorageKey, type LegalConsent } from '@/lib/account/legal';
 import i18n from '@/i18n';
-import { normalizeNickname } from '@/lib/userProfile';
+import { normalizeNickname } from '@/lib/account/userProfile';
 
 export type RegistrationRole = 'player' | 'organizer';
 

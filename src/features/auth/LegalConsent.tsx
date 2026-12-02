@@ -1,7 +1,7 @@
 import { Link, Navigate, useNavigate, useSearchParams } from 'react-router-dom';
 import { useState, type FormEvent } from 'react';
 import { useAuth } from '@/state/AuthContext';
-import { invitationReturnPath } from '@/lib/invitationReturnPath';
+import { invitationReturnPath } from '@/lib/account/invitationReturnPath';
 import { Button } from '@/components/ui/button';
 import i18n from '@/i18n';
 

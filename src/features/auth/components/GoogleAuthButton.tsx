@@ -1,12 +1,12 @@
 import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { loadSupabase } from '@/lib/supabase';
+import { loadSupabase } from '@/lib/supabase/client';
 import { Button } from '@/components/ui/button';
 import { showToast } from '@/components/ui/toast';
-import { currentLegalConsent, legalConsentStorageKey } from '@/lib/legal';
-import { saveInvitationReturnPath } from '@/lib/invitationReturnPath';
-import { createNonce, googleClientId, loadGoogleIdentity } from '@/lib/googleIdentity';
+import { currentLegalConsent, legalConsentStorageKey } from '@/lib/account/legal';
+import { saveInvitationReturnPath } from '@/lib/account/invitationReturnPath';
+import { createNonce, googleClientId, loadGoogleIdentity } from '@/lib/account/googleIdentity';
 
 function GoogleIcon() {
   return (

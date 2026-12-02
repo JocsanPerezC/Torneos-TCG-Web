@@ -13,7 +13,7 @@ import { standings } from '@/domain/scoring';
 import { normalizeName, uid, type Pod, type Tournament } from '@/domain/types';
 import { manualParticipantNameConflicts } from '@/domain/participantNameConflicts';
 import { maxTournamentsPerOrganizer, tournamentLimitMessage } from '@/domain/tournamentLimits';
-import { supabaseConfigured } from '@/lib/supabase';
+import { supabaseConfigured } from '@/lib/supabase/client';
 import { useAuth } from '@/state/AuthContext';
 import i18n from '@/i18n';
 import {

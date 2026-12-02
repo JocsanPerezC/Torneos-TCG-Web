@@ -1,4 +1,4 @@
-import { loadSupabase } from '@/lib/supabase';
+import { loadSupabase } from '@/lib/supabase/client';
 import type { AssignableRole } from '@/data/adminRepository';
 import i18n from '@/i18n';
 

@@ -4,8 +4,8 @@ import { Link, Navigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { LanguageSelector } from '@/components/ui/LanguageSelector';
 import { useAuth } from '@/state/AuthContext';
-import { reduceMotionSetting, setReduceMotionSetting } from '@/lib/motion';
-import { darkModeSetting, setDarkModeSetting } from '@/lib/theme';
+import { reduceMotionSetting, setReduceMotionSetting } from '@/lib/appearance/motion';
+import { darkModeSetting, setDarkModeSetting } from '@/lib/appearance/theme';
 import { PublicProfileSetting } from '@/features/profile/components/PublicProfileSetting';
 
 export function AppSettingsPage() {

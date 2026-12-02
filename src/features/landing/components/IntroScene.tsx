@@ -2,7 +2,7 @@ import { useLayoutEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Skull } from 'lucide-react';
 import { LandingActions } from '@/features/landing/components/LandingActions';
-import { Flip, gsap, motionQuery, prefersReducedMotion, useGSAP } from '@/lib/gsap';
+import { Flip, gsap, motionQuery, prefersReducedMotion, useGSAP } from '@/lib/appearance/gsap';
 
 type Seat = { name: string; kills: number; points: number; seat: string; color: string };
 

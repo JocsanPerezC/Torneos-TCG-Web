@@ -1,7 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { X } from 'lucide-react';
 import i18n from '@/i18n';
-import { prefersReducedMotion } from '@/lib/motion';
+import { prefersReducedMotion } from '@/lib/appearance/motion';
 import { currentToasts, dismissToast, subscribeToasts } from '@/components/ui/toast';
 
 export function ToastViewport() {

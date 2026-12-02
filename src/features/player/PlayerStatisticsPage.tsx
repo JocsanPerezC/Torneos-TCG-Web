@@ -4,7 +4,7 @@ import { Link } from 'react-router-dom';
 import { BarChart3, ChevronRight } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '@/state/AuthContext';
-import { getUserProfile } from '@/lib/userProfile';
+import { getUserProfile } from '@/lib/account/userProfile';
 import { PublicProfileShare } from '@/features/player/components/PublicProfileShare';
 import {
   loadPlayerStatistics,

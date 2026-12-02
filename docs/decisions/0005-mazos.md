@@ -7,7 +7,7 @@
 
 ### Decisión
 
-"Mis mazos" (`/mazos`, tabla `decks` con RLS por dueño) guarda el **enlace** del mazo, su nombre y, opcionalmente, el comandante. No se lee ni se copia la lista de cartas: Moxfield no tiene una API pública y sus accesos no oficiales se bloquean o cambian sin aviso. Solo se aceptan enlaces de mazo de `moxfield.com/decks/<id>` y `archidekt.com/decks/<número>`; `src/lib/deckValidation.ts` los valida y normaliza, y la base repite la regla con un `CHECK`.
+"Mis mazos" (`/mazos`, tabla `decks` con RLS por dueño) guarda el **enlace** del mazo, su nombre y, opcionalmente, el comandante. No se lee ni se copia la lista de cartas: Moxfield no tiene una API pública y sus accesos no oficiales se bloquean o cambian sin aviso. Solo se aceptan enlaces de mazo de `moxfield.com/decks/<id>` y `archidekt.com/decks/<número>`; `src/lib/decks/deckValidation.ts` los valida y normaliza, y la base repite la regla con un `CHECK`.
 
 ### Consecuencias
 
@@ -18,7 +18,7 @@
 
 ### Decisión
 
-El comandante se busca con la API pública de Scryfall directamente desde el navegador (`src/lib/scryfall.ts`), sin clave ni backend propio: permite CORS y no requiere autenticación. La búsqueda espera a que se deje de escribir (300 ms) para respetar su límite de solicitudes. Del resultado se guardan el nombre, la URL del recorte de arte (`art_crop`) y la identidad de color en orden WUBRG.
+El comandante se busca con la API pública de Scryfall directamente desde el navegador (`src/lib/decks/scryfall.ts`), sin clave ni backend propio: permite CORS y no requiere autenticación. La búsqueda espera a que se deje de escribir (300 ms) para respetar su límite de solicitudes. Del resultado se guardan el nombre, la URL del recorte de arte (`art_crop`) y la identidad de color en orden WUBRG.
 
 ### Consecuencias
 

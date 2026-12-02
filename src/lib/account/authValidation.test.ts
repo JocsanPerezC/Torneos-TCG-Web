@@ -5,7 +5,7 @@ import {
   validateAuth,
   validatePasswordChange,
   validateProfile,
-} from '@/lib/authValidation';
+} from '@/lib/account/authValidation';
 
 const validRegistration = {
   name: 'Jocsan Pérez',

@@ -1,5 +1,5 @@
-import { loadSupabase } from '@/lib/supabase';
-import type { Json } from '@/lib/database.types';
+import { loadSupabase } from '@/lib/supabase/client';
+import type { Json } from '@/lib/supabase/database.types';
 import type { Pod, ResultOutcome, Tournament } from '@/domain/types';
 import { enabledWinMethods, isWinMethod } from '@/domain/winMethods';
 import { cleanRuleTags, isBracket } from '@/domain/tournamentRules';

@@ -2,7 +2,7 @@ import { useLayoutEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Minus, Plus } from 'lucide-react';
 import { tableSizes } from '@/domain/tableSizes';
-import { Flip, gsap, prefersReducedMotion } from '@/lib/gsap';
+import { Flip, gsap, prefersReducedMotion } from '@/lib/appearance/gsap';
 
 const NAMES = [
   'Lina',

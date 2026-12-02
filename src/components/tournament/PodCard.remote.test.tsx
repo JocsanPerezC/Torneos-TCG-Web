@@ -6,7 +6,7 @@ import { PodCard } from '@/components/tournament/PodCard';
 import i18n from '@/i18n';
 
 // Con Supabase, la mesa dice "guardada" solo cuando la base lo confirma.
-vi.mock('@/lib/supabase', () => ({
+vi.mock('@/lib/supabase/client', () => ({
   supabaseConfigured: true,
   loadSupabase: async () => null,
   hasStoredSession: () => false,

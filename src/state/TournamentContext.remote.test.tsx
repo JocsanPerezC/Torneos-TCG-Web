@@ -6,7 +6,7 @@ import { TournamentProvider, useTournaments } from '@/state/TournamentContext';
 import type { Pod, Tournament } from '@/domain/types';
 
 // Con Supabase: el guardado de cada mesa se sigue hasta que la base lo confirma.
-vi.mock('@/lib/supabase', () => ({
+vi.mock('@/lib/supabase/client', () => ({
   supabaseConfigured: true,
   loadSupabase: async () => null,
   hasStoredSession: () => false,

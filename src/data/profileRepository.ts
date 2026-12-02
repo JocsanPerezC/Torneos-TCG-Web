@@ -1,4 +1,4 @@
-import { loadSupabase } from '@/lib/supabase';
+import { loadSupabase } from '@/lib/supabase/client';
 
 /** Datos del perfil propio: foto (en Storage), nombre visible y contraseña. */
 

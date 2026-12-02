@@ -2,15 +2,15 @@ import { useCallback, useRef, useState, type ChangeEvent, type FormEvent } from 
 import { Navigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { BadgeCheck, Camera, Trash2 } from 'lucide-react';
-import { supabaseConfigured } from '@/lib/supabase';
+import { supabaseConfigured } from '@/lib/supabase/client';
 import {
   nameError,
   nicknameError,
   validateProfile,
   type FieldErrors,
   type ProfileField,
-} from '@/lib/authValidation';
-import { getUserProfile, NICKNAME_MAX_LENGTH, normalizeNickname } from '@/lib/userProfile';
+} from '@/lib/account/authValidation';
+import { getUserProfile, NICKNAME_MAX_LENGTH, normalizeNickname } from '@/lib/account/userProfile';
 import { useObjectUrl } from '@/lib/useObjectUrl';
 import { useAuth } from '@/state/AuthContext';
 import { Button } from '@/components/ui/button';

@@ -125,7 +125,7 @@ Generado al ampliar `/muestrario` antes de la fase 6; las referencias `archivo:l
 | `src/features/auth/AuthPage.tsx:175`                   | `placeholder="correo@gmail.com"`                                                   |
 | `NewTournament.tsx:83` · `TrialPage.tsx:63,248`        | Formato por defecto `Commander` (nombre propio; decidir si se traduce)             |
 | `src/features/tournaments/Overview.tsx:37`             | Abreviatura `R${número}` de ronda                                                  |
-| `src/lib/userProfile.ts:20-21`                         | Nombre de respaldo `organizador`                                                   |
+| `src/lib/account/userProfile.ts:20-21`                 | Nombre de respaldo `organizador`                                                   |
 | `src/features/landing/components/LandingFooter.tsx:43` | `title="GitHub"` (nombre propio)                                                   |
 | `src/components/layout/AuthenticatedShell.tsx:216`     | `aria-label="EDH Tournaments"` (marca)                                             |
 | `src/state/TournamentContext.tsx` (`localInitial`)     | Datos demo locales: nombre `Liga` y jugadores de ejemplo                           |

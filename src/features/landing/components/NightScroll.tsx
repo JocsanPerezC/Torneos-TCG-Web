@@ -2,7 +2,7 @@ import { useRef, type CSSProperties } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Skull } from 'lucide-react';
 import { LandingActions } from '@/features/landing/components/LandingActions';
-import { gsap, motionQuery, useGSAP } from '@/lib/gsap';
+import { gsap, motionQuery, useGSAP } from '@/lib/appearance/gsap';
 
 type Player = { name: string; color: string; points: number; kills: number };
 

@@ -7,8 +7,8 @@ import {
   validatePasswordChange,
   type FieldErrors,
   type PasswordChangeField,
-} from '@/lib/authValidation';
-import { supabaseConfigured } from '@/lib/supabase';
+} from '@/lib/account/authValidation';
+import { supabaseConfigured } from '@/lib/supabase/client';
 import { changePassword } from '@/data/profileRepository';
 import { Button } from '@/components/ui/button';
 import { FieldError } from '@/components/ui/FieldError';

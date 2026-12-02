@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { Minus, Plus } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useAuth } from '@/state/AuthContext';
-import { gsap, motionQuery, useGSAP } from '@/lib/gsap';
+import { gsap, motionQuery, useGSAP } from '@/lib/appearance/gsap';
 
 /** Módulos de un QR de ejemplo (decorativo): 11 × 11 con las tres esquinas de posición. */
 const QR = [

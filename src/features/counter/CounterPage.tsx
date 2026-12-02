@@ -17,7 +17,7 @@ import {
   Swords,
 } from 'lucide-react';
 import { Modal } from '@/components/ui/modal';
-import { prefersReducedMotion } from '@/lib/motion';
+import { prefersReducedMotion } from '@/lib/appearance/motion';
 import {
   COMMANDER_DAMAGE_LIMIT,
   LIFE_OPTIONS,

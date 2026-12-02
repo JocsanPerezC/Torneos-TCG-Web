@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import type { Player } from '@/domain/types';
 import { playerNames } from '@/components/tournament/battleText';
 import { nameInitial } from '@/lib/utils';
-import { prefersReducedMotion } from '@/lib/motion';
+import { prefersReducedMotion } from '@/lib/appearance/motion';
 
 export function CountUp({ value }: { value: number }) {
   const { i18n } = useTranslation();

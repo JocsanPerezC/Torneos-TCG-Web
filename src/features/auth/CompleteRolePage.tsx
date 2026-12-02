@@ -5,8 +5,8 @@ import { Button } from '@/components/ui/button';
 import { type RegistrationRole, useAuth } from '@/state/AuthContext';
 import { FieldError } from '@/components/ui/FieldError';
 import { fieldErrorProps } from '@/components/ui/fieldA11y';
-import { nicknameError, type FieldErrors } from '@/lib/authValidation';
-import { getUserProfile, NICKNAME_MAX_LENGTH, normalizeNickname } from '@/lib/userProfile';
+import { nicknameError, type FieldErrors } from '@/lib/account/authValidation';
+import { getUserProfile, NICKNAME_MAX_LENGTH, normalizeNickname } from '@/lib/account/userProfile';
 
 function destinationFrom(value: string | null) {
   return value?.startsWith('/') && !value.startsWith('//') ? value : '/dashboard';

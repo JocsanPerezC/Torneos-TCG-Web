@@ -13,7 +13,7 @@ import {
   type PodEntryErrors,
 } from '@/domain/podEntry';
 import { podSaveError } from '@/domain/podSave';
-import { supabaseConfigured } from '@/lib/supabase';
+import { supabaseConfigured } from '@/lib/supabase/client';
 import { WinMethodField, WinMethodTag } from '@/components/tournament/WinMethodField';
 import { Button } from '@/components/ui/button';
 import { showToast } from '@/components/ui/toast';

@@ -1,5 +1,5 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
-import type { Database } from '@/lib/database.types';
+import type { Database } from '@/lib/supabase/database.types';
 
 /** Cliente con los tipos del esquema (generados con `npm run types:supabase`). */
 export type Supabase = SupabaseClient<Database>;

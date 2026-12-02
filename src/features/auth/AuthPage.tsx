@@ -1,7 +1,10 @@
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import { useAuth } from '@/state/AuthContext';
-import { invitationReturnPath, savedInvitationReturnPath } from '@/lib/invitationReturnPath';
+import {
+  invitationReturnPath,
+  savedInvitationReturnPath,
+} from '@/lib/account/invitationReturnPath';
 import { Eye, EyeOff } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { GoogleAuthButton } from '@/features/auth/components/GoogleAuthButton';
@@ -12,8 +15,8 @@ import {
 import { Notice } from '@/components/feedback/Notice';
 import { FieldError } from '@/components/ui/FieldError';
 import i18n from '@/i18n';
-import { currentLegalConsent } from '@/lib/legal';
-import { NICKNAME_MAX_LENGTH, normalizeNickname } from '@/lib/userProfile';
+import { currentLegalConsent } from '@/lib/account/legal';
+import { NICKNAME_MAX_LENGTH, normalizeNickname } from '@/lib/account/userProfile';
 import {
   authErrorFromServer,
   NAME_MAX_LENGTH,
@@ -22,7 +25,7 @@ import {
   type AuthErrors,
   type AuthField,
   type AuthValues,
-} from '@/lib/authValidation';
+} from '@/lib/account/authValidation';
 
 import { Layout } from '@/components/layout/Layout';
 import { field, panel, primary } from '@/components/ui/classes';

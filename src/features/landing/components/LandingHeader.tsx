@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
 import { LanguageSelector } from '@/components/ui/LanguageSelector';
 import { useAuth } from '@/state/AuthContext';
-import { gsap, motionQuery, prefersReducedMotion, useGSAP } from '@/lib/gsap';
+import { gsap, motionQuery, prefersReducedMotion, useGSAP } from '@/lib/appearance/gsap';
 
 export function LandingHeader() {
   const { user, loading } = useAuth();

@@ -1,6 +1,6 @@
 import { useRef } from 'react';
 import { useTranslation } from 'react-i18next';
-import { gsap, motionQuery, useGSAP } from '@/lib/gsap';
+import { gsap, motionQuery, useGSAP } from '@/lib/appearance/gsap';
 
 /**
  * La anécdota que la app resuelve. Es el único texto que se enciende con el scroll: palabra

@@ -11,7 +11,7 @@ Tu trabajo: revisar un cambio y reportar problemas concretos. NO edites archivos
 2. Revisa contra estas reglas del proyecto:
    - Imports con el alias `@/`, nunca rutas relativas.
    - Todo texto visible nuevo tiene clave en `src/i18n/es/` y `src/i18n/en/`, en el mismo archivo de área en ambos idiomas; nada de texto visible escrito a mano en los componentes.
-   - Formularios: validan cada campo y muestran el error debajo del campo (`.app-field-error`, `aria-invalid`, `aria-describedby`), siguiendo `src/lib/authValidation.ts` y `AuthPage.tsx`.
+   - Formularios: validan cada campo y muestran el error debajo del campo (`.app-field-error`, `aria-invalid`, `aria-describedby`), siguiendo `src/lib/account/authValidation.ts` y `AuthPage.tsx`.
    - La lógica pura (emparejamientos, puntuación, estadísticas, reglas) vive en `src/domain/` y no se duplica en componentes; si cambia, tiene pruebas.
    - Lo que usan varias áreas va en `src/components/` (`ui/`, `layout/`, `feedback/`, `tournament/`, `decks/`), no dentro de `src/features/<área>/`.
    - Estilos en el archivo de su área dentro de `src/styles/`, con los tokens de `src/styles/base.css` (colores, `--app-radius-*`, `--app-shadow-*`, `--app-text-*`); ningún `font-size` menor que `--app-text-2xs`.

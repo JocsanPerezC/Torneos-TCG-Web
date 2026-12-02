@@ -21,7 +21,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '@/state/AuthContext';
-import { getUserProfile } from '@/lib/userProfile';
+import { getUserProfile } from '@/lib/account/userProfile';
 import { Avatar } from '@/components/ui/Avatar';
 
 export type NavigationItem = {

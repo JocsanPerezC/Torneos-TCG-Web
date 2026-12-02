@@ -1,4 +1,4 @@
-import { loadSupabase } from '@/lib/supabase';
+import { loadSupabase } from '@/lib/supabase/client';
 import type { PlayerWinTimes, RecentResult } from '@/data/playerRepository';
 import type { ProfileTournament, ProfileVisibility } from '@/domain/publicProfile';
 import { isWinMethod, WIN_METHODS, type WinMethodCount } from '@/domain/winMethods';

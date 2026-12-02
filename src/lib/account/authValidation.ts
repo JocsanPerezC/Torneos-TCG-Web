@@ -1,4 +1,4 @@
-import { normalizeNickname } from '@/lib/userProfile';
+import { normalizeNickname } from '@/lib/account/userProfile';
 
 export type AuthScreen = 'login' | 'register' | 'recovery' | 'reset';
 export type AuthField =

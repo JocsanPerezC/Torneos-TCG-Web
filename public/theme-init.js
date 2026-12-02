@@ -1,6 +1,6 @@
 // Modo oscuro antes del primer dibujo, para que la página no se vea clara un instante.
 // Es un archivo aparte porque la CSP de vercel.json no permite scripts dentro del HTML.
-// La misma lógica está en src/lib/theme.ts: si cambias la clave o las rutas, cámbialas en ambos.
+// La misma lógica está en src/lib/appearance/theme.ts: si cambias la clave o las rutas, cámbialas en ambos.
 (function () {
   try {
     var lightOnly = ['/', '/about', '/privacy', '/terms'];

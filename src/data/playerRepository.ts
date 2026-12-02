@@ -1,6 +1,6 @@
 import type { PlayerDeck } from '@/domain/types';
 import { WIN_METHODS, isWinMethod, type WinMethodCount } from '@/domain/winMethods';
-import { loadSupabase } from '@/lib/supabase';
+import { loadSupabase } from '@/lib/supabase/client';
 
 export type PlayerTournament = {
   id: string;

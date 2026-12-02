@@ -1,4 +1,4 @@
-import { loadSupabase } from '@/lib/supabase';
+import { loadSupabase } from '@/lib/supabase/client';
 
 export type AppRole = 'player' | 'organizer' | 'admin' | 'super_admin';
 export type AssignableRole = Exclude<AppRole, 'super_admin'>;

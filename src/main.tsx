@@ -5,7 +5,7 @@ import '@/index.css';
 import '@/i18n';
 import App from '@/app/App';
 import { reloadForStaleChunk } from '@/lib/chunkReload';
-import { applyMotionSetting } from '@/lib/motion';
+import { applyMotionSetting } from '@/lib/appearance/motion';
 
 // "Reducir animaciones" de Configuración, antes del primer dibujo.
 applyMotionSetting();

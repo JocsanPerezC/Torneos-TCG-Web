@@ -13,7 +13,7 @@ import {
   type Deck,
   type DeckInput,
 } from '@/data/deckRepository';
-import { deckSource } from '@/lib/deckValidation';
+import { deckSource } from '@/lib/decks/deckValidation';
 import { DeckForm } from '@/features/decks/DeckForm';
 import { ColorPips } from '@/components/decks/ColorPips';
 
