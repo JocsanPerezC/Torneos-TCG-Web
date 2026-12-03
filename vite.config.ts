@@ -100,6 +100,30 @@ export default defineConfig(({ mode }) => {
         env.VITE_SUPABASE_ANON_KEY ?? env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY,
       ),
     },
-    test: { environment: 'jsdom', setupFiles: './src/test/setup.ts', globals: true },
+    test: {
+      globals: true,
+      // La lógica pura corre en Node; solo los componentes (.test.tsx) cargan el navegador
+      // simulado, que es lo que más tarda. Un .test.ts que lo necesite lo pide con
+      // `// @vitest-environment jsdom` en su primera línea.
+      projects: [
+        {
+          extends: true,
+          test: {
+            name: 'logica',
+            environment: 'node',
+            include: ['src/**/*.test.ts', 'tests/**/*.test.ts'],
+          },
+        },
+        {
+          extends: true,
+          test: {
+            name: 'componentes',
+            environment: 'jsdom',
+            include: ['src/**/*.test.tsx'],
+            setupFiles: './src/test/setup.ts',
+          },
+        },
+      ],
+    },
   };
 });

@@ -99,6 +99,25 @@ const Context = createContext<Store | null>(null);
 export const TournamentContext = Context;
 const storageKey = 'torneos-tcg.tournaments.v1';
 const copy = <T,>(item: T): T => structuredClone(item);
+const findRound = (tournaments: Tournament[], id: string, roundId: string) =>
+  tournaments.find((item) => item.id === id)?.rounds.find((r) => r.id === roundId);
+/** Si se puede pasar a un jugador a otra mesa de una ronda en borrador (mesas de 3 a 5). */
+function moveCheck(
+  round: Tournament['rounds'][number] | undefined,
+  playerId: string,
+  targetPodId: string,
+): { allowed: boolean; error?: string } {
+  const source = round?.pods.find((pod) => pod.playerIds.includes(playerId));
+  const target = round?.pods.find((pod) => pod.id === targetPodId);
+  // Soltarlo en su propia mesa o fuera de un borrador no cambia nada y no es un error.
+  if (!round || round.status !== 'borrador' || !source || !target || source === target)
+    return { allowed: false };
+  if (source.playerIds.length <= 3)
+    return { allowed: false, error: 'Cada mesa debe conservar al menos tres jugadores.' };
+  if (target.playerIds.length >= 5)
+    return { allowed: false, error: 'Una mesa admite como máximo cinco jugadores.' };
+  return { allowed: true };
+}
 const samplePlayers = ['Ana', 'Bruno', 'Carla', 'Diego', 'Elena', 'Felipe', 'Gabriela', 'Hugo'].map(
   (name, index) => ({ id: uid(), name, active: true, tieBreaker: index + 1 }),
 );
@@ -205,6 +224,8 @@ export function TournamentProvider({ children }: { children: ReactNode }) {
         return next;
       }),
     );
+  // Las respuestas (errores, jugadores agregados) se deciden con el estado actual y no dentro de
+  // `setTournaments`: React puede aplicar esa función más tarde y la respuesta llegaría vacía.
   const value = useMemo<Store>(
     () => ({
       tournaments,
@@ -288,35 +309,46 @@ export function TournamentProvider({ children }: { children: ReactNode }) {
         );
       },
       addPlayers(id, names) {
-        let added = 0;
         let duplicate: string | undefined;
         let error: string | undefined;
-        let created: Tournament['players'] = [];
-        mutate(
-          id,
-          (t) => {
-            const known = new Set(t.players.map((p) => normalizeName(p.name)));
-            for (const raw of names) {
-              const name = raw.trim();
-              if (!name) continue;
-              if (known.has(normalizeName(name))) {
-                duplicate ??= name;
-                continue;
-              }
-              if (t.players.length >= t.maxPlayers) {
-                error = `El torneo admite un máximo de ${t.maxPlayers} jugadores.`;
-                break;
-              }
-              known.add(normalizeName(name));
-              const player = { id: uid(), name, active: true, tieBreaker: t.players.length + 1 };
-              t.players.push(player);
-              created.push(player);
-              added++;
-            }
-          },
-          (t) => insertPlayers(t.id, created),
-        );
-        return { added, addedIds: created.map((player) => player.id), duplicate, error };
+        const created: Tournament['players'] = [];
+        const current = tournaments.find((t) => t.id === id);
+        if (!current) return { added: 0, addedIds: [] };
+        // Se decide con el estado actual: lo que se devuelve es lo que se agrega.
+        const known = new Set(current.players.map((p) => normalizeName(p.name)));
+        for (const raw of names) {
+          const name = raw.trim();
+          if (!name) continue;
+          if (known.has(normalizeName(name))) {
+            duplicate ??= name;
+            continue;
+          }
+          if (current.players.length + created.length >= current.maxPlayers) {
+            error = `El torneo admite un máximo de ${current.maxPlayers} jugadores.`;
+            break;
+          }
+          known.add(normalizeName(name));
+          created.push({
+            id: uid(),
+            name,
+            active: true,
+            tieBreaker: current.players.length + created.length + 1,
+          });
+        }
+        if (created.length)
+          mutate(
+            id,
+            (t) => {
+              t.players.push(...created);
+            },
+            (t) => insertPlayers(t.id, created),
+          );
+        return {
+          added: created.length,
+          addedIds: created.map((player) => player.id),
+          duplicate,
+          error,
+        };
       },
       renamePlayer(id, playerId, name) {
         const clean = name.trim();
@@ -415,22 +447,21 @@ export function TournamentProvider({ children }: { children: ReactNode }) {
         return undefined;
       },
       startRound(id, roundId) {
-        let error: string | undefined;
+        const current = findRound(tournaments, id, roundId);
+        if (!current) return undefined;
+        if (current.status !== 'borrador') return 'Esta ronda ya fue iniciada o terminada.';
         mutate(
           id,
           (t) => {
             const round = t.rounds.find((r) => r.id === roundId);
-            if (!round) return;
-            if (round.status !== 'borrador') error = 'Esta ronda ya fue iniciada o terminada.';
-            else {
-              round.status = 'activa';
-              round.startedAt = new Date().toISOString();
-              round.endedAt = undefined;
-            }
+            if (round?.status !== 'borrador') return;
+            round.status = 'activa';
+            round.startedAt = new Date().toISOString();
+            round.endedAt = undefined;
           },
           (t) => persistRound(t.rounds.find((r) => r.id === roundId)!),
         );
-        return error;
+        return undefined;
       },
       setRoundStatus(id, roundId, status) {
         mutate(
@@ -443,49 +474,39 @@ export function TournamentProvider({ children }: { children: ReactNode }) {
         );
       },
       movePlayer(id, roundId, playerId, targetPodId) {
-        let error: string | undefined;
+        const check = moveCheck(findRound(tournaments, id, roundId), playerId, targetPodId);
+        if (!check.allowed) return check.error;
         mutate(
           id,
           (t) => {
             const round = t.rounds.find((r) => r.id === roundId);
-            const source = round?.pods.find((pod) => pod.playerIds.includes(playerId));
-            const target = round?.pods.find((pod) => pod.id === targetPodId);
-            if (!round || round.status !== 'borrador' || !source || !target || source === target)
-              return;
-            if (source.playerIds.length <= 3)
-              error = 'Cada mesa debe conservar al menos tres jugadores.';
-            else if (target.playerIds.length >= 5)
-              error = 'Una mesa admite como máximo cinco jugadores.';
-            else {
-              source.playerIds = source.playerIds.filter((item) => item !== playerId);
-              target.playerIds.push(playerId);
-            }
+            if (!moveCheck(round, playerId, targetPodId).allowed) return;
+            const source = round!.pods.find((pod) => pod.playerIds.includes(playerId))!;
+            source.playerIds = source.playerIds.filter((item) => item !== playerId);
+            round!.pods.find((pod) => pod.id === targetPodId)!.playerIds.push(playerId);
           },
           (t) => persistRoundMembers(t.rounds.find((r) => r.id === roundId)!.pods),
         );
-        return error;
+        return undefined;
       },
       completeRound(id, roundId) {
-        let error: string | undefined;
         if (pendingWrites.current > 0)
           return 'Espera a que se guarden los resultados antes de terminar la ronda.';
+        const current = tournaments.find((item) => item.id === id);
+        const currentRound = current?.rounds.find((r) => r.id === roundId);
+        if (!current || !currentRound || currentRound.status === 'completada') return undefined;
+        if (currentRound.status !== 'activa') return 'Primero debes iniciar la ronda.';
+        const pending = pendingPods(current, currentRound.pods);
+        if (pending.length)
+          return i18n.t('app.messages.podsPending', {
+            count: pending.length,
+            tables: pending.map((pod) => pod.number).join(', '),
+          });
         mutate(
           id,
           (t) => {
             const round = t.rounds.find((r) => r.id === roundId);
-            if (!round || round.status === 'completada') return;
-            if (round.status !== 'activa') {
-              error = 'Primero debes iniciar la ronda.';
-              return;
-            }
-            const pending = pendingPods(t, round.pods);
-            if (pending.length) {
-              error = i18n.t('app.messages.podsPending', {
-                count: pending.length,
-                tables: pending.map((pod) => pod.number).join(', '),
-              });
-              return;
-            }
+            if (round?.status !== 'activa' || pendingPods(t, round.pods).length) return;
             round.status = 'completada';
             round.endedAt = new Date().toISOString();
             if (round.number === t.plannedRounds)
@@ -493,7 +514,7 @@ export function TournamentProvider({ children }: { children: ReactNode }) {
           },
           (t) => persistRound(t.rounds.find((r) => r.id === roundId)!),
         );
-        return error;
+        return undefined;
       },
       savePod(id, roundId, podId, pod) {
         const current = tournaments.find((item) => item.id === id);
@@ -556,17 +577,16 @@ export function TournamentProvider({ children }: { children: ReactNode }) {
         return undefined;
       },
       deleteLastRound(id) {
-        let deleted: Tournament['rounds'][number] | undefined;
+        const deleted = tournaments.find((item) => item.id === id)?.rounds.at(-1);
+        if (!deleted) return 'No hay rondas que eliminar.';
         mutate(
           id,
           (t) => {
-            deleted = t.rounds.at(-1);
-            if (!deleted) return;
-            t.rounds.pop();
+            if (t.rounds.at(-1)?.id === deleted.id) t.rounds.pop();
           },
-          () => (deleted ? deleteRemoteRound(deleted.id) : Promise.resolve()),
+          () => deleteRemoteRound(deleted.id),
         );
-        return deleted ? undefined : 'No hay rondas que eliminar.';
+        return undefined;
       },
       standingsFor(id) {
         const t = tournaments.find((item) => item.id === id);

@@ -111,7 +111,7 @@ Los textos viven en `src/i18n/es/` y `src/i18n/en/`, partidos por área con el m
 ## Validación
 
 - Estilo estático: `npm run lint` (falla también con avisos, igual que en CI) y `npm run format:check`.
-- Lógica de dominio: `npm test`. Las pruebas de `api/` van en `tests/`: todo archivo dentro de `api/` se despliega como función de Vercel.
+- Lógica de dominio: `npm test`. Las pruebas `.test.ts` corren en Node y las `.test.tsx` (componentes y estado) con jsdom (`vite.config.ts`, `test.projects`); un `.test.ts` que necesite el navegador lo pide con `// @vitest-environment jsdom`. Las pruebas de `api/` van en `tests/`: todo archivo dentro de `api/` se despliega como función de Vercel.
 - Integración del cliente: `npm run build` (también revisa los tipos de `api/` y `tests/`).
 
 Ejecuta solo la validación proporcional al cambio; compila cuando se modifiquen rutas, estado, dependencias de interfaz o integración.
