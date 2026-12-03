@@ -37,7 +37,7 @@
   position: relative;
   z-index: 1;
   margin: 0.2rem 0 0;
-  font-size: clamp(1.8rem, 4vw, 3rem);
+  font-size: var(--app-title-display);
   line-height: 1;
 }
 .tournament-masthead .app-badge {
@@ -67,7 +67,7 @@
 .standings-board h2,
 .players-ledger h2 {
   margin: 0.25rem 0 0;
-  font-size: 1.45rem;
+  font-size: var(--app-title-lg);
 }
 .overview-board__metrics {
   display: grid;
@@ -249,7 +249,7 @@
 }
 .notice-board h2 {
   margin: 0;
-  font-size: 1.05rem;
+  font-size: var(--app-title-sm);
 }
 .notice-board header p {
   margin: 0.2rem 0 0;
@@ -409,7 +409,7 @@
   align-items: center;
   gap: 0.28rem;
   margin: 0;
-  font-size: 1.35rem;
+  font-size: var(--app-title-lg);
 }
 .rounds-deck__header h2 .app-help,
 .standings-board > header h2 .app-help {
@@ -533,7 +533,7 @@
 }
 .round-sheet > div:first-child h3 {
   margin: 0;
-  font-size: 1.2rem;
+  font-size: var(--app-title-md);
 }
 .round-sheet > div:first-child .round-timer {
   margin-left: 0.25rem;
@@ -1499,7 +1499,7 @@
 }
 .settings-desk__finish h2 {
   margin: 0;
-  font-size: 1rem;
+  font-size: var(--app-title-sm);
 }
 .settings-desk__finish p {
   margin: 0.25rem 0 0;

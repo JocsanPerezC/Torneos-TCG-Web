@@ -50,7 +50,7 @@
 .deck-card__body h2 {
   margin: 0;
   overflow: hidden;
-  font-size: 1.15rem;
+  font-size: var(--app-title-md);
   text-overflow: ellipsis;
   white-space: nowrap;
 }

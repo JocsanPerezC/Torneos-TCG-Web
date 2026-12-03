@@ -32,7 +32,7 @@
 }
 .dashboard-board h1 {
   margin: 0.2rem 0 0;
-  font-size: clamp(2rem, 5vw, 3.35rem);
+  font-size: var(--app-title-display);
   line-height: 0.94;
 }
 .dashboard-board__header > .app-button {
@@ -89,7 +89,7 @@
   margin: 0;
 }
 .tournament-guide__item h3 {
-  font-size: 0.95rem;
+  font-size: var(--app-title-sm);
 }
 .tournament-guide__item p {
   margin-top: 0.2rem;
@@ -159,7 +159,7 @@
 }
 .organizer-statistics__subtitle {
   margin: 0 0 0.65rem;
-  font-size: 1.05rem;
+  font-size: var(--app-title-sm);
 }
 .player-history__row .win-method-tag {
   justify-self: start;
@@ -407,7 +407,7 @@
 }
 .player-history h2 {
   margin: 0 0 0.85rem;
-  font-size: clamp(1.4rem, 3vw, 1.9rem);
+  font-size: var(--app-title-xl);
 }
 .player-history ol {
   display: grid;
@@ -643,7 +643,7 @@
 .dashboard-shelf h2,
 .dashboard-shelf h3 {
   margin: 0;
-  font-size: 1.08rem;
+  font-size: var(--app-title-sm);
 }
 .dashboard-shelf__grid {
   display: grid;
@@ -772,7 +772,7 @@
 }
 .dashboard-focus h2 {
   margin: 0.25rem 0 0;
-  font-size: clamp(1.6rem, 4vw, 2.6rem);
+  font-size: var(--app-title-xl);
   line-height: 1;
 }
 .dashboard-focus__meta {
@@ -859,7 +859,7 @@
 .dashboard-join-prompt h2,
 .dashboard-history h2 {
   margin: 0;
-  font-size: 1.08rem;
+  font-size: var(--app-title-sm);
 }
 .dashboard-join-prompt p,
 .dashboard-history > header p {

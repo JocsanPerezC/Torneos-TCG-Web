@@ -44,7 +44,7 @@ export function LanguageSelector({
         aria-haspopup="listbox"
         aria-expanded={open}
         onClick={() => setOpen((value) => !value)}
-        className={`inline-flex items-center gap-1.5 rounded-full border border-border bg-card px-2.5 py-1.5 text-xs font-bold text-foreground shadow-sm transition-all hover:border-primary hover:bg-secondary focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1 ${buttonClassName}`}
+        className={`inline-flex items-center gap-1.5 rounded-full border-[1.5px] border-border-strong bg-card px-2.5 py-1.5 text-xs font-bold text-foreground transition-all motion-safe:hover:-translate-y-0.5 hover:border-foreground hover:bg-secondary hover:shadow-[var(--app-shadow-sm)] focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1 ${buttonClassName}`}
       >
         <Languages size={15} aria-hidden="true" />
         <span>{compact ? language.slice(0, 2).toUpperCase() : t(`language.${language}`)}</span>

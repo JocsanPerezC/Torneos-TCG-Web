@@ -1,29 +1,4 @@
-/* Piezas globales: header público, toasts, enlaces como botón y puentes de utilidades. */
-/* Actions are presented as buttons; only the authentication switch keeps its link treatment. */
-.underline {
-  text-decoration-line: none !important;
-}
-a[href='/login'].underline,
-a[href='/register'].underline {
-  text-decoration-line: underline !important;
-}
-.underline:not(a[href='/login']):not(a[href='/register']) {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  border-radius: 0.5rem;
-  padding: 0.45rem 0.7rem;
-  background: #edf2f6;
-  color: #2660a4 !important;
-  font-weight: 600;
-  transition:
-    background-color 160ms ease,
-    transform 160ms ease;
-}
-.underline:not(a[href='/login']):not(a[href='/register']):hover {
-  background: #dfe5ea;
-}
-
+/* Piezas globales: tipografía de títulos, tablas, campos, header público y toasts. */
 h1,
 h2,
 h3 {
@@ -45,50 +20,6 @@ main table tbody tr:hover {
   background: var(--background);
 }
 
-/* Bridge existing panel utilities to the shared shadcn landing palette. */
-.bg-slate-950 {
-  background-color: var(--background) !important;
-}
-.bg-slate-950\/80,
-.bg-slate-950\/95 {
-  background-color: color-mix(in srgb, var(--background) 94%, transparent) !important;
-}
-.bg-slate-900,
-.bg-slate-900\/75 {
-  background-color: var(--card) !important;
-}
-.bg-slate-800 {
-  background-color: var(--secondary) !important;
-}
-.hover\:bg-slate-800:hover,
-.hover\:bg-slate-700:hover {
-  background-color: var(--secondary) !important;
-}
-.border-slate-700,
-.border-slate-700\/70 {
-  border-color: var(--border) !important;
-}
-.text-slate-300 {
-  color: var(--ink-soft) !important;
-}
-.text-slate-400 {
-  color: var(--muted-foreground) !important;
-}
-.bg-amber-400 {
-  background-color: var(--primary) !important;
-}
-.hover\:bg-amber-300:hover {
-  background-color: var(--primary-hover) !important;
-}
-.text-slate-950 {
-  color: #fff !important;
-}
-.text-red-300 {
-  color: var(--danger-text) !important;
-}
-.hover\:bg-red-950:hover {
-  background-color: var(--danger-soft) !important;
-}
 input,
 textarea,
 select {
@@ -152,15 +83,6 @@ select:focus {
     animation: none;
     background-position: 0 50%;
   }
-}
-
-/* Modo oscuro: los enlaces en forma de ficha usan sus propios tonos azulados. */
-html.dark .underline:not(a[href='/login']):not(a[href='/register']) {
-  background-color: var(--accent-soft) !important;
-  color: var(--accent-text) !important;
-}
-html.dark .underline:not(a[href='/login']):not(a[href='/register']):hover {
-  background-color: var(--accent-tint) !important;
 }
 
 @keyframes toast-enter {

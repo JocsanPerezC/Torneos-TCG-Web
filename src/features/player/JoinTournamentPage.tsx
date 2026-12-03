@@ -152,12 +152,12 @@ export function JoinTournamentPage() {
               />
             </label>
             {manualError && (
-              <p id="manual-invitation-error" role="alert" className="text-sm text-red-300">
+              <p id="manual-invitation-error" role="alert" className="text-sm text-danger-text">
                 {manualError}
               </p>
             )}
             {error && (
-              <p role="alert" className="text-sm text-red-300">
+              <p role="alert" className="text-sm text-danger-text">
                 {error}
               </p>
             )}
@@ -231,7 +231,7 @@ export function JoinTournamentPage() {
         <h1 className="m-0 text-3xl">{t('app.join.title')}</h1>
         {error ? (
           <>
-            <p role="alert" className="mt-3 text-sm leading-6 text-red-300">
+            <p role="alert" className="mt-3 text-sm leading-6 text-danger-text">
               {error}
             </p>
             <p className="mt-2 text-sm leading-6 text-muted-foreground">

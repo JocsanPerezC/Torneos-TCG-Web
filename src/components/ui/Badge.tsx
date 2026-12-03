@@ -2,10 +2,10 @@ import i18n from '@/i18n';
 
 const statusColor: Record<string, string> = {
   borrador: 'border-border bg-secondary text-muted-foreground',
-  activa: 'border-[#BDE8CC] bg-success-soft text-primary-strong',
-  completada: 'border-[#D6DEFF] bg-accent-soft text-accent',
-  activo: 'border-[#BDE8CC] bg-success-soft text-primary-strong',
-  finalizado: 'border-[#DDD0FF] bg-violet-soft text-violet',
+  activa: 'border-success-border bg-success-soft text-primary-strong',
+  completada: 'border-accent-border bg-accent-soft text-accent',
+  activo: 'border-success-border bg-success-soft text-primary-strong',
+  finalizado: 'border-violet-border bg-violet-soft text-violet',
 };
 export function Badge({ children }: { children: string }) {
   const labels: Record<string, string> = {

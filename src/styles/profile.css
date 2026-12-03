@@ -125,7 +125,7 @@
   color: var(--red);
 }
 .profile-danger-zone h2 {
-  font-size: 1rem;
+  font-size: var(--app-title-sm);
 }
 .profile-danger-zone p {
   margin-top: 0.25rem;
@@ -266,7 +266,7 @@
 }
 .my-data__document > header h1 {
   margin: 0;
-  font-size: clamp(1.6rem, 4vw, 2.2rem);
+  font-size: var(--app-title-xl);
   font-weight: 700;
   line-height: 1.1;
 }
@@ -283,7 +283,7 @@
   margin: 0 0 0.75rem;
   border-bottom: 2px solid var(--foreground);
   padding-bottom: 0.35rem;
-  font-size: 1.15rem;
+  font-size: var(--app-title-md);
   font-weight: 700;
 }
 .my-data__facts {

@@ -92,6 +92,12 @@
   --app-text-xs: 0.75rem;
   --app-text-sm: 0.8rem;
   --app-text-md: 0.875rem;
+  /* Escala de títulos: subtítulo, tarjeta, hoja, destacado y título de la pantalla. */
+  --app-title-sm: 1rem;
+  --app-title-md: 1.2rem;
+  --app-title-lg: 1.4rem;
+  --app-title-xl: clamp(1.6rem, 3.5vw, 2.4rem);
+  --app-title-display: clamp(2rem, 4.5vw, 3rem);
   --font-sans: 'Fredoka Variable', Fredoka, ui-rounded, system-ui, sans-serif;
   font-family: var(--font-sans);
   color: var(--foreground);

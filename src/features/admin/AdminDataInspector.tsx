@@ -40,7 +40,7 @@ export function AdminDataInspector() {
   return (
     <section className={panel}>
       <p className="m-0 text-sm text-muted-foreground">{i18n.t('app.admin.details.description')}</p>
-      {error && <p className="mt-4 text-sm text-red-300">{error}</p>}
+      {error && <p className="mt-4 text-sm text-danger-text">{error}</p>}
       {!tournaments && !error && (
         <p className="mt-4 text-sm text-muted-foreground">{i18n.t('app.admin.details.loading')}</p>
       )}
@@ -54,18 +54,18 @@ export function AdminDataInspector() {
         {visibleTournaments?.map((tournament) => (
           <details
             key={tournament.id}
-            className="rounded-lg border border-slate-700 bg-slate-950 p-4"
+            className="rounded-lg border border-border bg-background p-4"
           >
             <summary className="cursor-pointer font-semibold">
               <span>{tournament.name}</span>
-              <span className="ml-2 text-sm font-normal text-slate-400">
+              <span className="ml-2 text-sm font-normal text-muted-foreground">
                 {i18n.t('app.admin.details.summary', {
                   players: tournament.players.length,
                   rounds: tournament.rounds.length,
                 })}
               </span>
             </summary>
-            <pre className="mt-4 max-h-96 overflow-auto rounded-md bg-slate-900 p-4 text-xs leading-relaxed text-slate-300">
+            <pre className="mt-4 max-h-96 overflow-auto rounded-md bg-card p-4 text-xs leading-relaxed text-ink-soft">
               {JSON.stringify(tournament, null, 2)}
             </pre>
           </details>

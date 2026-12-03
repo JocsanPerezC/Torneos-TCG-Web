@@ -261,7 +261,7 @@ export function UserProfileModal({
             </select>
           </label>
         </div>
-        <section className="border-t border-slate-700 pt-4">
+        <section className="border-t border-border pt-4">
           <h3 className="font-semibold">{i18n.t('app.admin.profile.loginHistory')}</h3>
           <p className="mt-1 text-xs text-muted-foreground">
             {i18n.t('app.admin.profile.superAdminOnly')}
@@ -271,7 +271,9 @@ export function UserProfileModal({
               {i18n.t('app.admin.profile.loadingHistory')}
             </p>
           )}
-          {loginHistoryError && <p className="mt-3 text-sm text-red-300">{loginHistoryError}</p>}
+          {loginHistoryError && (
+            <p className="mt-3 text-sm text-danger-text">{loginHistoryError}</p>
+          )}
           {loginHistory && loginHistory.length === 0 && (
             <p className="mt-3 text-sm text-muted-foreground">
               {i18n.t('app.admin.profile.noHistory')}
@@ -282,16 +284,18 @@ export function UserProfileModal({
               {loginHistory.map((access, index) => (
                 <article
                   key={`${access.accessedAt}-${access.maskedIp}-${index}`}
-                  className="rounded-lg border border-slate-700 bg-slate-950 p-3 text-sm"
+                  className="rounded-lg border border-border bg-background p-3 text-sm"
                 >
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <strong>{displayDateTime(access.accessedAt)}</strong>
-                    <span className="font-mono text-xs text-slate-400">{access.maskedIp}</span>
+                    <span className="font-mono text-xs text-muted-foreground">
+                      {access.maskedIp}
+                    </span>
                   </div>
-                  <p className="mt-1 truncate text-slate-300" title={access.location}>
+                  <p className="mt-1 truncate text-ink-soft" title={access.location}>
                     {access.location}
                   </p>
-                  <p className="mt-1 text-xs text-slate-400">
+                  <p className="mt-1 text-xs text-muted-foreground">
                     {storedLabel(access.browser)} / {storedLabel(access.operatingSystem)} ·{' '}
                     {storedLabel(access.deviceType)}
                   </p>

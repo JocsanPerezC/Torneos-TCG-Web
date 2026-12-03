@@ -117,7 +117,7 @@
 }
 .public-scoreboard__notice h2 {
   margin: 0;
-  font-size: 1rem;
+  font-size: var(--app-title-sm);
 }
 .public-scoreboard__notice p {
   margin: 0.25rem 0 0;
@@ -224,7 +224,7 @@
 }
 .public-podium h2 {
   margin: 0;
-  font-size: 1.25rem;
+  font-size: var(--app-title-md);
 }
 .public-podium .standings-podium {
   margin-bottom: 1.25rem;
@@ -262,7 +262,7 @@
   gap: 0.25rem 0.75rem;
   margin: 0 0 0.7rem;
   color: var(--highlight);
-  font-size: 1.25rem;
+  font-size: var(--app-title-md);
 }
 .public-table__time {
   color: #fff;

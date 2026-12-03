@@ -101,8 +101,8 @@ export function AdminAccountsTable({
                   <span
                     className={
                       profile.role !== 'organizer'
-                        ? 'rounded-md bg-amber-400 px-2 py-1 text-xs font-bold text-slate-950'
-                        : 'rounded-md bg-slate-800 px-2 py-1 text-xs font-semibold'
+                        ? 'rounded-md bg-primary px-2 py-1 text-xs font-bold text-primary-foreground'
+                        : 'rounded-md bg-secondary px-2 py-1 text-xs font-semibold'
                     }
                   >
                     {roleLabel(profile.role)}

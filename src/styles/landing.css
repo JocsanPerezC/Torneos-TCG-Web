@@ -161,7 +161,7 @@
 .faq-notebook__accordion [data-slot='accordion-item'] {
   border-color: var(--border-strong);
 }
-.faq-notebook__accordion button {
+.faq-notebook__accordion [data-slot='accordion-trigger'] {
   color: var(--foreground);
   font-weight: 600;
 }

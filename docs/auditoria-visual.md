@@ -23,7 +23,15 @@ Resuelto el 27-11-2026:
 - Iniciales: una sola letra en todas partes con `nameInitial` (`src/lib/utils.ts`); la mesa de la vista pública usa `Avatar` y muestra la foto.
 - `app-shell.css` se dividió por área (`app-shell`, `dashboard`, `tournament`, `profile`, `public`, `responsive`, `filter-controls`, `admin`, `decks`) sin cambiar la cascada.
 
-Sigue pendiente: `Accordion` (solo se usa en el FAQ del landing), el botón de `LanguageSelector`, los bordes de `Badge`, las clases `slate-*` de admin (hoy cubiertas por puentes en `global.css`), los tamaños de títulos y la escala de paddings, el nombre de respaldo `organizador` y los duplicados de la sección 1 que no son visuales (marca, estado vacío, `validationMessages`). El editor de resultados del modo prueba se resolvió el 28-11-2026: `/trial` usa `PodCard`.
+Resuelto el 02-12-2026:
+
+- Clases `slate-*`, `amber-*` y `text-red-300` de admin, consentimiento legal, unirse a torneo y estadísticas del jugador: usan las utilidades de los tokens (`bg-card`, `border-border`, `text-danger-text`…). Se borraron de `global.css` los puentes con `!important` y las reglas de `.underline` como ficha (ya nadie las usaba). La etiqueta de rol de admin pasa a texto oscuro sobre verde (`text-primary-foreground`), con mejor contraste.
+- `Badge`: bordes con `--success-border`, `--accent-border` y `--violet-border` (mismo color en claro; en oscuro ya siguen el tema).
+- Botón de `LanguageSelector`: borde de 1.5 px (`--border-strong`), sin la sombra difusa de Tailwind; al pasar el mouse sube con `--app-shadow-sm` como los demás botones.
+- `Accordion`: panel como `.app-panel` (radio `--app-radius-lg`, borde de 1.5 px, `--app-shadow-md`) y atributos `data-slot`, que el CSS del FAQ del landing ya esperaba y no encontraba.
+- Escala de títulos (`--app-title-sm` a `--app-title-display`, ver `docs/design-system.md`): los títulos definidos en CSS con tamaños parecidos se agruparon en cinco pasos. Quedan con tamaño propio la vista pública proyectada, la bitácora de batalla y las etiquetas de 0.9rem.
+
+Sigue pendiente: la escala de paddings (unas 170 combinaciones de `padding`/`gap` en `src/styles/`; conviene hacerla por área con capturas), los títulos que usan clases de Tailwind (`text-xl` a `text-4xl`), el nombre de respaldo `organizador` y los duplicados de la sección 1 que no son visuales (marca, estado vacío, `validationMessages`). El editor de resultados del modo prueba se resolvió el 28-11-2026: `/trial` usa `PodCard`.
 
 Referencia: `docs/design-system.md` pide bordes oscuros de 1.5–2 px, sombras cortas desplazadas, esquinas irregulares, colores de la paleta y nada de glassmorphism.
 

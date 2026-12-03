@@ -30,34 +30,39 @@ Esta guía conserva la identidad de Torneos TCG al diseñar o modificar pantalla
 
 Declarados en `src/styles/base.css`. En CSS se usan con `var()`. Los colores también existen como utilidades de Tailwind (`bg-paper`, `text-ink-soft`, `border-border-strong`…).
 
-| Token               | Valor                              | Uso                                         |
-| ------------------- | ---------------------------------- | ------------------------------------------- |
-| `--ink-soft`        | `#514D45`                          | Texto secundario sobre superficies claras.  |
-| `--primary-strong`  | `#168050`                          | Texto verde y estados de éxito.             |
-| `--primary-hover`   | `#1B9563`                          | Hover de la acción principal.               |
-| `--danger-text`     | `#A44840`                          | Texto de error y avisos suaves.             |
-| `--border-strong`   | `#DED6C5`                          | Borde de paneles y campos.                  |
-| `--paper`           | `#FFFDF7`                          | Fondo de paneles.                           |
-| `--highlight`       | `#FFF6CB`                          | Resaltado amarillo.                         |
-| `--accent-soft`     | `#E9EDFF`                          | Fondo suave azul.                           |
-| `--violet-soft`     | `#EEE9FF`                          | Fondo suave violeta.                        |
-| `--success-soft`    | `#E5F7EC`                          | Fondo suave verde.                          |
-| `--pastel-sky`      | `#F3F5FF`                          | Tarjeta de métrica celeste.                 |
-| `--pastel-mint`     | `#F2FFF7`                          | Tarjeta de métrica menta.                   |
-| `--pastel-butter`   | `#FFF7DF`                          | Tarjeta de métrica amarilla.                |
-| `--app-radius-sm`   | `0.65rem 0.3rem`                   | Chips, campos y controles pequeños.         |
-| `--app-radius-md`   | `1rem 0.4rem`                      | Tarjetas internas y bloques medianos.       |
-| `--app-radius-lg`   | `1.35rem 0.65rem`                  | Paneles, modales y tarjetas principales.    |
-| `--app-radius-pill` | `999px`                            | Botones y pastillas.                        |
-| `--app-shadow-sm`   | `3px 4px 0 rgba(17, 17, 17, 0.1)`  | Elementos pequeños.                         |
-| `--app-shadow-md`   | `5px 6px 0 rgba(17, 17, 17, 0.1)`  | Paneles y tarjetas.                         |
-| `--app-shadow-lg`   | `8px 9px 0 rgba(17, 17, 17, 0.12)` | Modales y capas superpuestas.               |
-| `--app-text-2xs`    | `0.7rem`                           | Mínimo legible: etiquetas, sellos y pistas. |
-| `--app-text-xs`     | `0.75rem`                          | Metadatos y textos de apoyo.                |
-| `--app-text-sm`     | `0.8rem`                           | Texto secundario y celdas de tabla.         |
-| `--app-text-md`     | `0.875rem`                         | Texto de cuerpo compacto.                   |
+| Token                 | Valor                              | Uso                                         |
+| --------------------- | ---------------------------------- | ------------------------------------------- |
+| `--ink-soft`          | `#514D45`                          | Texto secundario sobre superficies claras.  |
+| `--primary-strong`    | `#168050`                          | Texto verde y estados de éxito.             |
+| `--primary-hover`     | `#1B9563`                          | Hover de la acción principal.               |
+| `--danger-text`       | `#A44840`                          | Texto de error y avisos suaves.             |
+| `--border-strong`     | `#DED6C5`                          | Borde de paneles y campos.                  |
+| `--paper`             | `#FFFDF7`                          | Fondo de paneles.                           |
+| `--highlight`         | `#FFF6CB`                          | Resaltado amarillo.                         |
+| `--accent-soft`       | `#E9EDFF`                          | Fondo suave azul.                           |
+| `--violet-soft`       | `#EEE9FF`                          | Fondo suave violeta.                        |
+| `--success-soft`      | `#E5F7EC`                          | Fondo suave verde.                          |
+| `--pastel-sky`        | `#F3F5FF`                          | Tarjeta de métrica celeste.                 |
+| `--pastel-mint`       | `#F2FFF7`                          | Tarjeta de métrica menta.                   |
+| `--pastel-butter`     | `#FFF7DF`                          | Tarjeta de métrica amarilla.                |
+| `--app-radius-sm`     | `0.65rem 0.3rem`                   | Chips, campos y controles pequeños.         |
+| `--app-radius-md`     | `1rem 0.4rem`                      | Tarjetas internas y bloques medianos.       |
+| `--app-radius-lg`     | `1.35rem 0.65rem`                  | Paneles, modales y tarjetas principales.    |
+| `--app-radius-pill`   | `999px`                            | Botones y pastillas.                        |
+| `--app-shadow-sm`     | `3px 4px 0 rgba(17, 17, 17, 0.1)`  | Elementos pequeños.                         |
+| `--app-shadow-md`     | `5px 6px 0 rgba(17, 17, 17, 0.1)`  | Paneles y tarjetas.                         |
+| `--app-shadow-lg`     | `8px 9px 0 rgba(17, 17, 17, 0.12)` | Modales y capas superpuestas.               |
+| `--app-text-2xs`      | `0.7rem`                           | Mínimo legible: etiquetas, sellos y pistas. |
+| `--app-text-xs`       | `0.75rem`                          | Metadatos y textos de apoyo.                |
+| `--app-text-sm`       | `0.8rem`                           | Texto secundario y celdas de tabla.         |
+| `--app-text-md`       | `0.875rem`                         | Texto de cuerpo compacto.                   |
+| `--app-title-sm`      | `1rem`                             | Subtítulo dentro de una hoja.               |
+| `--app-title-md`      | `1.2rem`                           | Título de tarjeta, panel o mesa.            |
+| `--app-title-lg`      | `1.4rem`                           | Título de una hoja o pestaña.               |
+| `--app-title-xl`      | `clamp(1.6rem, 3.5vw, 2.4rem)`     | Titular destacado dentro de una pantalla.   |
+| `--app-title-display` | `clamp(2rem, 4.5vw, 3rem)`         | Título principal de la pantalla.            |
 
-No escribas un `font-size` menor que `--app-text-2xs` (11,2 px) ni un valor suelto entre 0.7 y 0.9rem: usa el token. Los títulos y cifras grandes siguen con su tamaño propio. Los radios, sombras y textos llevan el prefijo `app-` para no pisar `--radius-*`, `--shadow-*` ni `--text-*` de Tailwind, que usan `rounded-*` y `shadow-*`. Usa estos tokens antes de escribir un hex, radio o sombra nuevos.
+No escribas un `font-size` menor que `--app-text-2xs` (11,2 px) ni un valor suelto entre 0.7 y 0.9rem: usa el token. Para un título nuevo en CSS usa un `--app-title-*`; solo las cifras grandes, la vista pública proyectada y la bitácora de batalla tienen tamaño propio. Los radios, sombras y textos llevan el prefijo `app-` para no pisar `--radius-*`, `--shadow-*` ni `--text-*` de Tailwind, que usan `rounded-*` y `shadow-*`. Usa estos tokens antes de escribir un hex, radio o sombra nuevos.
 
 Además hay familias de color con su propio token: error (`--danger-soft`, `--danger-soft-strong`, `--danger-border`), dorado de victoria (`--gold`, `--gold-text`, `--gold-soft`, `--gold-border`), azul (`--accent-text`, `--accent-tint`, `--accent-border`), verde (`--success-tint`, `--success-border`, `--forest`) y `--pastel-lilac`.
 

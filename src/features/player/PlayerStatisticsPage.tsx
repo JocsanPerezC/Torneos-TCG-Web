@@ -79,7 +79,7 @@ export function PlayerStatisticsPage() {
       </header>
       {!loaded && !error && <StatisticsSkeleton label={t('app.common.loading')} count={7} />}
       {error && (
-        <p role="alert" className="text-sm text-red-300">
+        <p role="alert" className="text-sm text-danger-text">
           {error}
         </p>
       )}
