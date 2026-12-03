@@ -1,0 +1,29 @@
+# Actualizaciones automáticas: Dependabot abre un pull request por grupo y el CI lo revisa.
+# Las de seguridad llegan aparte, apenas se publica el parche.
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+      timezone: America/Costa_Rica
+    open-pull-requests-limit: 5
+    commit-message:
+      prefix: '[DEPS]'
+    groups:
+      # Parches y versiones menores juntos, en un solo pull request semanal.
+      menores:
+        update-types: [minor, patch]
+      # Las versiones mayores pueden romper algo: una por pull request.
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+      timezone: America/Costa_Rica
+    commit-message:
+      prefix: '[CI]'
+    groups:
+      acciones:
+        patterns: ['*']
