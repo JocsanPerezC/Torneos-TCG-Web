@@ -5,7 +5,7 @@ import { useTournaments } from '@/state/TournamentContext';
 import { useAuth } from '@/state/AuthContext';
 import { Button } from '@/components/ui/button';
 import { showToast } from '@/components/ui/toast';
-import { tournamentLimitMessage } from '@/domain/tournamentLimits';
+import { tournamentLimitMessage } from '@/state/tournamentMessages';
 import type { Tournament } from '@/domain/types';
 import { repeatablePlayers } from '@/domain/repeatTournament';
 import {
@@ -176,7 +176,7 @@ export function NewTournamentForm({ source }: { source?: Tournament }) {
       showToast(message);
       window.setTimeout(() => navigate(`/tournaments/${tournament.id}`), 1200);
     } catch (reason) {
-      setError(reason instanceof Error ? reason.message : tournamentLimitMessage);
+      setError(reason instanceof Error ? reason.message : tournamentLimitMessage());
       setCreationState('idle');
     } finally {
       setBusy(false);

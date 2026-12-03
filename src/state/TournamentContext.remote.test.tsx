@@ -32,10 +32,12 @@ const tournament: Tournament = {
 };
 
 const persistPod = vi.fn();
+const insertPlayers = vi.fn(async () => undefined);
 vi.mock('@/data/tournamentRepository', () => ({
   loadOwnerTournaments: async () => [structuredClone(tournament)],
   loadAllTournaments: async () => [],
   persistPod: (...args: unknown[]) => persistPod(...args),
+  insertPlayers: (...args: unknown[]) => insertPlayers(...(args as [])),
 }));
 
 const auth = { user: { id: 'owner' }, isSuperAdmin: false } as unknown as AuthStore;
@@ -86,5 +88,27 @@ describe('TournamentProvider con Supabase', () => {
     });
     await waitFor(() => expect(store().podSaveState('pod')).toBeUndefined());
     expect(store().remoteError).toBeUndefined();
+  });
+
+  it('al agregar jugadores los guarda una sola vez y responde con los que agregó', async () => {
+    const store = setup();
+    await waitFor(() => expect(store().tournaments).toHaveLength(1));
+    let result: ReturnType<ReturnType<typeof useTournaments>['addPlayers']> | undefined;
+    act(() => {
+      result = store().addPlayers('liga', ['Diego', 'a', 'Elena']);
+    });
+    expect(result).toMatchObject({ added: 2, duplicate: 'a' });
+    await waitFor(() => expect(insertPlayers).toHaveBeenCalledTimes(1));
+    expect(insertPlayers).toHaveBeenCalledWith(
+      'liga',
+      result!.addedIds.map((id) => expect.objectContaining({ id })),
+    );
+    expect(store().tournaments[0].players.map((player) => player.name)).toEqual([
+      'a',
+      'b',
+      'c',
+      'Diego',
+      'Elena',
+    ]);
   });
 });

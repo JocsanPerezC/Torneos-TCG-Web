@@ -1,11 +1,20 @@
+/** Por qué no se pueden armar las mesas; la interfaz lo traduce (`app.tournament.errors`). */
+export class TableSizeError extends Error {
+  readonly reason: 'noActivePlayers' | 'noTables' | 'tooFewTables';
+  constructor(reason: TableSizeError['reason']) {
+    super(reason);
+    this.name = 'TableSizeError';
+    this.reason = reason;
+  }
+}
+
 /** Finds the pod layout, preferring standard 3/4-player tables when possible. */
 export function tableSizes(playerCount: number, maxTables = Number.POSITIVE_INFINITY): number[] {
   if (!Number.isInteger(playerCount) || playerCount < 1)
-    throw new Error('Se requiere al menos un jugador activo.');
+    throw new TableSizeError('noActivePlayers');
   if (maxTables !== Number.POSITIVE_INFINITY && (!Number.isInteger(maxTables) || maxTables < 1))
-    throw new Error('El máximo de mesas debe ser al menos uno.');
-  if (Math.ceil(playerCount / 5) > maxTables)
-    throw new Error('El máximo de mesas no permite distribuir a todos los jugadores.');
+    throw new TableSizeError('noTables');
+  if (Math.ceil(playerCount / 5) > maxTables) throw new TableSizeError('tooFewTables');
   if (playerCount <= 5) return [playerCount];
   for (let fours = Math.floor(playerCount / 4); fours >= 0; fours--) {
     const remainder = playerCount - fours * 4;

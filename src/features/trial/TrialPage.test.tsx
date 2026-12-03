@@ -46,4 +46,31 @@ describe('TrialPage', () => {
     fireEvent.click(screen.getByRole('button', { name: t('landing.trial.tabs.settings') }));
     expect(screen.getByRole('button', { name: t('landing.trial.finish') })).toBeDisabled();
   });
+
+  it('avisa, sin romperse, si las mesas no alcanzan para todos los jugadores', () => {
+    render(
+      <MemoryRouter>
+        <TrialPage />
+      </MemoryRouter>,
+    );
+    fireEvent.change(screen.getByLabelText(t('landing.trial.tournamentName')), {
+      target: { value: 'Mesa única' },
+    });
+    fireEvent.change(screen.getByLabelText(t('landing.trial.maxTables')), {
+      target: { value: '1' },
+    });
+    fireEvent.click(screen.getByRole('button', { name: t('landing.trial.create') }));
+    fireEvent.click(screen.getByRole('button', { name: t('landing.trial.tabs.players') }));
+    fireEvent.click(screen.getByRole('button', { name: t('landing.trial.addPlayers') }));
+    const dialog = screen.getByRole('dialog');
+    fireEvent.change(within(dialog).getByRole('textbox'), {
+      target: { value: 'A\nB\nC\nD\nE\nF' },
+    });
+    fireEvent.click(within(dialog).getByRole('button', { name: t('landing.trial.addPlayers') }));
+
+    fireEvent.click(screen.getByRole('button', { name: t('landing.trial.tabs.rounds') }));
+    fireEvent.click(screen.getByRole('button', { name: t('landing.trial.generateRound') }));
+    expect(screen.getByText(t('app.tournament.errors.tooFewTables'))).toBeInTheDocument();
+    expect(screen.getByText(t('landing.trial.noRounds'))).toBeInTheDocument();
+  });
 });

@@ -12,7 +12,8 @@ import { makePairings } from '@/domain/pairing';
 import { standings } from '@/domain/scoring';
 import { normalizeName, uid, type Pod, type Tournament } from '@/domain/types';
 import { manualParticipantNameConflicts } from '@/domain/participantNameConflicts';
-import { maxTournamentsPerOrganizer, tournamentLimitMessage } from '@/domain/tournamentLimits';
+import { maxTournamentsPerOrganizer } from '@/domain/tournamentLimits';
+import { pairingErrorMessage, tournamentLimitMessage } from '@/state/tournamentMessages';
 import { supabaseConfigured } from '@/lib/supabase/client';
 import { useAuth } from '@/state/AuthContext';
 import i18n from '@/i18n';
@@ -113,9 +114,9 @@ function moveCheck(
   if (!round || round.status !== 'borrador' || !source || !target || source === target)
     return { allowed: false };
   if (source.playerIds.length <= 3)
-    return { allowed: false, error: 'Cada mesa debe conservar al menos tres jugadores.' };
+    return { allowed: false, error: i18n.t('app.tournament.errors.tableMinimum') };
   if (target.playerIds.length >= 5)
-    return { allowed: false, error: 'Una mesa admite como máximo cinco jugadores.' };
+    return { allowed: false, error: i18n.t('app.tournament.errors.tableMaximum') };
   return { allowed: true };
 }
 const samplePlayers = ['Ana', 'Bruno', 'Carla', 'Diego', 'Elena', 'Felipe', 'Gabriela', 'Hugo'].map(
@@ -159,7 +160,15 @@ function localInitial(): Tournament[] {
 export function TournamentProvider({ children }: { children: ReactNode }) {
   const { user, isSuperAdmin } = useAuth();
   const remote = Boolean(supabaseConfigured);
-  const [tournaments, setTournaments] = useState<Tournament[]>(remote ? [] : localInitial);
+  const [tournaments, setTournamentsState] = useState<Tournament[]>(remote ? [] : localInitial);
+  // Copia síncrona del estado: cada cambio se calcula sobre la última versión (aunque React todavía
+  // no haya vuelto a dibujar), así las respuestas no llegan vacías y los guardados en Supabase se
+  // lanzan una sola vez, fuera de la actualización de React.
+  const latest = useRef(tournaments);
+  const setTournaments = (change: (items: Tournament[]) => Tournament[]) => {
+    latest.current = change(latest.current);
+    setTournamentsState(latest.current);
+  };
   // Con Supabase, los torneos nuevos son de la cuenta abierta.
   const ownerId = supabaseConfigured ? user?.id : undefined;
   const [ready, setReady] = useState(!remote);
@@ -171,16 +180,19 @@ export function TournamentProvider({ children }: { children: ReactNode }) {
   const failedPods = useRef(new Set<string>());
   const refresh = async (userId?: string, includeAll = false, showLoading = true) => {
     if (!supabaseConfigured || !userId) {
-      setTournaments([]);
+      setTournaments(() => []);
       setReady(true);
       return;
     }
     try {
       if (showLoading) setReady(false);
-      setTournaments(await (includeAll ? loadAllTournaments() : loadOwnerTournaments(userId)));
+      const loaded = await (includeAll ? loadAllTournaments() : loadOwnerTournaments(userId));
+      setTournaments(() => loaded);
       setRemoteError(undefined);
     } catch (error) {
-      setRemoteError(error instanceof Error ? error.message : 'No se pudieron cargar los torneos.');
+      setRemoteError(
+        error instanceof Error ? error.message : i18n.t('app.tournament.errors.loadFailed'),
+      );
     } finally {
       if (showLoading) setReady(true);
     }
@@ -205,7 +217,9 @@ export function TournamentProvider({ children }: { children: ReactNode }) {
     pendingWrites.current++;
     writeQueue.current = writeQueue.current
       .then(work)
-      .catch((error) => setRemoteError(errorMessage(error, 'No se pudo guardar el cambio.')))
+      .catch((error) =>
+        setRemoteError(errorMessage(error, i18n.t('app.tournament.errors.saveFailed'))),
+      )
       .finally(() => {
         pendingWrites.current--;
       });
@@ -214,18 +228,21 @@ export function TournamentProvider({ children }: { children: ReactNode }) {
     id: string,
     change: (t: Tournament) => void,
     remoteWork?: (t: Tournament) => Promise<void>,
-  ) =>
+  ) => {
+    let changed: Tournament | undefined;
     setTournaments((items) =>
       items.map((item) => {
         if (item.id !== id) return item;
-        const next = copy(item);
-        change(next);
-        run(() => (remoteWork ? remoteWork(next) : persistTournamentSnapshot(next)));
-        return next;
+        changed = copy(item);
+        change(changed);
+        return changed;
       }),
     );
-  // Las respuestas (errores, jugadores agregados) se deciden con el estado actual y no dentro de
-  // `setTournaments`: React puede aplicar esa función más tarde y la respuesta llegaría vacía.
+    const next = changed;
+    if (next) run(() => (remoteWork ? remoteWork(next) : persistTournamentSnapshot(next)));
+  };
+  // Las respuestas (errores, jugadores agregados) se deciden con `latest`, el estado al momento de
+  // la llamada.
   const value = useMemo<Store>(
     () => ({
       tournaments,
@@ -237,10 +254,10 @@ export function TournamentProvider({ children }: { children: ReactNode }) {
       async createTournament(input) {
         const tournamentOwnerId = ownerId ?? 'local-organizer';
         if (
-          tournaments.filter((item) => item.ownerId === tournamentOwnerId).length >=
+          latest.current.filter((item) => item.ownerId === tournamentOwnerId).length >=
           maxTournamentsPerOrganizer
         )
-          throw new Error(tournamentLimitMessage);
+          throw new Error(tournamentLimitMessage());
         const t: Tournament = {
           id: uid(),
           ownerId: tournamentOwnerId,
@@ -280,7 +297,7 @@ export function TournamentProvider({ children }: { children: ReactNode }) {
             await insertPlayers(t.id, t.players);
           } catch (error) {
             t.players = [];
-            setRemoteError(errorMessage(error, 'No se pudieron inscribir los jugadores.'));
+            setRemoteError(errorMessage(error, i18n.t('app.tournament.errors.playersFailed')));
           }
         }
         setTournaments((items) => [...items, t]);
@@ -312,7 +329,7 @@ export function TournamentProvider({ children }: { children: ReactNode }) {
         let duplicate: string | undefined;
         let error: string | undefined;
         const created: Tournament['players'] = [];
-        const current = tournaments.find((t) => t.id === id);
+        const current = latest.current.find((t) => t.id === id);
         if (!current) return { added: 0, addedIds: [] };
         // Se decide con el estado actual: lo que se devuelve es lo que se agrega.
         const known = new Set(current.players.map((p) => normalizeName(p.name)));
@@ -324,7 +341,7 @@ export function TournamentProvider({ children }: { children: ReactNode }) {
             continue;
           }
           if (current.players.length + created.length >= current.maxPlayers) {
-            error = `El torneo admite un máximo de ${current.maxPlayers} jugadores.`;
+            error = i18n.t('app.tournament.errors.playerLimit', { count: current.maxPlayers });
             break;
           }
           known.add(normalizeName(name));
@@ -352,8 +369,8 @@ export function TournamentProvider({ children }: { children: ReactNode }) {
       },
       renamePlayer(id, playerId, name) {
         const clean = name.trim();
-        if (!clean) return 'El nombre es obligatorio.';
-        const current = tournaments.find((t) => t.id === id);
+        if (!clean) return i18n.t('app.tournament.errors.nameRequired');
+        const current = latest.current.find((t) => t.id === id);
         const player = current?.players.find((p) => p.id === playerId);
         if (player?.profileId) return i18n.t('app.tournament.linkedPlayerNameManaged');
         if (
@@ -361,7 +378,7 @@ export function TournamentProvider({ children }: { children: ReactNode }) {
             (p) => p.id !== playerId && normalizeName(p.name) === normalizeName(clean),
           )
         )
-          return 'Ese nombre ya existe en este torneo.';
+          return i18n.t('app.tournament.errors.nameTaken');
         mutate(
           id,
           (t) => {
@@ -383,9 +400,9 @@ export function TournamentProvider({ children }: { children: ReactNode }) {
         );
       },
       removePlayer(id, playerId) {
-        const t = tournaments.find((item) => item.id === id);
+        const t = latest.current.find((item) => item.id === id);
         if (t?.rounds.some((round) => round.pods.some((pod) => pod.playerIds.includes(playerId))))
-          return 'No se puede eliminar un jugador que ya participó en una ronda.';
+          return i18n.t('app.tournament.errors.playerPlayed');
         mutate(
           id,
           (t) => {
@@ -396,22 +413,21 @@ export function TournamentProvider({ children }: { children: ReactNode }) {
         return undefined;
       },
       async generateRound(id) {
-        const current = tournaments.find((item) => item.id === id);
+        const current = latest.current.find((item) => item.id === id);
         if (!current) return;
         const next = copy(current);
-        if (next.status === 'finalizado') return 'Un torneo finalizado es solo de lectura.';
+        if (next.status === 'finalizado') return i18n.t('app.tournament.errors.readOnly');
         if (next.rounds.some((round) => round.status !== 'completada'))
-          return 'Completa la ronda actual antes de generar otra.';
+          return i18n.t('app.tournament.errors.roundOpen');
         if (next.rounds.length >= next.plannedRounds)
-          return 'Ya se generaron todas las rondas planificadas.';
+          return i18n.t('app.tournament.errors.allRounds');
         const duplicateManualPlayers = manualParticipantNameConflicts(next.players);
         if (duplicateManualPlayers.length)
           return i18n.t('app.tournament.resolveManualNameConflict', {
             names: duplicateManualPlayers.map((player) => player.name).join(', '),
           });
         const players = next.players.filter((player) => player.active);
-        if (players.length < 3)
-          return 'Se requieren al menos tres jugadores activos para generar una ronda.';
+        if (players.length < 3) return i18n.t('app.tournament.errors.minimumPlayers');
         let created: Tournament['rounds'][number];
         try {
           const seed = Math.floor(Math.random() * 2 ** 31);
@@ -428,9 +444,7 @@ export function TournamentProvider({ children }: { children: ReactNode }) {
           };
           next.rounds.push(created);
         } catch (reason) {
-          return reason instanceof Error
-            ? reason.message
-            : 'No se pudo distribuir a los jugadores.';
+          return pairingErrorMessage(reason);
         }
         if (supabaseConfigured)
           try {
@@ -438,7 +452,9 @@ export function TournamentProvider({ children }: { children: ReactNode }) {
           } catch (reason) {
             await refresh(ownerId, isSuperAdmin);
             const message =
-              reason instanceof Error ? reason.message : 'No se pudo generar la ronda.';
+              reason instanceof Error
+                ? reason.message
+                : i18n.t('app.tournament.errors.generateFailed');
             return message.includes('Rename the manual participant')
               ? i18n.t('app.tournament.resolveManualNameConflictFallback')
               : message;
@@ -447,9 +463,10 @@ export function TournamentProvider({ children }: { children: ReactNode }) {
         return undefined;
       },
       startRound(id, roundId) {
-        const current = findRound(tournaments, id, roundId);
+        const current = findRound(latest.current, id, roundId);
         if (!current) return undefined;
-        if (current.status !== 'borrador') return 'Esta ronda ya fue iniciada o terminada.';
+        if (current.status !== 'borrador')
+          return i18n.t('app.tournament.errors.roundAlreadyStarted');
         mutate(
           id,
           (t) => {
@@ -474,7 +491,7 @@ export function TournamentProvider({ children }: { children: ReactNode }) {
         );
       },
       movePlayer(id, roundId, playerId, targetPodId) {
-        const check = moveCheck(findRound(tournaments, id, roundId), playerId, targetPodId);
+        const check = moveCheck(findRound(latest.current, id, roundId), playerId, targetPodId);
         if (!check.allowed) return check.error;
         mutate(
           id,
@@ -490,12 +507,11 @@ export function TournamentProvider({ children }: { children: ReactNode }) {
         return undefined;
       },
       completeRound(id, roundId) {
-        if (pendingWrites.current > 0)
-          return 'Espera a que se guarden los resultados antes de terminar la ronda.';
-        const current = tournaments.find((item) => item.id === id);
+        if (pendingWrites.current > 0) return i18n.t('app.tournament.errors.savingResults');
+        const current = latest.current.find((item) => item.id === id);
         const currentRound = current?.rounds.find((r) => r.id === roundId);
         if (!current || !currentRound || currentRound.status === 'completada') return undefined;
-        if (currentRound.status !== 'activa') return 'Primero debes iniciar la ronda.';
+        if (currentRound.status !== 'activa') return i18n.t('app.tournament.errors.startFirst');
         const pending = pendingPods(current, currentRound.pods);
         if (pending.length)
           return i18n.t('app.messages.podsPending', {
@@ -517,7 +533,7 @@ export function TournamentProvider({ children }: { children: ReactNode }) {
         return undefined;
       },
       savePod(id, roundId, podId, pod) {
-        const current = tournaments.find((item) => item.id === id);
+        const current = latest.current.find((item) => item.id === id);
         const round = current?.rounds.find((item) => item.id === roundId);
         if (!current || !round?.pods.some((item) => item.id === podId))
           return i18n.t('app.messages.completeResults');
@@ -556,7 +572,7 @@ export function TournamentProvider({ children }: { children: ReactNode }) {
         return podStatus[podId];
       },
       reopenRound(id, roundId) {
-        const current = tournaments.find((item) => item.id === id);
+        const current = latest.current.find((item) => item.id === id);
         const round = current?.rounds.find((item) => item.id === roundId);
         if (!current || !round) return undefined;
         const reason = reopenRoundError(current, round);
@@ -577,8 +593,8 @@ export function TournamentProvider({ children }: { children: ReactNode }) {
         return undefined;
       },
       deleteLastRound(id) {
-        const deleted = tournaments.find((item) => item.id === id)?.rounds.at(-1);
-        if (!deleted) return 'No hay rondas que eliminar.';
+        const deleted = latest.current.find((item) => item.id === id)?.rounds.at(-1);
+        if (!deleted) return i18n.t('app.tournament.errors.noRounds');
         mutate(
           id,
           (t) => {
@@ -589,7 +605,7 @@ export function TournamentProvider({ children }: { children: ReactNode }) {
         return undefined;
       },
       standingsFor(id) {
-        const t = tournaments.find((item) => item.id === id);
+        const t = latest.current.find((item) => item.id === id);
         return t ? standings(t) : [];
       },
     }),

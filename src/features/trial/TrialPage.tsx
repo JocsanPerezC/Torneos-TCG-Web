@@ -10,6 +10,7 @@ import { TrialShell } from '@/features/trial/components/TrialShell';
 import { TrialStandings } from '@/features/trial/components/TrialStandings';
 import type { HouseRules } from '@/components/tournament/HouseRulesFields';
 import { makePairings } from '@/domain/pairing';
+import { pairingErrorMessage } from '@/state/tournamentMessages';
 import { podSaveError, preparePodForSave } from '@/domain/podSave';
 import { standings } from '@/domain/scoring';
 import { normalizeName, uid, type Pod, type Tournament } from '@/domain/types';
@@ -144,7 +145,13 @@ export function TrialPage() {
     const points = Object.fromEntries(
       standings(tournament).map((row) => [row.player.id, row.points]),
     );
-    const pods = makePairings(players, tournament.rounds, points, seed, tournament.maxTables);
+    let pods: string[][];
+    try {
+      pods = makePairings(players, tournament.rounds, points, seed, tournament.maxTables);
+    } catch (reason) {
+      // Por ejemplo, más jugadores de los que caben en las mesas configuradas.
+      return setMessage(pairingErrorMessage(reason));
+    }
     updateTournament((current) => {
       current.rounds.push({
         id: uid(),

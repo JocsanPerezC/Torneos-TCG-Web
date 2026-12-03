@@ -3,6 +3,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { ReactNode } from 'react';
 import { AuthContext, type AuthStore } from '@/state/AuthContext';
 import { TournamentProvider, useTournaments } from '@/state/TournamentContext';
+import i18n from '@/i18n';
 
 // Modo demo: sin Supabase, los torneos viven en localStorage.
 vi.mock('@/lib/supabase/client', () => ({
@@ -12,6 +13,7 @@ vi.mock('@/lib/supabase/client', () => ({
 }));
 
 const storageKey = 'torneos-tcg.tournaments.v1';
+const errorText = (key: string) => i18n.t(`app.tournament.errors.${key}`);
 const auth = { user: null, isSuperAdmin: false } as unknown as AuthStore;
 
 function setup() {
@@ -287,7 +289,7 @@ describe('Un torneo completo en modo demo', () => {
       act(() => {
         message = store().completeRound(id, round.id);
       });
-      expect(message).toBe('Primero debes iniciar la ronda.');
+      expect(message).toBe(errorText('startFirst'));
       act(() => {
         message = store().startRound(id, round.id);
       });
@@ -346,14 +348,14 @@ describe('Un torneo completo en modo demo', () => {
     await act(async () => {
       message = await store().generateRound(id);
     });
-    expect(message).toBe('Ya se generaron todas las rondas planificadas.');
+    expect(message).toBe(errorText('allRounds'));
     act(() => {
       store().updateTournament(id, { status: 'finalizado' });
     });
     await act(async () => {
       message = await store().generateRound(id);
     });
-    expect(message).toBe('Un torneo finalizado es solo de lectura.');
+    expect(message).toBe(errorText('readOnly'));
 
     // Todo queda guardado en el navegador.
     const saved = JSON.parse(localStorage.getItem(storageKey) ?? '[]') as Array<{
@@ -394,7 +396,7 @@ describe('Un torneo completo en modo demo', () => {
     act(() => {
       message = store().movePlayer(id, round.id, small.playerIds[0], big.id);
     });
-    expect(message).toBe('Cada mesa debe conservar al menos tres jugadores.');
+    expect(message).toBe(errorText('tableMinimum'));
 
     act(() => {
       message = store().movePlayer(id, round.id, big.playerIds[0], small.id);
@@ -412,7 +414,7 @@ describe('Un torneo completo en modo demo', () => {
     act(() => {
       message = store().deleteLastRound(id);
     });
-    expect(message).toBe('No hay rondas que eliminar.');
+    expect(message).toBe(errorText('noRounds'));
   });
 
   it('no deja quitar a un jugador que ya jugó ni generar rondas con menos de tres activos', async () => {
@@ -439,7 +441,7 @@ describe('Un torneo completo en modo demo', () => {
     await act(async () => {
       message = await store().generateRound(id);
     });
-    expect(message).toBe('Se requieren al menos tres jugadores activos para generar una ronda.');
+    expect(message).toBe(errorText('minimumPlayers'));
 
     act(() => {
       store().togglePlayer(id, c.id);
@@ -452,18 +454,42 @@ describe('Un torneo completo en modo demo', () => {
     act(() => {
       message = store().removePlayer(id, a.id);
     });
-    expect(message).toBe('No se puede eliminar un jugador que ya participó en una ronda.');
+    expect(message).toBe(errorText('playerPlayed'));
     expect(tournament().players.map((player) => player.id)).toEqual([a.id, b.id, c.id]);
 
     // Renombrar respeta los nombres únicos.
     act(() => {
       message = store().renamePlayer(id, b.id, ' a ');
     });
-    expect(message).toBe('Ese nombre ya existe en este torneo.');
+    expect(message).toBe(errorText('nameTaken'));
     act(() => {
       message = store().renamePlayer(id, b.id, 'Beatriz');
     });
     expect(message).toBeUndefined();
     expect(tournament().players[1].name).toBe('Beatriz');
+  });
+
+  it('los avisos salen en el idioma de la interfaz', async () => {
+    const store = setup();
+    const id = store().tournaments[0].id;
+    await act(async () => {
+      await store().generateRound(id);
+    });
+    const round = store().tournaments[0].rounds[0];
+    const previous = i18n.language;
+    try {
+      await act(async () => {
+        await i18n.changeLanguage('en');
+      });
+      let message: string | undefined;
+      act(() => {
+        message = store().completeRound(id, round.id);
+      });
+      expect(message).toBe('Start the round first.');
+    } finally {
+      await act(async () => {
+        await i18n.changeLanguage(previous);
+      });
+    }
   });
 });
